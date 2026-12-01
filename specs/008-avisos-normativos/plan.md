@@ -1,7 +1,7 @@
 # Plan de implementación: Avisos normativos del cuaderno
 
 **Rama**: `008-avisos-normativos` | **Fecha**: 2026-12-01 | **Spec**: [spec.md](spec.md) (aprobada por el alumno el 2026-12-01 y clarificada
-ese día; pendiente del visto bueno del tutor)
+ese día; plan aprobado por el alumno el 2026-12-01; pendiente del visto bueno del tutor a los dos)
 
 **Entrada**: spec de la 008, planes de la 001 (arquitectura, sesión, cola sin conexión, dosis) y de la 002 (corpus, búsqueda, asistente y
 listado del MAPA), y constitución v2.0.0.
