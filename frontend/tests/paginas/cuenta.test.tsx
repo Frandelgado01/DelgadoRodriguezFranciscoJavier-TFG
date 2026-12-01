@@ -5,16 +5,20 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../src/App";
-import { base } from "../../src/db/base";
+import { abrirBase, dispositivo } from "../../src/db/base";
+import type { BaseLocal } from "../../src/db/esquema";
 import { CerrarSesion } from "../../src/paginas/cuenta/CerrarSesion";
 import { CrearCuenta } from "../../src/paginas/cuenta/CrearCuenta";
 import { Entrar } from "../../src/paginas/cuenta/Entrar";
 import { Recuperar } from "../../src/paginas/cuenta/Recuperar";
 import { Restablecer } from "../../src/paginas/cuenta/Restablecer";
 import { leerSesion } from "../../src/sesion";
+import { prepararBase } from "../ayudas";
 
 const CUENTA = { correo: "ana@example.com", explotacionId: "6d1f2a90-0000-4000-8000-000000000001" };
 const FRASE = "una frase larga de ejemplo";
+
+let base: BaseLocal;
 
 type Respuestas = Record<string, Response | Error>;
 
@@ -49,8 +53,7 @@ function irA(camino: string) {
 }
 
 beforeEach(async () => {
-  await base.delete();
-  await base.open();
+  base = await prepararBase(CUENTA.explotacionId);
   irA("/");
 });
 
@@ -87,12 +90,13 @@ describe("crear cuenta (REQ-20)", () => {
 
     await waitFor(() => expect(window.location.pathname).toBe("/"));
     expect(llamadas[0]).toEqual({ clave: "POST /api/cuenta", cuerpo: { correo: CUENTA.correo, contrasena: FRASE } });
-    // Después descarga los datos maestros (T-28); aquí fallan y no impiden abrir el cuaderno.
+    // Después descarga los datos maestros (T-28) y los tratamientos (T-83); aquí fallan y no impiden abrirlo.
     expect(llamadas.slice(1).map((l) => l.clave).sort()).toEqual([
       "GET /api/equipos",
       "GET /api/parcelas",
       "GET /api/personas",
       "GET /api/productos",
+      "GET /api/tratamientos?pagina=1&tamano=200",
     ]);
     expect(await leerSesion()).toEqual(CUENTA);
   });
@@ -154,6 +158,41 @@ describe("iniciar sesión (REQ-20, REQ-22)", () => {
   it("tiene el enlace He olvidado mi contraseña", () => {
     render(<Entrar />);
     expect(screen.getByRole("link", { name: "He olvidado mi contraseña" }).getAttribute("href")).toBe("/recuperar");
+  });
+});
+
+describe("si falla la descarga de los datos al entrar (REQ-06, REQ-20; R3)", () => {
+  // Una respuesta 200 que no es JSON, como la página de acceso de una red wifi.
+  const HTML = new Response("<!doctype html><title>Otra cosa</title>", { headers: { "Content-Type": "text/html" } });
+  const LISTAS = ["parcelas", "personas", "equipos", "productos"].map((almacen) => `GET /api/${almacen}`);
+  const todas = (respuesta: Response) => Object.fromEntries(LISTAS.map((clave) => [clave, respuesta]));
+  const TRATAMIENTOS = { "GET /api/tratamientos?pagina=1&tamano=200": HTML };
+  const CASOS: [string, Respuestas][] = [
+    ["todos los datos", { ...todas(HTML), ...TRATAMIENTOS }],
+    ["solo los tratamientos", { ...todas(json(200, [])), ...TRATAMIENTOS }],
+  ];
+
+  async function rellenar(boton: string) {
+    await userEvent.type(screen.getByLabelText("Correo electrónico"), CUENTA.correo);
+    await userEvent.type(screen.getByLabelText("Contraseña"), FRASE);
+    await userEvent.click(screen.getByRole("button", { name: boton }));
+    // Un error sin capturar también haría fallar la ejecución de Vitest.
+    await waitFor(() => expect(window.location.pathname).toBe("/"));
+    expect(await leerSesion()).toEqual(CUENTA);
+  }
+
+  it.each(CASOS)("REQ-06, REQ-20: Entrar abre el cuaderno con la sesión guardada (fallan %s)", async (_, datos) => {
+    simularApi({ "POST /api/sesion": vacia(204), "GET /api/cuenta/yo": json(200, CUENTA), ...datos });
+    irA("/entrar");
+    render(<Entrar />);
+    await rellenar("Entrar");
+  });
+
+  it.each(CASOS)("REQ-06, REQ-20: Crear cuenta abre el cuaderno con la sesión guardada (fallan %s)", async (_, datos) => {
+    simularApi({ "POST /api/cuenta": json(201, CUENTA), ...datos });
+    irA("/crear-cuenta");
+    render(<CrearCuenta />);
+    await rellenar("Crear cuenta");
   });
 });
 
@@ -233,7 +272,7 @@ describe("restablecer la contraseña (REQ-21)", () => {
 
 describe("cerrar sesión (REQ-20; R9)", () => {
   async function conDatosLocales(operacionesEnCola: number) {
-    await base.meta.put({ clave: "sesion", valor: CUENTA });
+    await dispositivo.meta.put({ clave: "sesion", valor: CUENTA });
     await base.tratamientos.add({ id: "t1", fecha: "2026-03-10", estadoSincronizacion: "sincronizado", parcelaIds: [], productoIds: [] });
     for (let i = 0; i < operacionesEnCola; i += 1) {
       await base.cola.add({
@@ -244,6 +283,8 @@ describe("cerrar sesión (REQ-20; R9)", () => {
         cuerpo: {},
         creadaEn: "2026-03-15T10:00:00Z",
         intentos: 0,
+        estado: "pendiente",
+        errores: [],
       });
     }
   }
@@ -257,7 +298,7 @@ describe("cerrar sesión (REQ-20; R9)", () => {
     await waitFor(() => expect(window.location.pathname).toBe("/entrar"));
     expect(llamadas.map((l) => l.clave)).toEqual(["DELETE /api/sesion"]);
     expect(await leerSesion()).toBeNull();
-    expect(await base.tratamientos.count()).toBe(0);
+    expect(await abrirBase(CUENTA.explotacionId).tratamientos.count()).toBe(0);
   });
 
   it("con registros sin enviar avisa y no borra nada", async () => {
@@ -280,9 +321,10 @@ describe("cerrar sesión (REQ-20; R9)", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Cerrar sesión sin borrar los registros" }));
 
     await waitFor(() => expect(window.location.pathname).toBe("/entrar"));
+    expect(await leerSesion()).toBeNull();
+    base = abrirBase(CUENTA.explotacionId);
     expect(await base.cola.count()).toBe(2);
     expect(await base.tratamientos.count()).toBe(1);
-    expect(await leerSesion()).toBeNull();
   });
 });
 
@@ -294,7 +336,7 @@ describe("acceso a las páginas (REQ-20)", () => {
   });
 
   it("con la sesión guardada el cuaderno se abre aunque no haya conexión", async () => {
-    await base.meta.put({ clave: "sesion", valor: CUENTA });
+    await dispositivo.meta.put({ clave: "sesion", valor: CUENTA });
     simularApi({});
     irA("/");
     render(<App />);

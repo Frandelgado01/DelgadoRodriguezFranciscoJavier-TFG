@@ -6,6 +6,7 @@ import { Enlace } from "../../componentes/Enlace";
 import { navegar } from "../../navegacion";
 import { guardarSesion } from "../../sesion";
 import { descargarMaestros } from "../../sync/maestros";
+import { descargarTratamientos } from "../../sync/tratamientos";
 import { erroresDeCampo, mensajeGeneral, type Errores } from "./comun";
 
 function mensajeEspera(segundos: number): string {
@@ -34,7 +35,12 @@ export function Entrar() {
         await guardarSesion(yo.datos);
         // Copia local de los datos de la explotación para trabajar sin conexión (R3); si falla, se reintenta
         // al vaciar la cola.
-        await descargarMaestros();
+        try {
+          await descargarMaestros();
+          await descargarTratamientos();
+        } catch {
+          // La sesión ya está guardada: se entra igualmente y la app vuelve a descargar al abrirse.
+        }
         navegar("/");
         return;
       }

@@ -28,7 +28,7 @@ lo aprueba antes de empezar el siguiente. El estado de los hitos se marca en la 
 | H1 Esqueleto | 1 | T-01 a T-06 | `docker compose up` arranca `db`, `mailpit`, `api` y `web` (el `worker` llega en T-51) y el CI está en verde en la PR #1 |
 | H2 Cuentas | 2 | T-07 a T-19 | Crear cuenta, entrar, salir, recuperar la contraseña y comprobar el límite de intentos |
 | H3 Datos de la explotación | 3 (US4) | T-20 a T-29 | Dar de alta, modificar y dar de baja parcela, aplicador, equipo y producto |
-| H4 Registrar (MVP) | 4 (US1) | T-30 a T-42 y T-72 a T-83 | Registrar con y sin conexión y ver el tratamiento en el cuaderno, con la dosis por hectárea de cada producto; cambiar de cuenta en el mismo móvil; corregir y descartar un registro rechazado; salir, volver a entrar y ver los tratamientos |
+| H4 Registrar (MVP) | 4 (US1) | T-30 a T-42 y T-72 a T-85 | Registrar con y sin conexión y ver el tratamiento en el cuaderno, con la dosis por hectárea de cada producto; cambiar de cuenta en el mismo móvil; corregir y descartar un registro rechazado; salir, volver a entrar y ver los tratamientos |
 | H5 Plazos y avisos | 5 (US2) | T-43 a T-52 | Tratamiento pendiente, aviso en la app, correo único en Mailpit, completar la eficacia |
 | H6 Consulta e historial | 6 (US3) | T-53 a T-62 | Filtrar, corregir, anular, ver el historial y resolver un conflicto |
 | H7 Cierre | 7 | T-63 a T-71 (T-70 la última) | E2E y k6 en verde, quickstart en el Android de la demo, sesión con agricultores (SC-001, SC-005, SC-007) y `/speckit-converge` sin pendientes |
@@ -288,21 +288,21 @@ conexión.
 **Prueba independiente**: con una parcela, un aplicador y un equipo dados de alta, registrar un tratamiento y
 comprobar que aparece en el cuaderno con todos los campos de la sección B (spec, historia 1).
 
-- [ ] T-30 [P] [US1] Añadir a `compartido/casos-validacion.json` los casos de REQ-02 y REQ-04 (deben fallar en
+- [X] T-30 [P] [US1] Añadir a `compartido/casos-validacion.json` los casos de REQ-02 y REQ-04 (deben fallar en
   pytest y Vitest): faltan fecha, parcelas, problema, aplicador, especie o variedad, superficie, producto, equipo
   o cantidad → error con el campo y un mensaje llano; asesor, ROMA, producto de la semilla, eficacia y
   observaciones opcionales; superficie tratada ≤ 0, con más de 2 decimales o mayor que la de la parcela (5 ha en
   una de 4,2 → "La superficie tratada (5 ha) es mayor que la de la parcela (4,2 ha).") → error; cantidad ≤ 0 →
   error; unidad distinta de `kg` o `L` → error; fecha posterior a hoy → error. (REQ-02, REQ-04)
-- [ ] T-31 [P] [US1] Implementar las reglas de T-30 en `backend/src/cuaderno/dominio/validacion.py`. Pasan los
+- [X] T-31 [P] [US1] Implementar las reglas de T-30 en `backend/src/cuaderno/dominio/validacion.py`. Pasan los
   casos en pytest. (REQ-02, REQ-04)
-- [ ] T-32 [P] [US1] Implementar las reglas de T-30 en `frontend/src/dominio/validacion.ts`. Pasan los casos en
+- [X] T-32 [P] [US1] Implementar las reglas de T-30 en `frontend/src/dominio/validacion.ts`. Pasan los casos en
   Vitest. (REQ-02, REQ-04)
-- [ ] T-33 [US1] Escribir las pruebas del esquema de tratamientos (deben fallar) en
+- [X] T-33 [US1] Escribir las pruebas del esquema de tratamientos (deben fallar) en
   `backend/tests/integration/test_esquema_tratamiento.py`: CHECK `superficie_tratada` > 0 con NUMERIC(10,2);
   `cantidad` > 0; `unidad_medida` IN (`kg`, `L`); `eficacia` NULL o IN (`buena`, `regular`, `mala`);
   `fecha_registro >= fecha`; `version` ≥ 1; claves foráneas `RESTRICT`. (REQ-01, REQ-03, REQ-04)
-- [ ] T-34 [US1] Escribir la migración y los modelos de tratamientos en `backend/alembic/versions/` y
+- [X] T-34 [US1] Escribir la migración y los modelos de tratamientos en `backend/alembic/versions/` y
   `backend/src/cuaderno/modelos/tratamiento.py`: `tratamiento` (`id` UUID PK del cliente; `explotacion_id` FK
   NOT NULL; `fecha` DATE NOT NULL; `problema` TEXT NOT NULL, 1–200 car.; `aplicador_id` FK → `persona` NOT
   NULL; `asesor_id` FK → `persona` NULL; `equipo_id` FK → `equipo` NOT NULL; `eficacia` TEXT NULL, CHECK IN
@@ -317,7 +317,7 @@ comprobar que aparece en el cuaderno con todos los campos de la sección B (spec
   `version_resultante` NULL; `datos_anteriores` JSONB NULL; `datos_nuevos` JSONB NOT NULL; `motivo` TEXT;
   `realizado_en` y `recibido_en` TIMESTAMPTZ NOT NULL). Las columnas de plazo se añaden en T-47. Pasan las
   pruebas de T-33. (REQ-01, REQ-03, REQ-04)
-- [ ] T-35 [US1] Escribir las pruebas de registro (deben fallar) en
+- [X] T-35 [US1] Escribir las pruebas de registro (deben fallar) en
   `backend/tests/integration/test_registrar_tratamiento.py` y `backend/tests/contract/test_contrato_tratamientos.py`
   con los escenarios de la historia 1: escenario 1 (viñedo Airén de 4,2 ha, mildiu, 3,5 ha, 2 kg, equipo con
   ROMA) → 201 y `GET /tratamientos/{id}` devuelve todos los datos introducidos, con el `numeroOrden` de cada
@@ -327,21 +327,21 @@ comprobar que aparece en el cuaderno con todos los campos de la sección B (spec
   con su superficie; el cultivo se guarda como copia y no cambia si después se modifica el de la parcela; una
   parcela, persona, equipo o producto de baja, un aplicador de tipo `asesor` o datos de otra explotación → 422;
   se guarda un cambio `creacion`; `fecha_registro` es la fecha de `registrado_en` en `Europe/Madrid` y se
-  rechaza un `registrado_en` futuro o anterior a la fecha. Contrato: `POST /tratamientos` y
+  rechaza un `registrado_en` futuro (con la tolerancia de T-85) o anterior a la fecha. Contrato: `POST /tratamientos` y
   `GET /tratamientos/{id}`. (REQ-01, REQ-02, REQ-03, REQ-04, REQ-05, REQ-17)
-- [ ] T-36 [US1] Implementar el registro en `backend/src/cuaderno/servicios/tratamientos.py`,
+- [X] T-36 [US1] Implementar el registro en `backend/src/cuaderno/servicios/tratamientos.py`,
   `esquemas/tratamiento.py` y `api/tratamientos.py`: todo en una transacción; validación con
   `dominio/validacion.py` más las comprobaciones contra la base (superficie de la parcela, elementos activos,
   tipo de persona, misma explotación); copia del cultivo en `tratamiento_parcela`; cálculo de `fecha_registro`;
   cambio `creacion` con la instantánea completa. Pasan las pruebas de T-35. (REQ-01, REQ-02, REQ-03, REQ-04,
   REQ-05, REQ-17)
-- [ ] T-37 [US1] Escribir las pruebas de idempotencia del registro (deben fallar) en
+- [X] T-37 [US1] Escribir las pruebas de idempotencia del registro (deben fallar) en
   `backend/tests/integration/test_idempotencia_registro.py`: reintento con el mismo `id` y el mismo contenido →
   200 y un solo tratamiento; mismo `id` y otro contenido → 409; un producto nuevo y un tratamiento que lo usa,
   enviados en ese orden, se crean bien aunque se reintenten. (REQ-06)
-- [ ] T-38 [US1] Implementar la idempotencia por `id` en `backend/src/cuaderno/servicios/tratamientos.py`
+- [X] T-38 [US1] Implementar la idempotencia por `id` en `backend/src/cuaderno/servicios/tratamientos.py`
   (comparación del contenido con la instantánea de `creacion`). Pasan las pruebas de T-37. (REQ-06; R4)
-- [ ] T-39 [US1] Escribir las pruebas de la cola sin conexión (deben fallar) en `frontend/tests/sync/cola.test.ts`:
+- [X] T-39 [US1] Escribir las pruebas de la cola sin conexión (deben fallar) en `frontend/tests/sync/cola.test.ts`:
   al guardar sin red, el tratamiento queda en `tratamientos` como `pendiente` y su operación en `cola` con UUID
   propio; la cola se vacía en orden FIFO, una operación cada vez, al abrir la app, con el evento `online`, al
   encolar si hay red y cada 60 s; un fallo de red detiene el vaciado sin perder nada; un 401 conserva la cola y
@@ -353,11 +353,11 @@ comprobar que aparece en el cuaderno con todos los campos de la sección B (spec
   que usa un producto con el alta rechazada no se envía; corregir vuelve a `pendiente` con el mismo `id`, o con uno nuevo si el rechazo
   fue un 409 al crear; descartar borra la operación y su copia local, y no se permite con un producto que use un tratamiento sin enviar;
   el contador distingue pendientes y rechazados. (REQ-06, REQ-20; R16)
-- [ ] T-40 [US1] Implementar la cola en `frontend/src/sync/cola.ts` y `frontend/src/sync/vaciado.ts`
+- [X] T-40 [US1] Implementar la cola en `frontend/src/sync/cola.ts` y `frontend/src/sync/vaciado.ts`
   (operaciones `crear_producto` y `crear_tratamiento`; disparadores de R3; estado `sincronizado`, `pendiente`,
   `conflicto` o `rechazado`; comprobación de la cuenta, clasificación de respuestas, corregir y descartar de R16), la petición de `navigator.storage.persist()` y el contador de operaciones pendientes, siempre
   visible. Pasan las pruebas de T-39. (REQ-06; R3, R16)
-- [ ] T-41 [US1] Escribir las pruebas de componentes (deben fallar) del formulario en
+- [X] T-41 [US1] Escribir las pruebas de componentes (deben fallar) del formulario en
   `frontend/tests/paginas/tratamiento.test.tsx` y después implementarlo en
   `frontend/src/paginas/tratamiento/`: fecha, parcelas con superficie tratada, problema, aplicador y asesor,
   productos con cantidad y unidad, equipo, eficacia (buena, regular, mala) y observaciones; elección de
@@ -366,7 +366,7 @@ comprobar que aparece en el cuaderno con todos los campos de la sección B (spec
   registro) sin salir del formulario y sin conexión, con aviso si ya hay uno con el mismo número de registro;
   mensajes llanos de `validacion.ts` antes de guardar; guarda en local y encola. Abre un registro rechazado con sus datos y los
   errores junto a su campo, y al guardarlo lo vuelve a encolar (escenario 10). (REQ-01, REQ-02, REQ-03, REQ-04, REQ-05, REQ-06, REQ-16; R16)
-- [ ] T-42 [US1] Implementar la vista básica del cuaderno en `frontend/src/paginas/cuaderno/` (lista de
+- [X] T-42 [US1] Implementar la vista básica del cuaderno en `frontend/src/paginas/cuaderno/` (lista de
   tratamientos locales y sincronizados, ordenados por fecha, con su estado de sincronización y el detalle con
   todos los campos de la sección B; cada parcela tratada se muestra por su número de orden), con pruebas de componentes escritas antes en
   `frontend/tests/paginas/cuaderno.test.tsx`. Los registros rechazados muestran su motivo y se pueden corregir (T-41) o descartar con
@@ -376,33 +376,33 @@ comprobar que aparece en el cuaderno con todos los campos de la sección B (spec
 números a partir de T-72 para no renumerar las tareas aprobadas; su orden dentro del hito se indica en
 "Dependencias y orden de ejecución".
 
-- [ ] T-72 [P] [US1] Añadir a `compartido/casos-validacion.json` los casos del cálculo de REQ-23 (deben fallar en
+- [X] T-72 [P] [US1] Añadir a `compartido/casos-validacion.json` los casos del cálculo de REQ-23 (deben fallar en
   pytest y Vitest), con la entrada `{productos: [{cantidad, unidadMedida}], superficiesTratadas: [ha]}` y la
   salida esperada por producto (`dosisPorHectarea` como texto con sus decimales y `unidadDosis`): escenario 6
   (2 kg en 3,5 ha → "0,57" kg/ha); escenario 7 (2 kg de A y 1,5 L de B en 1,5 + 2 ha → "0,57" kg/ha y
   "0,43" L/ha); empate (1,13 kg en 2 ha = 0,565 → "0,57"); caso que falla con coma flotante (0,57 kg en 2 ha =
   0,285 → "0,29"); dosis muy pequeña (0,02 L en 5 ha → "0,004" L/ha); resultado exacto (3,5 kg en 3,5 ha →
   "1,00"); la unidad sigue a la cantidad (`kg` → `kg/ha`, `L` → `L/ha`). (REQ-23; R8, R15)
-- [ ] T-73 [P] [US1] Implementar el cálculo de T-72 en `backend/src/cuaderno/dominio/dosis.py`: función pura que
+- [X] T-73 [P] [US1] Implementar el cálculo de T-72 en `backend/src/cuaderno/dominio/dosis.py`: función pura que
   recibe las cantidades con su unidad y las superficies tratadas y devuelve la dosis de cada producto, con
   `Decimal` (sin `float`), la suma de las superficies como divisor y el redondeo de REQ-23 (al más próximo,
   empates hacia arriba, dos decimales o hasta la primera cifra distinta de cero). Pasan los casos en pytest.
   (REQ-23; R15)
-- [ ] T-74 [P] [US1] Implementar el mismo cálculo en `frontend/src/dominio/dosis.ts`, con aritmética entera
+- [X] T-74 [P] [US1] Implementar el mismo cálculo en `frontend/src/dominio/dosis.ts`, con aritmética entera
   (`BigInt`, milésimas de kg o L y centésimas de ha), sin `number` en la división ni en el redondeo. Pasan los
   casos en Vitest. (REQ-23; R15)
-- [ ] T-75 [US1] Escribir las pruebas de la dosis en la API (deben fallar) en
+- [X] T-75 [US1] Escribir las pruebas de la dosis en la API (deben fallar) en
   `backend/tests/integration/test_dosis_tratamiento.py` y ampliar `test_contrato_tratamientos.py` con los campos
   de solo lectura `dosisPorHectarea` y `unidadDosis` de `ProductoAplicado`: tras registrar el tratamiento del
   escenario 6, `GET /tratamientos/{id}` devuelve 0,57 y `kg/ha`; con el del escenario 7, 0,57 `kg/ha` para A y
   0,43 `L/ha` para B; una `dosisPorHectarea` enviada en `POST /tratamientos` no se guarda ni cambia la dosis
   devuelta; la instantánea del cambio `creacion` no contiene la dosis; no hay ninguna columna de dosis en la
   base de datos. (REQ-23; R15)
-- [ ] T-76 [US1] Implementar la dosis en las respuestas de la API en `backend/src/cuaderno/esquemas/tratamiento.py`
+- [X] T-76 [US1] Implementar la dosis en las respuestas de la API en `backend/src/cuaderno/esquemas/tratamiento.py`
   y `servicios/tratamientos.py`: campos calculados de solo lectura con `dominio/dosis.py` a partir de las
   cantidades y las superficies tratadas del tratamiento; las instantáneas del historial siguen sin la dosis;
   regenerar `frontend/src/api/openapi.json` y los tipos (T-15). Pasan las pruebas de T-75. (REQ-23; R15)
-- [ ] T-77 [US1] Escribir las pruebas de componentes (deben fallar) en `frontend/tests/paginas/cuaderno.test.tsx`
+- [X] T-77 [US1] Escribir las pruebas de componentes (deben fallar) en `frontend/tests/paginas/cuaderno.test.tsx`
   y después mostrar la dosis en el detalle del tratamiento del cuaderno (`frontend/src/paginas/cuaderno/`): junto
   a la cantidad de cada producto, su dosis calculada con `dominio/dosis.ts` ("0,57 kg/ha"), también para los
   tratamientos guardados sin conexión y aún no sincronizados; el formulario de registro no tiene ningún campo de
@@ -411,28 +411,46 @@ números a partir de T-72 para no renumerar las tareas aprobadas; su orden dentr
 **Cuentas en el dispositivo y lista de tratamientos (REQ-06, REQ-20)**, añadidas el 2026-11-25. Llevan números a partir de T-78
 para no renumerar; su orden dentro del hito se indica en "Dependencias y orden de ejecución".
 
-- [ ] T-78 [US1] Escribir las pruebas (deben fallar) de la base local por explotación en `frontend/tests/db/cuentas.test.ts`: entrar
+- [X] T-78 [US1] Escribir las pruebas (deben fallar) de la base local por explotación en `frontend/tests/db/cuentas.test.ts`: entrar
   abre `cuaderno-<explotacionId>`; los datos de la cuenta A no se leen con la sesión de B, con y sin conexión (escenario 8); salir con
   la cola vacía elimina la base de esa cuenta y no toca la de otra; salir con operaciones pendientes o rechazadas avisa y conserva la
   base, que se vuelve a abrir al entrar la misma cuenta; la base `cuaderno` solo guarda la sesión, y su versión 2 elimina los almacenes
   de datos. Adaptar, sin cambiar lo que comprueban, las pruebas de T-16, T-19, T-28 y T-29 que usan la base única. (REQ-06, REQ-20; R16)
-- [ ] T-79 [US1] Implementar la base local por explotación en `frontend/src/db/` y `frontend/src/sesion.ts`, y usarla en
+- [X] T-79 [US1] Implementar la base local por explotación en `frontend/src/db/` y `frontend/src/sesion.ts`, y usarla en
   `sync/maestros.ts`, `paginas/cuenta/CerrarSesion.tsx` y `paginas/explotacion/Seccion.tsx`; añadir `estado` y `errores` a la cola y el
   estado `rechazado` en `db/esquema.ts`. Pasan las pruebas de T-78. (REQ-06, REQ-20; R16)
-- [ ] T-80 [US1] Escribir las pruebas (deben fallar) de la lista de tratamientos en
+- [X] T-80 [US1] Escribir las pruebas (deben fallar) de la lista de tratamientos en
   `backend/tests/integration/test_lista_tratamientos.py` y ampliar el contrato con `GET /tratamientos`: filtros `desde`, `hasta`,
   `parcela_id` y `producto_id`; orden por fecha, del más reciente al más antiguo; paginación (`tamano` máx. 200, `total`); sin sesión, 401;
   no se ven los de otra explotación. El filtro `estado` y los anulados siguen en T-53 (H6). (REQ-10, REQ-20)
-- [ ] T-81 [US1] Implementar `GET /tratamientos` con lo de T-80 en `servicios/tratamientos.py` y `api/tratamientos.py`, y los índices que
+- [X] T-81 [US1] Implementar `GET /tratamientos` con lo de T-80 en `servicios/tratamientos.py` y `api/tratamientos.py`, y los índices que
   preveía T-54. Los índices son (`explotacion_id`,
   `fecha`), (`parcela_id`) en `tratamiento_parcela` y (`producto_id`) en `tratamiento_producto`. Pasan las pruebas de T-80. (REQ-10)
-- [ ] T-82 [US1] Escribir las pruebas (deben fallar) de la descarga de los tratamientos en `frontend/tests/sync/tratamientos.test.ts`: al
+- [X] T-82 [US1] Escribir las pruebas (deben fallar) de la descarga de los tratamientos en `frontend/tests/sync/tratamientos.test.ts`: al
   entrar y tras vaciar la cola se descargan todas las páginas y se sustituyen las copias locales, **salvo** las que tienen operaciones
   en la cola (pendientes o rechazadas); si falla una página no se toca ninguna copia; al salir y volver a entrar, el cuaderno muestra los
   tratamientos ya enviados. Una cola con **solo** operaciones rechazadas no impide descargar los datos maestros (hoy T-28 no descarga nada si
   la cola no está vacía): se conservan los productos con el alta en la cola. (REQ-06; R3, R16, data-model)
-- [ ] T-83 [US1] Implementar la descarga de T-82 en `frontend/src/sync/tratamientos.ts`, llamarla junto a `descargarMaestros()` y adaptar esta. Pasan las
+- [X] T-83 [US1] Implementar la descarga de T-82 en `frontend/src/sync/tratamientos.ts`, llamarla junto a `descargarMaestros()` y adaptar esta. Pasan las
   pruebas de T-82. (REQ-06; R3)
+
+**Reloj y aspecto**, añadidas el 2026-11-25 tras la revisión de H4 (decisiones del alumno). Se hacen después de las
+correcciones de la revisión: primero T-85 y después T-84.
+
+- [X] T-84 [US1] Dar a la PWA una hoja de estilos mínima, `frontend/src/estilos.css`, importada en `main.tsx`: sin librerías, sin
+  fuentes ni recursos externos y sin cambiar textos, roles, rutas ni comportamiento (todas las pruebas siguen pasando sin
+  modificarlas; si hace falta alguna clase, las mínimas). Pensada para el móvil: una columna, con un ancho máximo legible en
+  pantallas grandes; letra de 16 px o más; formularios con la etiqueta encima del campo a todo el ancho; botones y campos de 44 px
+  de alto o más (criterio 2.5.5 de las WCAG 2.2, https://www.w3.org/TR/WCAG22/); contraste de 4,5:1 o más en los textos
+  (criterio 1.4.3); foco visible con el teclado; el color principal del manifiesto (`#2e7d32`); los errores y el estado de cada
+  registro (pendiente, rechazado) se distinguen por el texto, además de por el color. Solo tema claro. Comprobación en Chrome a
+  360 × 640 y a 1280 × 800 de todas las páginas: sin desplazamiento horizontal, también con un error largo y con nombres largos; y
+  sin conexión, con la app ya abierta una vez (el CSS está en el precaché). (principio V; SC-001)
+- [X] T-85 [US1] Escribir las pruebas (deben fallar) en `backend/tests/integration/test_registrar_tratamiento.py` e implementar la
+  tolerancia del reloj de R14 en `servicios/tratamientos.py`, con los 5 minutos en una constante: `registradoEn` 5 minutos por
+  delante de la hora del servidor → 201, guardado como llega, y su reintento → 200; 5 minutos y 1 segundo → 422; a las 23:58 de
+  Madrid, uno que cae en el día siguiente → 201 con `fecha_registro` de hoy; una `fecha` de mañana sigue dando 422 (REQ-04). Ajustar
+  solo la prueba de T-35 que rechazaba cualquier adelanto. (REQ-06, REQ-09; R14)
 
 **Punto de control (MVP)**: con la historia 4 hecha, el agricultor registra tratamientos con y sin conexión y
 los ve en el cuaderno, también al volver a entrar, con la dosis por hectárea de cada producto. Dos cuentas en un mismo móvil no
@@ -645,14 +663,14 @@ ellos. Orden: T-63 a T-69, después T-71 y, por último, T-70.
   T-01.
 - **Base común (T-07 a T-19)**: depende del Setup y **bloquea todas las historias**.
 - **US4 (T-20 a T-29)**: depende de la base común.
-- **US1 (T-30 a T-42 y T-72 a T-83)**: depende de US4 (parcelas, personas, equipos y productos). Orden de
+- **US1 (T-30 a T-42 y T-72 a T-85)**: depende de US4 (parcelas, personas, equipos y productos). Orden de
   ejecución dentro del hito: T-30 a T-32 → T-72 a T-74 → T-33 a T-36 → T-75 y T-76 → T-37 y T-38 → T-80 y T-81 →
-  T-78 y T-79 → T-39 y T-40 → T-82 y T-83 → T-41 y T-42 → T-77. T-39 necesita la base por explotación de T-79; T-82, la lista de T-81. T-72 usa el fichero de casos de T-07; T-75 necesita el registro de T-36, y T-77 la vista del cuaderno de T-42.
+  T-78 y T-79 → T-39 y T-40 → T-82 y T-83 → T-41 y T-42 → T-77 → T-85 → T-84. T-39 necesita la base por explotación de T-79; T-82, la lista de T-81. T-72 usa el fichero de casos de T-07; T-75 necesita el registro de T-36, y T-77 la vista del cuaderno de T-42.
 - **US2 (T-43 a T-52)**: depende de US1 (tabla `tratamiento` y registro).
 - **US3 (T-53 a T-62)**: depende de US1. T-57 y T-58 amplían el `PATCH` de T-49 (US2).
 - **Cierre (T-63 a T-71)**: depende de las historias que se quieran validar. T-63, con su prueba de humo, va
   antes de T-64 a T-66; T-71 va después de T-69, y T-70 es la última. T-71 lleva un número mayor que T-70 porque
-  se añadió después del análisis; el orden de ejecución es el indicado. Lo mismo ocurre con T-72 a T-83, que
+  se añadió después del análisis; el orden de ejecución es el indicado. Lo mismo ocurre con T-72 a T-85, que
   pertenecen a US1 (H4).
 
 ### Dentro de cada historia
@@ -686,7 +704,7 @@ Tras T-30 (casos de REQ-02 y REQ-04 en compartido/casos-validacion.json):
 
 1. Setup y base común (T-01 a T-19).
 2. Historia 4 (T-20 a T-29), requisito de la 1.
-3. Historia 1 (T-30 a T-42 y T-72 a T-83).
+3. Historia 1 (T-30 a T-42 y T-72 a T-85).
 4. **Parar y validar**: registrar con y sin conexión (prueba independiente de la historia 1).
 
 ### Entrega incremental
@@ -714,10 +732,10 @@ actualizado en el mismo commit cuando proceda.
 | REQ-03 | T-33, T-35 | T-34, T-36, T-41 | T-65 |
 | REQ-04 | T-30, T-33, T-35 | T-31, T-32, T-34, T-36, T-41 | T-65 |
 | REQ-05 | T-35 | T-36, T-41 | T-65 |
-| REQ-06 | T-24, T-37, T-39, T-78, T-82, T-57, T-61 | T-25, T-38, T-40, T-41, T-42, T-79, T-83, T-52, T-58 | T-65, T-66 |
+| REQ-06 | T-24, T-37, T-39, T-78, T-82, T-85, T-57, T-61 | T-25, T-38, T-40, T-41, T-42, T-79, T-83, T-52, T-58, T-85 | T-65, T-66 |
 | REQ-07 | T-43, T-46, T-48 | T-44, T-45, T-47, T-49, T-52 | T-66 |
 | REQ-08 | T-43, T-50 | T-44, T-45, T-51, T-52 | T-66 |
-| REQ-09 | T-43, T-46, T-48 | T-44, T-45, T-47, T-49, T-52 | T-66 |
+| REQ-09 | T-43, T-46, T-48, T-85 | T-44, T-45, T-47, T-49, T-52, T-85 | T-66 |
 | REQ-10 | T-80, T-53 | T-81, T-54, T-62 | T-66 |
 | REQ-11 | T-48, T-55, T-57, T-61 | T-49, T-56, T-58, T-62 | T-66 |
 | REQ-12 | T-53, T-55, T-61 | T-56, T-62 | T-66 |
@@ -737,7 +755,7 @@ SC-001, SC-005 y SC-007 → T-71 (sesión con agricultores).
 Tareas de infraestructura y su motivo: T-01 (R1, R2, R10, R13, principio VI), T-02 y T-03 (R13, principio VI),
 T-04 (R11), T-05 (R2, R7), T-06 (R10, R13, principio III), T-07 (R8), T-08 y T-68 (R7, principio I), T-15 (R7,
 R8), T-16 (R3), T-18 (R3, R11), T-63 (decisión de plataforma, R3, R11), T-67 (R12, constitución v1.1.0), T-69 (R11) y
-T-70 (principio III) y T-71 (SC-001, SC-005, SC-007; principio V).
+T-70 (principio III), T-71 (SC-001, SC-005, SC-007; principio V) y T-84 (principio V, SC-001).
 
 Pendientes del plan convertidos en tareas: Python 3.14 o 3.13 → T-01; `pip-audit`, `npm audit` y reglas `S`
 de `ruff` → T-02 y T-03; columnas generadas aceptadas por PostgreSQL → T-47; confianza en la autoridad de Caddy
