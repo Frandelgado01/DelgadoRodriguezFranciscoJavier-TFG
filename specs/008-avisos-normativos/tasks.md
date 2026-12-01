@@ -8,7 +8,7 @@ description: "Tareas de implementación de la funcionalidad 008: avisos normativ
 2026-12-01), [research.md](research.md) (R80–R90), [data-model.md](data-model.md), [contracts/openapi.yaml](contracts/openapi.yaml),
 [quickstart.md](quickstart.md) y constitución v2.0.0.
 
-> Pendientes de la aprobación del alumno. Antes de implementar hacen falta el visto bueno del tutor a la spec y al plan y la enmienda del
+> Aprobadas por el alumno el 2026-12-01. Antes de implementar hacen falta el visto bueno del tutor a la spec y al plan y la enmienda del
 > principio IV de la constitución (principio II).
 
 **Numeración**: de T-200 a T-236, para que cada `T-xx` sea único en el proyecto (la 001 llega a T-85 y la 002 a T-138).
