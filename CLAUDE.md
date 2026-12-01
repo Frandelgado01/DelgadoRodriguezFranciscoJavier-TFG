@@ -18,8 +18,10 @@ el alumno especifica y aprueba, el agente planifica e implementa, el pipeline CI
 - **Alcance (revisión del tutor y decisión del alumno, 2026-12-01):** el TFG se centra en **unir el registro con el
   RAG**. Se implementan la **001** (registro de tratamientos, hasta H4), la **002** (consultas normativas con RAG) y
   la **008** (avisos normativos del cuaderno: compara cada tratamiento con la normativa y los usos autorizados, con
-  una muestra de cada tipo de aviso). Pasan al apartado final "Próximos pasos" de la memoria: H5 y H6 de la 001
-  salvo lo que usa la 008, la **006** (lenguaje natural), 003 cosechas, 004 fertilización, 005 labores y 007
+  una muestra de cada tipo de aviso) y, después y si da tiempo, una versión mínima de la **006** (dictar con el
+  teclado del móvil, borrador rellenado por la IA, avisos de la 008 y confirmación; decisión del alumno del
+  2026-12-01). Pasan al apartado final "Próximos pasos" de la memoria: H5 y H6 de la 001 salvo lo que usa la
+  008, 003 cosechas, 004 fertilización, 005 labores y 007
   exportación SIEX. La entrega ya no es el 2 de diciembre; fecha nueva pendiente. El estado del arte justifica la elección de cada tecnología frente a sus
   alternativas (pros, contras y comparativa). Ver `docs/proceso/hoja-de-ruta.md`.
 - **IA del producto (tutor, 2026-11-09):** API de Claude con gasto propio mínimo y límite de unos 10 € en la
