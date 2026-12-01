@@ -20,8 +20,9 @@ REQ-23) ni con los de la 002 (REQ-30 a REQ-43).
 medido el 2026-12-01): 2 099 productos y 64 065 usos. Cada uso trae el cultivo y la plaga con su código (452 cultivos y 714
 plagas distintos), la dosis mínima y máxima con su unidad, el número de aplicaciones, el intervalo entre ellas, el plazo de
 seguridad y unas condiciones en texto libre. La dosis está en kg/ha o en l/ha en 35 932 usos (56 %); el resto, en
-concentración (%, por hectolitro) o «ver nota». El número de aplicaciones es un número o un intervalo («1-8») en 37 700 usos
-(59 %), y el intervalo entre aplicaciones es un número de días en 15 882 (25 %).
+concentración (%, por hectolitro) o «ver nota». El número de aplicaciones es un número, un intervalo («1-3») o un máximo («Máx. 3») en
+53 115 usos (83 %), y el intervalo entre aplicaciones es un número de días o un intervalo («7-14 días») en 33 133 (52 %)
+(recuento corregido en el plan, R81).
 
 ## Contexto
 
@@ -228,8 +229,9 @@ derivan de la constitución, de la usabilidad o de las decisiones del alumno del
 - **REQ-84**: Cuando la dosis máxima del uso está en kg/ha o en l/ha y su unidad coincide con la de la cantidad, el sistema
   MUST avisar si la dosis por hectárea calculada (REQ-23 de la 001) supera la máxima. En cualquier otra unidad MUST NOT
   compararla. *Fuente: listado del MAPA (dosis máxima); Reglamento de Ejecución (UE) 2023/564, anexo (dosis de aplicación).*
-- **REQ-85**: Cuando el intervalo entre aplicaciones del uso es un número de días, el sistema MUST avisar si en alguna parcela
-  del tratamiento hay otro tratamiento con el mismo producto a menos días. Es la muestra de los avisos que usan el historial;
+- **REQ-85**: Cuando el intervalo entre aplicaciones del uso es un número de días o un intervalo de días («7-14 días», del que
+  se toma el menor), el sistema MUST avisar si en alguna parcela del tratamiento hay otro tratamiento con el mismo producto a
+  menos días. Es la muestra de los avisos que usan el historial;
   el número máximo de aplicaciones queda para próximos pasos. *Fuente: listado del MAPA (intervalo entre aplicaciones).*
 - **REQ-86**: Las comprobaciones de REQ-82 a REQ-85 MUST hacerse con el uso más permisivo cuando haya varios aplicables, y MUST
   dar siempre el mismo resultado para los mismos datos y el mismo listado, sin intervenir la IA. *Apoyo: constitución,

@@ -1,0 +1,244 @@
+openapi: 3.1.0
+info:
+  title: Cuaderno de Campo - Avisos normativos (008)
+  version: 0.1.0
+  description: >-
+    Amplía la API de la 001 y la 002 con la misma sesión (cookie __Host-sesion) y el mismo formato de errores.
+    Los avisos se calculan en cada petición; no se guardan (R83). Respuestas comunes (401, 404, 422, 429, 503) como en la 001 y la 002.
+servers:
+  - url: /api
+security:
+  - sesion: []
+tags:
+  - name: avisos
+  - name: catalogo
+
+paths:
+  /avisos/comprobar:
+    post:
+      tags: [avisos]
+      summary: Comprobar un borrador sin guardarlo (REQ-80 a REQ-86; R84)
+      description: >-
+        Mismos datos que POST /tratamientos (el id y registradoEn son opcionales). No guarda nada ni cuenta para el límite.
+        Lo usan el formulario al pulsar «Guardar» y la 006 con su borrador.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Borrador' }
+      responses:
+        '200':
+          description: Avisos de reglas (puede ser una lista vacía)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaAvisos' }
+        '422': { description: Datos que no cumplen REQ-02 o REQ-04 de la 001 }
+
+  /tratamientos/{id}/avisos:
+    get:
+      tags: [avisos]
+      summary: Avisos de un tratamiento guardado y estado de su revisión (REQ-80, REQ-87, REQ-90)
+      parameters: [{ $ref: '#/components/parameters/IdTratamiento' }]
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AvisosTratamiento' }
+        '404': { description: No existe o es de otra explotación }
+
+  /tratamientos/{id}/revision:
+    post:
+      tags: [avisos]
+      summary: Revisar con la IA las condiciones de texto libre (REQ-89, REQ-90; R85)
+      description: >-
+        Si ya hay una revisión con la huella actual, la devuelve sin llamar al modelo ni contar para el límite.
+        Si no, llama al modelo (hasta 25 s), guarda el resultado y cuenta una consulta.
+      parameters: [{ $ref: '#/components/parameters/IdTratamiento' }]
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AvisosTratamiento' }
+        '404': { description: No existe o es de otra explotación }
+        '429': { description: Límite diario alcanzado (LimiteAlcanzado de la 002) }
+        '503': { description: El modelo no responde o falta la clave; los avisos de reglas siguen en GET /tratamientos/{id}/avisos }
+
+  /avisos:
+    get:
+      tags: [avisos]
+      summary: Avisos abiertos de la explotación, por tratamiento (REQ-80)
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AvisosTratamiento' }
+
+  /avisos/pregunta:
+    post:
+      tags: [avisos]
+      summary: Preguntar al asistente por un aviso (REQ-88; R86)
+      description: >-
+        Responde como POST /consultas de la 002 (esquema Respuesta) y cuenta para el mismo límite. Solo salen del servidor el
+        producto, el cultivo, la plaga, la fecha, la dosis, el aviso y sus fuentes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tratamientoId, tipo]
+              properties:
+                tratamientoId: { type: string, format: uuid }
+                tipo: { $ref: '#/components/schemas/TipoAviso' }
+                parcelaId: { type: [string, 'null'], format: uuid }
+      responses:
+        '200': { description: Respuesta de la 002 }
+        '404': { description: El tratamiento no existe o ya no tiene ese aviso }
+        '429': { description: Límite diario alcanzado }
+        '503': { description: El asistente no está disponible }
+
+  /catalogo/cultivos:
+    get:
+      tags: [catalogo]
+      summary: Catálogo de cultivos del listado (REQ-91)
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Codigo' } }
+
+  /catalogo/plagas:
+    get:
+      tags: [catalogo]
+      summary: Catálogo de plagas del listado (REQ-91)
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Codigo' } }
+
+  /catalogo/productos:
+    get:
+      tags: [catalogo]
+      summary: Productos del listado, para proponer el nombre y el estado al dar de alta uno (REQ-91)
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [numeroRegistro, nombre, estado]
+                  properties:
+                    numeroRegistro: { type: string }
+                    nombre: { type: string }
+                    estado: { type: string }
+
+  /catalogo/usos-explotacion:
+    get:
+      tags: [catalogo]
+      summary: Pares cultivo–plaga autorizados de los productos de la explotación, para ordenar la lista de plagas (REQ-91; R87)
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [numeroRegistro, codigoCultivo, codigoPlaga]
+                  properties:
+                    numeroRegistro: { type: string }
+                    codigoCultivo: { type: string }
+                    codigoPlaga: { type: string }
+
+components:
+  securitySchemes:
+    sesion: { type: apiKey, in: cookie, name: __Host-sesion }
+  parameters:
+    IdTratamiento:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  schemas:
+    Borrador:
+      description: >-
+        DatosTratamiento de la 001 con los cambios de la 008: cada parcela lleva codigoCultivo y el tratamiento puede llevar
+        codigoPlaga. El id y registradoEn son opcionales.
+      type: object
+      additionalProperties: true
+    CambiosTratamiento:
+      description: Cambios en los esquemas de la 001 (ParcelaTratadaNueva y DatosTratamiento)
+      type: object
+      properties:
+        parcelas:
+          type: array
+          items:
+            type: object
+            required: [codigoCultivo]
+            properties:
+              codigoCultivo: { type: string, description: 'Código del catálogo de cultivos (REQ-91)' }
+        codigoPlaga: { type: [string, 'null'], description: 'Código del catálogo de plagas; null si es «otra» (REQ-91)' }
+    TipoAviso:
+      type: string
+      enum: [falta_eficacia, eficacia_vencida, producto_no_figura, producto_cancelado, producto_caducado, faltan_datos_listado,
+             cultivo_no_autorizado, plaga_no_autorizada, dosis_superior, intervalo_menor, condicion_a_revisar]
+    Aviso:
+      type: object
+      required: [tipo, gravedad, mensaje, queHacer, fuentes]
+      properties:
+        tipo: { $ref: '#/components/schemas/TipoAviso' }
+        gravedad: { type: string, enum: [falta, posible_incumplimiento, a_revisar] }
+        parcelaId: { type: [string, 'null'], format: uuid }
+        mensaje: { type: string }
+        queHacer: { type: string }
+        generadoPorIa: { type: boolean, description: 'Solo en condicion_a_revisar (REQ-89)' }
+        fuentes: { type: array, items: { $ref: '#/components/schemas/FuenteAviso' } }
+    FuenteAviso:
+      oneOf:
+        - type: object
+          required: [tipo, numeroRegistro, producto, fechaListado]
+          properties:
+            tipo: { const: uso }
+            numeroRegistro: { type: string }
+            producto: { type: string }
+            cultivo: { type: string }
+            plaga: { type: string }
+            dosisMin: { type: [number, 'null'] }
+            dosisMax: { type: [number, 'null'] }
+            unidadDosis: { type: string }
+            aplicaciones: { type: string }
+            intervalo: { type: string }
+            condicionamiento: { type: [string, 'null'], description: Literal }
+            estado: { type: string }
+            fechaListado: { type: string, format: date }
+        - type: object
+          required: [tipo, cita]
+          properties:
+            tipo: { const: norma }
+            cita: { description: 'Esquema Cita de la 002 (fragmento literal, fecha y enlace)' }
+    ListaAvisos:
+      type: object
+      required: [avisos]
+      properties:
+        avisos: { type: array, items: { $ref: '#/components/schemas/Aviso' } }
+    AvisosTratamiento:
+      type: object
+      required: [tratamientoId, avisos, revision]
+      properties:
+        tratamientoId: { type: string, format: uuid }
+        avisos: { type: array, items: { $ref: '#/components/schemas/Aviso' }, description: 'De reglas y, si hay revisión hecha, «a revisar»' }
+        revision:
+          type: string
+          enum: [sin_condiciones, pendiente, hecha, fallida]
+          description: 'pendiente: aún no se ha revisado con la huella actual; la PWA la pide'
+    Codigo:
+      type: object
+      required: [codigo, nombre]
+      properties:
+        codigo: { type: string }
+        nombre: { type: string }
