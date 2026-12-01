@@ -21,6 +21,12 @@ La API exige `codigoCultivo` en cada parcela de `POST /tratamientos`. La especie
 
 El texto de `problema` sigue siendo obligatorio. Las dos columnas entran en la instantánea del cambio `creacion` (idempotencia, R4 de la 001).
 
+### `tratamiento` y `cambio` al completar la eficacia (REQ-93; R90)
+
+Sin columnas nuevas: se actualiza `eficacia`, sube `version` y se guarda un `cambio` de tipo `correccion` con `id = idOperacion`,
+`version_base`, `version_resultante` y las instantáneas anterior y nueva. `completado_en` y las marcas de «fuera de plazo» siguen en H5.
+En la PWA, la operación `corregir_tratamiento` de la cola lleva `idOperacion`, `versionBase` y la eficacia.
+
 ### `producto`
 
 Sin cambios. El enlace con el listado se calcula por el número de registro normalizado (R87).
@@ -104,3 +110,4 @@ En la base de la explotación (R16 de la 001), almacenes nuevos de solo lectura,
 | REQ-87 | Literales de `uso_autorizado` y `producto_autorizado`; `fragmento` de la 002 |
 | REQ-89, REQ-90 | `revision_condiciones`; `consumo_consulta` de la 002 |
 | REQ-91 | `cultivo_listado`, `plaga_listado`; almacenes de la PWA |
+| REQ-93 | `tratamiento.eficacia` y `version`; `cambio` (`correccion`); operación `corregir_tratamiento` de la cola |

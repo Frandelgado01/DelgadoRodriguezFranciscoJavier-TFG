@@ -6,7 +6,7 @@ ese día; pendiente del visto bueno del tutor)
 **Entrada**: spec de la 008, planes de la 001 (arquitectura, sesión, cola sin conexión, dosis) y de la 002 (corpus, búsqueda, asistente y
 listado del MAPA), y constitución v2.0.0.
 
-**Artefactos de esta fase**: [research.md](research.md) (R80–R89) · [data-model.md](data-model.md) ·
+**Artefactos de esta fase**: [research.md](research.md) (R80–R90) · [data-model.md](data-model.md) ·
 [contracts/openapi.yaml](contracts/openapi.yaml) · [quickstart.md](quickstart.md)
 
 ## Resumen
@@ -74,7 +74,7 @@ frontend/src/sync/                  # descarga de catálogos y avisos
 | Hito | Contenido | Se comprueba | Depende de |
 | --- | --- | --- | --- |
 | H12 Listado y catálogos en el registro | Campos nuevos del listado, catálogos, `codigoCultivo` y `codigoPlaga` en el registro, enlace de productos | Registrar eligiendo cultivo y plaga, también sin conexión | H10 de la 002 (importación), H4 de la 001 |
-| H13 Avisos con reglas | Reglas, borrador antes de guardar, detalle, lista, fuentes y SC-801 | Escenarios 1 a 9 y 12 de la guía | H12; H8 de la 002 (fragmento del RLG 7) |
+| H13 Avisos con reglas | Reglas, borrador antes de guardar, detalle, lista, fuentes, completar la eficacia (REQ-93) y SC-801 | Escenarios 1 a 9 y 12 de la guía | H12; H8 de la 002 (fragmento del RLG 7) |
 | H14 IA en los avisos | Revisión de condiciones y preguntas al asistente desde un aviso | Escenarios 3, 4 y 10 | H13; H9 de la 002 |
 | H15 Evaluación y cierre | Tratamientos de referencia revisados, SC-802, E2E y k6 mínimas | Informe con SC-801 a SC-807 | H14 |
 
@@ -92,9 +92,7 @@ Orden con la 002 (hoja de ruta): H8 → H10 → H12 → H9 → H13 → H14 → H
 
 ## Pendientes
 
-1. **Completar la eficacia de un tratamiento guardado**: el aviso de REQ-81 solo desaparece si se añade la eficacia, y eso es H5 de la 001
-   (corrección con `PATCH`), que está en próximos pasos. Propuesta: añadir a la 008 solo «completar la eficacia» (REQ-07 de la 001, sin correo
-   ni historial completo). **Decisión del alumno**.
+1. ~~Completar la eficacia de un tratamiento guardado~~: el alumno decide añadirlo (REQ-93, R90).
 2. Visto bueno del tutor a la spec y al plan.
 3. Enmienda del principio IV de la constitución (incluye la 008 y la versión mínima de la 006).
 4. Revisión por el alumno de los tratamientos de referencia (R88).

@@ -32,8 +32,8 @@ importado. Las órdenes exactas se confirman al implementar.
 6. **Jerarquía (clarificación 1)**: un uso para «Vid» y un tratamiento en «Vid de vinificación» → sin aviso; al revés → aviso.
 7. **Producto cancelado (H1: 5)**: el producto cancelado con una fecha posterior a la cancelación → aviso; con una anterior → sin aviso.
 8. **Intervalo (H1: 8)**: dos tratamientos con el mismo producto en la misma parcela con menos días que el intervalo → aviso en los dos.
-9. **Eficacia (H1: 2)**: un tratamiento sin eficacia → aviso con la fecha de vencimiento; uno con eficacia → sin ese aviso. Completar la
-   eficacia de un tratamiento ya guardado depende de la decisión pendiente del plan (Pendientes, 1).
+9. **Eficacia (H1: 2, 12, 13)**: un tratamiento sin eficacia → aviso con la fecha de vencimiento. Completarla desde el detalle, también sin
+   conexión → al sincronizar, el aviso desaparece. Completarla en dos dispositivos → el segundo queda rechazado sin sobrescribir.
 10. **Texto libre (H3)**: un producto con una condición que afecta → aviso «a revisar» con la condición literal y la marca de IA; mientras se
     revisa, «revisando» sin esperar (H3: 5).
 11. **Sin conexión (H1: 9; H4: 5)**: cortar la red, registrar eligiendo de las listas → se guarda y se dice que los avisos llegarán al enviarlo.

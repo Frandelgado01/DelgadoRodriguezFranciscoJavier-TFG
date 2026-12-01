@@ -34,6 +34,32 @@ paths:
               schema: { $ref: '#/components/schemas/ListaAvisos' }
         '422': { description: Datos que no cumplen REQ-02 o REQ-04 de la 001 }
 
+  /tratamientos/{id}:
+    patch:
+      tags: [avisos]
+      summary: Completar la eficacia de un tratamiento guardado (REQ-93; R90)
+      description: >-
+        Versión reducida del PATCH de la 001: solo admite la eficacia, y solo si el tratamiento no la tiene. Idempotente por
+        idOperacion. Sin motivo.
+      parameters: [{ $ref: '#/components/parameters/IdTratamiento' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [idOperacion, versionBase, eficacia]
+              properties:
+                idOperacion: { type: string, format: uuid }
+                versionBase: { type: integer, minimum: 1 }
+                eficacia: { type: string, enum: [buena, regular, mala] }
+      responses:
+        '200': { description: 'Tratamiento con la eficacia (también en un reintento de la misma operación)' }
+        '404': { description: No existe o es de otra explotación }
+        '409': { description: 'La versión ha cambiado o ya tiene eficacia; no se sobrescribe' }
+        '422': { description: 'Otro campo distinto de la eficacia, o eficacia no válida' }
+
   /tratamientos/{id}/avisos:
     get:
       tags: [avisos]

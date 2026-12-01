@@ -6,6 +6,9 @@
 
 **Estado**: Aprobada por el alumno (2026-12-01, «Sí, la apruebo»); pendiente del visto bueno del tutor
 
+**Modificación tras la aprobación** (2026-12-01, decisión del alumno durante el plan): se añade REQ-93, completar la eficacia de un
+tratamiento guardado, para que el aviso de REQ-81 se pueda resolver desde la aplicación.
+
 **Entrada**: revisión del tutor comunicada por el alumno el 2026-12-01: el registro de tratamientos (001) y las consultas
 normativas (002) son «dos aplicaciones distintas» y no bastan para un buen TFG; el valor está en unirlas. El alumno aprueba
 ese día el enfoque propuesto por el agente: comprobar cada tratamiento con la normativa y con los usos autorizados, **avisar
@@ -13,7 +16,7 @@ y nunca bloquear**, reglas calculadas por el sistema y la IA para explicar y par
 cultivo, plaga y producto elegidos del listado del MAPA, y **una muestra de cada tipo de aviso**; lo demás pasa a próximos
 pasos.
 
-**Numeración**: requisitos REQ-80 a REQ-92 y criterios SC-801 a SC-807, para no confundirlos con los de la 001 (REQ-01 a
+**Numeración**: requisitos REQ-80 a REQ-93 y criterios SC-801 a SC-807, para no confundirlos con los de la 001 (REQ-01 a
 REQ-23) ni con los de la 002 (REQ-30 a REQ-43).
 
 **Datos de partida** (listado del MAPA «Productos Autorizados para el Cuaderno de Explotaciones Agrarias», del 23/11/2026,
@@ -92,6 +95,11 @@ aviso) y comprobar que cada uno muestra exactamente los avisos esperados.
     avisos: ningún aviso impide guardar ni obliga a corregir.
 11. **Dado** varios tratamientos con avisos, **cuando** el agricultor abre el cuaderno, **entonces** ve cuántos tiene cada
     tratamiento y una lista de todos los avisos abiertos de su explotación.
+12. **Dado** un tratamiento guardado sin la eficacia, **cuando** el agricultor la completa desde su detalle, con o sin conexión,
+    **entonces** el tratamiento queda con la eficacia, el cambio queda en el historial y el aviso de REQ-81 desaparece al
+    sincronizarse.
+13. **Dado** que la eficacia ya se completó desde otro dispositivo, **cuando** se envía la de este, **entonces** no se sobrescribe y
+    el registro queda rechazado con el motivo en lenguaje llano, como en REQ-06 de la 001.
 
 ---
 
@@ -268,6 +276,14 @@ derivan de la constitución, de la usabilidad o de las decisiones del alumno del
   listado MUST quedar enlazado a él. Las listas MUST estar disponibles sin conexión. *Fuente: listado del MAPA; modifica
   REQ-01 (c, e, g), REQ-05 y REQ-16 de la 001.*
 
+**Completar la eficacia** (historia 1)
+
+- **REQ-93**: El agricultor MUST poder completar la valoración de la eficacia de un tratamiento guardado que no la tenga, con o sin
+  conexión, sin motivo. El cambio MUST quedar en el historial con el valor anterior y el nuevo y su fecha, y aplicarse solo una vez
+  aunque se reintente. Si al llegar el tratamiento ya tiene eficacia o ha cambiado, MUST NOT sobrescribirse: el registro queda
+  rechazado como en REQ-06 de la 001. Las demás correcciones, los conflictos, las marcas de «fuera de plazo» y los correos siguen en
+  próximos pasos. *Fuente: RD 1311/2012, art. 16 y anexo III, sección B (j); implementa parte de REQ-07 y REQ-11 de la 001.*
+
 **Evaluación** (transversal)
 
 - **REQ-92**: MUST existir un conjunto versionado de tratamientos de referencia, revisado por el alumno, con los avisos esperados
@@ -291,6 +307,7 @@ derivan de la constitución, de la usabilidad o de las decisiones del alumno del
 | REQ-90 | H3: 4 a 6 |
 | REQ-91 | H4: 1 a 5 |
 | REQ-92 | H1: 1 a 8; H3: 1, 2 |
+| REQ-93 | H1: 12, 13 |
 
 ### Entidades clave
 
@@ -325,8 +342,9 @@ REQ-92.
   listado del MAPA de su historia 4) y de la regla del plazo de un mes de REQ-07 de la 001, que se implementa aquí solo para el
   aviso.
 - **Muestra de cada tipo de aviso** (decisión del alumno del 2026-12-01): falta de un dato (eficacia y plazo de un mes),
-  autorización (producto, cultivo y plaga), dosis, historial (intervalo) y texto libre. Pasan a próximos pasos: el correo y los
-  demás avisos de plazo de la 001 (REQ-08 y REQ-09), el número máximo de aplicaciones, el plazo de seguridad hasta la cosecha (la
+  autorización (producto, cultivo y plaga), dosis, historial (intervalo) y texto libre, más completar la eficacia (REQ-93) para
+  poder resolver el primero. Pasan a próximos pasos: el correo y los demás avisos de plazo de la 001 (REQ-08 y REQ-09), el resto
+  de correcciones y los conflictos (REQ-11 y R5 de la 001), el número máximo de aplicaciones, el plazo de seguridad hasta la cosecha (la
   003), los equipos y los carnés, y los avisos por correo o notificación del móvil.
 - **Base legal de respetar las condiciones de uso**: los avisos del listado citan la fila del uso. El artículo del corpus que
   obliga a respetar lo autorizado se identifica y contrasta en el plan; si no está en el corpus, se dice y no se inventa.

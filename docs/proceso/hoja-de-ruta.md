@@ -28,7 +28,7 @@ aplicación se describe ahí.
 
 | # | Funcionalidad | Qué aporta | IA en el producto | Base normativa (módulo 04) | Requisitos previos |
 | --- | --- | --- | --- | --- | --- |
-| 001 H5 | Avisos de plazo completos | Correos de aviso y de vencimiento, «anotado fuera de plazo» y «completado fuera de plazo» (la 008 solo muestra el aviso de eficacia pendiente) | No | RD 1311/2012, art. 16 | 001 |
+| 001 H5 | Avisos de plazo completos | Correos de aviso y de vencimiento, «anotado fuera de plazo» y «completado fuera de plazo» (la 008 solo muestra el aviso de eficacia pendiente y permite completarla) | No | RD 1311/2012, art. 16 | 001 |
 | 001 H6 | Consulta, corrección e historial | Filtros, correcciones con motivo, anulación, historial y conflictos de sincronización; conservación de tres años | No | RD 1311/2012, art. 16.3 | 001 |
 | 008+ | Resto de avisos | Número máximo de aplicaciones por campaña, equipos y carnés, avisos por correo o notificación del móvil | Igual que la 008 | Listado del MAPA; normas por contrastar | 008 |
 | 003 | Cosechas con comprobación del plazo de seguridad | "¿Puedo cosechar ya?" sobre los tratamientos reales de la parcela | Usa los datos de producto de la 002 | Listado del MAPA; registro voluntario de apoyo | 001, 002 y 008 |

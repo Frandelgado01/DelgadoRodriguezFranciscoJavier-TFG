@@ -142,6 +142,19 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
 - **Motivo**: lo determinista se prueba siempre; lo que depende del modelo se mide una vez, como en la 002.
 - **Alternativas**: medir con tratamientos reales del alumno (pocos y sin todos los tipos de aviso).
 
+## R90. Completar la eficacia (REQ-93)
+
+- **Decisión**: una versión reducida de T-48 y T-49 de la 001.
+  - **API**: `PATCH /api/tratamientos/{id}` con `idOperacion`, `versionBase` y solo `eficacia`; cualquier otro campo da 422 explicando que
+    en esta versión solo se completa la eficacia. Si `versionBase` es la actual y el tratamiento no tiene eficacia, la guarda, sube `version` y
+    guarda un cambio `correccion` con `id = idOperacion` y las instantáneas anterior y nueva (R4 de la 001: un reintento encuentra el cambio y
+    responde 200 sin aplicarlo otra vez). Si la versión no coincide o ya hay eficacia, responde 409 **sin** registrar un conflicto.
+  - **PWA**: la operación `corregir_tratamiento` de la cola (ya prevista en el esquema local de la 001), con el mismo vaciado, la misma
+    clasificación de respuestas y el mismo «rechazado» de R16: un 409 queda como rechazo que se puede descartar.
+- **Motivo**: es lo mínimo para resolver el aviso de REQ-81 con la arquitectura ya hecha; el conflicto completo de R5 (guardar ambas versiones y
+  elegir) queda en próximos pasos junto con H6.
+- **Alternativas**: H5 completo (fuera del alcance); completar solo con conexión (incumple REQ-06 de la 001, que incluye las modificaciones).
+
 ## R89. Plazo de un mes del aviso de eficacia
 
 - **Decisión**: la regla de REQ-07 de la 001 (de fecha a fecha; último día del mes si no existe el día) en una función pura de la API, probada con
