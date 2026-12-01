@@ -15,10 +15,12 @@ el alumno especifica y aprueba, el agente planifica e implementa, el pipeline CI
   TypeScript, Python + FastAPI, PostgreSQL + pgvector, Claude API, pytest/Playwright/k6, GitHub Actions + Docker;
   despliegue local con Docker + demo; normativa estatal + Castilla-La Mancha. Detalle en
   `docs/proceso/pendientes-tutor.md`.
-- **Alcance reducido (tutoría anotada el 2026-11-09):** solo se implementan las funcionalidades **001**
-  (tratamientos), **002** (consultas normativas con RAG, núcleo del TFG) y **006** (registro en lenguaje natural).
-  Las demás (003 cosechas, 004 fertilización, 005 labores y 007 exportación SIEX) se describen en el apartado final
-  "Próximos pasos" de la memoria. El estado del arte justifica la elección de cada tecnología frente a sus
+- **Alcance (revisión del tutor y decisión del alumno, 2026-12-01):** el TFG se centra en **unir el registro con el
+  RAG**. Se implementan la **001** (registro de tratamientos, hasta H4), la **002** (consultas normativas con RAG) y
+  la **008** (avisos normativos del cuaderno: compara cada tratamiento con la normativa y los usos autorizados, con
+  una muestra de cada tipo de aviso). Pasan al apartado final "Próximos pasos" de la memoria: H5 y H6 de la 001
+  salvo lo que usa la 008, la **006** (lenguaje natural), 003 cosechas, 004 fertilización, 005 labores y 007
+  exportación SIEX. La entrega ya no es el 2 de diciembre; fecha nueva pendiente. El estado del arte justifica la elección de cada tecnología frente a sus
   alternativas (pros, contras y comparativa). Ver `docs/proceso/hoja-de-ruta.md`.
 - **IA del producto (tutor, 2026-11-09):** API de Claude con gasto propio mínimo y límite de unos 10 € en la
   consola; generación con Haiku; embeddings con Voyage AI o un modelo local.

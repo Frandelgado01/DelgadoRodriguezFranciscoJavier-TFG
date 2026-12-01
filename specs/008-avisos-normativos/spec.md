@@ -4,7 +4,7 @@
 
 **Creada**: 2026-12-01
 
-**Estado**: Borrador, pendiente de la aprobación del alumno y del visto bueno del tutor
+**Estado**: Aprobada por el alumno (2026-12-01, «Sí, la apruebo»); pendiente del visto bueno del tutor
 
 **Entrada**: revisión del tutor comunicada por el alumno el 2026-12-01: el registro de tratamientos (001) y las consultas
 normativas (002) son «dos aplicaciones distintas» y no bastan para un buen TFG; el valor está en unirlas. El alumno aprueba
@@ -303,4 +303,4 @@ REQ-92.
   calcularlos. Se dice en el formulario.
 - **Usuario y ámbito**: los de la 001 y la 002; solo normativa europea aplicable, estatal y de Castilla-La Mancha.
 - **Cambios en otras funcionalidades**: REQ-91 modifica REQ-01, REQ-05 y REQ-16 de la 001, y REQ-88 modifica REQ-35 y el supuesto
-  «Sin datos del cuaderno» de la 002. Se cambiarán primero en sus `spec.md` (principio I) si se aprueba esta.
+  «Sin datos del cuaderno» de la 002. Ya están cambiados en sus `spec.md` (principio I), el 2026-12-01.
