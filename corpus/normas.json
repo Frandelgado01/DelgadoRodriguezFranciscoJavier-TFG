@@ -1,0 +1,125 @@
+{
+  "normas": [
+    {
+      "id": "BOE-A-2012-11605",
+      "titulo_corto": "RD 1311/2012",
+      "titulo": "Real Decreto 1311/2012, de 14 de septiembre, por el que se establece el marco de actuación para conseguir un uso sostenible de los productos fitosanitarios.",
+      "ambito": "estatal",
+      "organismo": "Agencia Estatal Boletín Oficial del Estado",
+      "url_oficial": "https://www.boe.es/buscar/act.php?id=BOE-A-2012-11605",
+      "fecha_actualizacion": "2025-12-19",
+      "huella": "0a4fcc60b82f0bdc72b5cf37e411cec0d15bde93a12f8d9aabf65e5a99542c87",
+      "nota_cobertura": null,
+      "fuentes": [
+        "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2012-11605/texto"
+      ],
+      "fecha_descarga": "2026-12-02"
+    },
+    {
+      "id": "BOE-A-2021-7689",
+      "titulo_corto": "RD 285/2021",
+      "titulo": "Real Decreto 285/2021, de 20 de abril, por el que se establecen las condiciones de almacenamiento, comercialización, importación o exportación, control oficial y autorización de ensayos con productos fitosanitarios, y se modifica el Real Decreto 1311/2012, de 14 de septiembre, por el que se establece el marco de actuación para conseguir un uso sostenible de los productos fitosanitarios.",
+      "ambito": "estatal",
+      "organismo": "Agencia Estatal Boletín Oficial del Estado",
+      "url_oficial": "https://www.boe.es/buscar/act.php?id=BOE-A-2021-7689",
+      "fecha_actualizacion": "2026-10-01",
+      "huella": "56a682d3e36cb74bc4f16fb19c287c098c8b77aa73d26baa26cc1f3e07a30839",
+      "nota_cobertura": null,
+      "fuentes": [
+        "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2021-7689/texto"
+      ],
+      "fecha_descarga": "2026-12-02"
+    },
+    {
+      "id": "BOE-A-2022-23048",
+      "titulo_corto": "RD 1048/2022",
+      "titulo": "Real Decreto 1048/2022, de 27 de diciembre, sobre la aplicación, a partir de 2023, de las intervenciones en forma de pagos directos y el establecimiento de requisitos comunes en el marco del Plan Estratégico de la Política Agrícola Común, y la regulación de la solicitud única del sistema integrado de gestión y control.",
+      "ambito": "estatal",
+      "organismo": "Agencia Estatal Boletín Oficial del Estado",
+      "url_oficial": "https://www.boe.es/buscar/act.php?id=BOE-A-2022-23048",
+      "fecha_actualizacion": "2026-07-08",
+      "huella": "2c27a167ee8a6e0a5c894bac9f126ed4eb35b9a175489e824eb99477cd8c340f",
+      "nota_cobertura": null,
+      "fuentes": [
+        "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2022-23048/texto"
+      ],
+      "fecha_descarga": "2026-12-02"
+    },
+    {
+      "id": "BOE-A-2022-23049",
+      "titulo_corto": "RD 1049/2022",
+      "titulo": "Real Decreto 1049/2022, de 27 de diciembre, por el que se establecen las normas para la aplicación de la condicionalidad reforzada y de la condicionalidad social que deben cumplir las personas beneficiarias de las ayudas en el marco de la Política Agrícola Común que reciban pagos directos, determinados pagos anuales de desarrollo rural y del Programa de Opciones Específicas por la Lejanía y la Insularidad (POSEI).",
+      "ambito": "estatal",
+      "organismo": "Agencia Estatal Boletín Oficial del Estado",
+      "url_oficial": "https://www.boe.es/buscar/act.php?id=BOE-A-2022-23049",
+      "fecha_actualizacion": "2026-11-26",
+      "huella": "5bb2c04a9df36c5190a494bc0930ccb4b759df5c2ee6cb2cbdef87bf23bf4f54",
+      "nota_cobertura": null,
+      "fuentes": [
+        "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2022-23049/texto"
+      ],
+      "fecha_descarga": "2026-12-02"
+    },
+    {
+      "id": "BOE-A-2022-23052",
+      "titulo_corto": "RD 1051/2022",
+      "titulo": "Real Decreto 1051/2022, de 27 de diciembre, por el que se establecen normas para la nutrición sostenible en los suelos agrarios.",
+      "ambito": "estatal",
+      "organismo": "Agencia Estatal Boletín Oficial del Estado",
+      "url_oficial": "https://www.boe.es/buscar/act.php?id=BOE-A-2022-23052",
+      "fecha_actualizacion": "2026-01-02",
+      "huella": "e55073818c24242242df25239980968af17144a1239f1638010105328e0393dc",
+      "nota_cobertura": null,
+      "fuentes": [
+        "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2022-23052/texto"
+      ],
+      "fecha_descarga": "2026-12-02"
+    },
+    {
+      "id": "BOE-A-2022-23054",
+      "titulo_corto": "RD 1054/2022",
+      "titulo": "Real Decreto 1054/2022, de 27 de diciembre, por el que se establece y regula el Sistema de información de explotaciones agrícolas y ganaderas y de la producción agraria, así como el Registro autonómico de explotaciones agrícolas y el Cuaderno digital de explotación agrícola.",
+      "ambito": "estatal",
+      "organismo": "Agencia Estatal Boletín Oficial del Estado",
+      "url_oficial": "https://www.boe.es/buscar/act.php?id=BOE-A-2022-23054",
+      "fecha_actualizacion": "2025-12-20",
+      "huella": "eaaf89c47c04dda60234939e9613580e064070610ca456979743a3d8215c94be",
+      "nota_cobertura": null,
+      "fuentes": [
+        "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2022-23054/texto"
+      ],
+      "fecha_descarga": "2026-12-02"
+    },
+    {
+      "id": "DOUE-L-2023-80367",
+      "titulo_corto": "Reglamento (UE) 2023/564",
+      "titulo": "Reglamento de Ejecución (UE) 2023/564 de la Comisión de 10 de marzo de 2023 por lo que se refiere al contenido y el formato de los registros de productos fitosanitarios mantenidos por usuarios profesionales de conformidad con el Reglamento (CE) nº 1107/2009 del Parlamento Europeo y del Consejo.",
+      "ambito": "europeo",
+      "organismo": "Agencia Estatal Boletín Oficial del Estado",
+      "url_oficial": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2023-80367",
+      "fecha_actualizacion": "2025-11-04",
+      "huella": "d19b182f638b42351a2928d09146666b64d22ded9ef86357597baefcfb907b07",
+      "nota_cobertura": "El texto europeo no está consolidado: el artículo 3 incluye el párrafo que añade el Reglamento de Ejecución (UE) 2025/2203 (DOUE-L-2025-81626), con su fecha y su enlace.",
+      "fuentes": [
+        "https://www.boe.es/buscar/xml.php?id=DOUE-L-2023-80367",
+        "https://www.boe.es/buscar/xml.php?id=DOUE-L-2025-81626"
+      ],
+      "fecha_descarga": "2026-12-02"
+    },
+    {
+      "id": "DOCM-2025-7742",
+      "titulo_corto": "Decreto 80/2025",
+      "titulo": "Decreto 80/2025, de 14 de octubre, por el que se aprueba el programa de actuación aplicable en las zonas vulnerables a la contaminación de las aguas por nitratos, provenientes de fuentes agrarias en la comunidad autónoma de Castilla-La Mancha y se establece el listado de medidas adicionales y acciones reforzadas.",
+      "ambito": "autonomico",
+      "organismo": "Diario Oficial de Castilla-La Mancha",
+      "url_oficial": "https://docm.jccm.es/docm/descargarArchivo.do?ruta=2025/10/17/pdf/2025_7742.pdf&tipo=rutaDocm",
+      "fecha_actualizacion": "2025-10-17",
+      "huella": "d59f498f56e593600e002448c9ed7fdb4880c4c49c0b6330021a4a5c3f9ff3e5",
+      "nota_cobertura": "Texto extraído del PDF oficial del DOCM. No incluye las tablas de los anejos I, II, III y V del anexo I (riqueza de los abonos orgánicos, producción de estiércol por plaza, dosis máximas de nitrógeno y libro de gestión de estiércoles) ni las tablas 1 y 2 del anexo II (dosis máximas de fósforo), porque su extracción del PDF no conserva las columnas con fiabilidad: consulte esas tablas en el PDF oficial.",
+      "fuentes": [
+        "https://docm.jccm.es/docm/descargarArchivo.do?ruta=2025/10/17/pdf/2025_7742.pdf&tipo=rutaDocm"
+      ],
+      "fecha_descarga": "2026-12-02"
+    }
+  ]
+}
