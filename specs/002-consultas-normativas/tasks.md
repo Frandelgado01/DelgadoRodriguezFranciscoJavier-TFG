@@ -63,7 +63,7 @@ Si falta tiempo se recorta H10 entero y después el Decreto 80/2025 (spec, Supue
   palabras unidas con «o» y en español; RRF con k = 60 sobre dos listas conocidas; 20 resultados como mucho y sin repetidos; empates en orden
   estable; el artículo 40 suprimido no aparece nunca (H1-13);
   una pregunta sin ninguna palabra en común devuelve igualmente los de los vectores. (REQ-31; R23)
-- [ ] T-111 Implementar `consultas/buscar.py` y una orden de consola que muestre los fragmentos de una pregunta. Pasan las pruebas de T-110.
+- [X] T-111 Implementar `consultas/buscar.py` y una orden de consola que muestre los fragmentos de una pregunta. Pasan las pruebas de T-110.
   (REQ-31; R23)
 - [X] T-112 Redactar `evaluacion/preguntas.yaml`: 15 de ajuste y 40 finales (30 con respuesta y 10 sin ella), con el artículo esperado y lenguaje de
   agricultor, repartidas entre las normas y sin repetir las de la medición del plan. **El alumno revisa cada una** y lo deja marcado en el
