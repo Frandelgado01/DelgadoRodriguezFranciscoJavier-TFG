@@ -17,6 +17,8 @@ ADD --checksum=sha256:84a4d426f7e87a6bf5bf195f0bae2c4a7d15f675b23ca96f42fab8326d
     ${MODELO_URL}/model.onnx /app/modelo/model.onnx
 ADD --checksum=sha256:62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626 --chmod=644 \
     ${MODELO_URL}/tokenizer.json /app/modelo/tokenizer.json
+# --chmod también se aplica a la carpeta que crea ADD: sin el permiso x el usuario cuaderno no entra.
+RUN chmod 755 /app/modelo
 ENV CUADERNO_MODELO=/app/modelo
 
 # Dependencias primero, desde el fichero de bloqueo, para aprovechar la caché de capas.
