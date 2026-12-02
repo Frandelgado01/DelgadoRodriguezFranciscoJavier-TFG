@@ -68,7 +68,7 @@ Si falta tiempo se recorta H10 entero y después el Decreto 80/2025 (spec, Supue
 - [X] T-112 Redactar `evaluacion/preguntas.yaml`: 15 de ajuste y 40 finales (30 con respuesta y 10 sin ella), con el artículo esperado y lenguaje de
   agricultor, repartidas entre las normas y sin repetir las de la medición del plan. **El alumno revisa cada una** y lo deja marcado en el
   fichero. Sin código. (REQ-43; R28)
-- [ ] T-113 Escribir las pruebas (deben fallar) de la evaluación de la recuperación en `backend/tests/unit/test_evaluacion_recuperacion.py`: formato del
+- [X] T-113 Escribir las pruebas (deben fallar) de la evaluación de la recuperación en `backend/tests/unit/test_evaluacion_recuperacion.py`: formato del
   fichero; ninguna pregunta está en los dos conjuntos (H4-4); todas las finales tienen la marca de revisión; cálculo de SC-101 sobre un caso
   conocido. (REQ-43)
 - [ ] T-114 Implementar la parte sin modelo de `scripts/evaluar.py`, generar `evaluacion/vectores_preguntas.npy` y medir SC-101 en el CI, **sin que un
