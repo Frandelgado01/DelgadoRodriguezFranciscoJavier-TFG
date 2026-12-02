@@ -50,7 +50,7 @@ Si falta tiempo se recorta H10 entero y después el Decreto 80/2025 (spec, Supue
   real se marca aparte y no se ejecuta en el CI. (REQ-31; R22)
 - [ ] T-106 Implementar `consultas/codificador.py` y la descarga del modelo en `backend/Dockerfile`, de una revisión fija y con SHA-256
   comprobado. Pasan las pruebas de T-105. (REQ-31, REQ-35; R22)
-- [ ] T-107 Escribir las pruebas (deben fallar) del esquema y de la carga en `backend/tests/integration/test_carga_corpus.py`: restricciones de
+- [X] T-107 Escribir las pruebas (deben fallar) del esquema y de la carga en `backend/tests/integration/test_carga_corpus.py`: restricciones de
   data-model; repetir la carga no cambia nada ni duplica (H4-1); una norma modificada deja solo su redacción nueva, con su fecha (H4-2,
   H2-4); un fallo a mitad conserva la versión anterior (H4-3). (REQ-42)
 - [ ] T-108 Escribir la migración (extensiones `vector` y `unaccent`, tablas `norma` y `fragmento`), los modelos y `scripts/cargar_corpus.py`.
