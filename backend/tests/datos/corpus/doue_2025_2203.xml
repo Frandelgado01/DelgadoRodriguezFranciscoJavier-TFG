@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<documento fecha_actualizacion="20251104092601">
+  <metadatos>
+    <identificador>DOUE-L-2025-81626</identificador>
+    <origen_legislativo codigo="3">Europeo</origen_legislativo>
+    <departamento codigo="9010">Unión Europea</departamento>
+    <rango codigo="1220">Reglamento</rango>
+    <fecha_disposicion>20251031</fecha_disposicion>
+    <numero_oficial>2203/2025</numero_oficial>
+    <titulo>Reglamento de Ejecución (UE) 2025/2203 de la Comisión, de 31 de octubre de 2025, por el que se modifica el Reglamento de Ejecución (UE) 2023/564 en lo que se refiere a la transferencia a formato electrónico de los registros de productos fitosanitarios mantenidos por usuarios profesionales.</titulo>
+    <diario codigo="DOUE">Diario Oficial de la Unión Europea</diario>
+    <fecha_publicacion>20251103</fecha_publicacion>
+    <diario_numero>2203</diario_numero>
+    <seccion>L</seccion>
+    <subseccion/>
+    <pagina_inicial>1</pagina_inicial>
+    <pagina_final>2</pagina_final>
+    <suplemento_pagina_inicial/>
+    <suplemento_pagina_final/>
+    <url_pdf>https://www.boe.es/doue/2025/2203/L00001-00002.pdf</url_pdf>
+    <url_epub/>
+    <url_pdf_catalan/>
+    <url_pdf_euskera/>
+    <url_pdf_gallego/>
+    <url_pdf_valenciano/>
+    <estatus_legislativo>L</estatus_legislativo>
+    <fecha_vigencia>20251123</fecha_vigencia>
+    <estatus_derogacion>N</estatus_derogacion>
+    <fecha_derogacion/>
+    <judicialmente_anulada>N</judicialmente_anulada>
+    <fecha_anulacion/>
+    <vigencia_agotada>N</vigencia_agotada>
+    <estado_consolidacion codigo="0"/>
+    <letra_imagen>L</letra_imagen>
+    <suplemento_letra_imagen/>
+  </metadatos>
+  <analisis>
+    <materias>
+      <materia codigo="397" orden="1">Autorizaciones</materia>
+      <materia codigo="998" orden="1">Comercialización</materia>
+      <materia codigo="4165" orden="1">Información</materia>
+      <materia codigo="5739" orden="1">Productos fitosanitarios</materia>
+      <materia codigo="6015" orden="1">Registros administrativos</materia>
+    </materias>
+    <notas/>
+    <referencias>
+      <anteriores>
+        <anterior referencia="DOUE-L-2023-80367" orden="2015">
+          <palabra codigo="270">MODIFICA</palabra>
+          <texto>el art. 3 del Reglamento 2023/564, de 10 de marzo</texto>
+        </anterior>
+      </anteriores>
+      <posteriores/>
+    </referencias>
+    <alertas>
+      <alerta codigo="101" orden="1">Agricultura</alerta>
+      <alerta codigo="105" orden="1">Comercio</alerta>
+      <alerta codigo="109" orden="1">Derecho Administrativo</alerta>
+    </alertas>
+  </analisis>
+  <texto>
+    <p class="parrafo">LA COMISIÓN EUROPEA,</p>
+    <p class="parrafo">Visto el Tratado de Funcionamiento de la Unión Europea,</p>
+    <p class="parrafo">Visto el Reglamento (CE) n.o 1107/2009 del Parlamento Europeo y del Consejo, de 21 de octubre de 2009, relativo a la comercialización de productos fitosanitarios y por el que se derogan las Directivas 79/117/CEE y 91/414/CEE (1) del Consejo, y en particular su artículo 67, apartado 4,</p>
+    <p class="parrafo">Considerando lo siguiente:</p>
+    <table class="sinbordes" width="100%">
+      <colgroup>
+        <col width="4%"/>
+        <col width="96%"/>
+      </colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <p class="parrafo">(1)</p>
+          </td>
+          <td>
+            <p class="parrafo">De conformidad con el artículo 67, apartado 1, del Reglamento (CE) n.o 1107/2009, los usuarios profesionales de productos fitosanitarios mantendrán registros de los productos fitosanitarios que utilizan, en los que figurarán el nombre del producto fitosanitario, el tiempo y la dosis de aplicación, la zona tratada y el cultivo donde se ha utilizado el producto fitosanitario.</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="sinbordes" width="100%">
+      <colgroup>
+        <col width="4%"/>
+        <col width="96%"/>
+      </colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <p class="parrafo">(2)</p>
+          </td>
+          <td>
+            <p class="parrafo">De conformidad con el artículo 3 del Reglamento de Ejecución (UE) 2023/564 de la Comisión (2), los registros que no se hayan creado inicialmente en un formato electrónico legible por máquina se transferirán a dicho formato a más tardar treinta días después de la fecha de uso del respectivo producto fitosanitario. Este requisito se aplica a los usos de productos fitosanitarios que se produzcan a partir del 1 de enero de 2026.</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="sinbordes" width="100%">
+      <colgroup>
+        <col width="4%"/>
+        <col width="96%"/>
+      </colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <p class="parrafo">(3)</p>
+          </td>
+          <td>
+            <p class="parrafo">Varios Estados miembros precisan de un mayor tiempo de preparación para introducir la transferencia de los registros a formato electrónico y para proporcionar la formación necesaria a los usuarios, en particular a los usuarios de los sectores no agrícolas, así como a los pequeños agricultores y a los agricultores de mayor edad.</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="sinbordes" width="100%">
+      <colgroup>
+        <col width="4%"/>
+        <col width="96%"/>
+      </colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <p class="parrafo">(4)</p>
+          </td>
+          <td>
+            <p class="parrafo">Es necesario ofrecer a los Estados miembros la posibilidad de permitir a los usuarios que no transfieran al formato electrónico prescrito los registros relativos a la utilización de productos fitosanitarios en sus territorios antes del 1 de enero de 2027.</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="sinbordes" width="100%">
+      <colgroup>
+        <col width="4%"/>
+        <col width="96%"/>
+      </colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <p class="parrafo">(5)</p>
+            <p class="parrafo"> </p>
+            <p class="parrafo">(6)</p>
+          </td>
+          <td>
+            <p class="parrafo">
+              <span style="text-indent: 19.2px;">Procede, por tanto, modificar el Reglamento de Ejecución (UE) 2023/564 en consecuencia.</span>
+            </p>
+            <p class="parrafo"> </p>
+            <p class="parrafo">Las medidas previstas en el presente Reglamento se ajustan al dictamen del Comité Permanente de Vegetales, Animales, Alimentos y Piensos.</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="parrafo">HA ADOPTADO EL PRESENTE REGLAMENTO:</p>
+    <p class="articulo">Artículo 1</p>
+    <p class="parrafo">En el artículo 3 del Reglamento de Ejecución (UE) 2023/564, se añade el párrafo siguiente:</p>
+    <p class="parrafo">«En cuanto a los usos de productos fitosanitarios en su territorio antes del 1 de enero de 2027, los Estados miembros podrán autorizar que los respectivos registros no se transfieran al formato electrónico prescrito.».</p>
+    <p class="articulo">Artículo 2</p>
+    <p class="parrafo">El presente Reglamento entrará en vigor a los veinte días de su publicación en el Diario Oficial de la Unión Europea.</p>
+    <p class="parrafo">El presente Reglamento será obligatorio en todos sus elementos y directamente aplicable en cada Estado miembro.</p>
+    <p class="parrafo">Hecho en Bruselas, el 31 de octubre de 2025.</p>
+    <p class="firma_ministro">Por la Comisión</p>
+    <p class="firma_ministro">La Presidenta</p>
+    <p class="firma_ministro">Ursula VON DER LEYEN</p>
+    <p class="firma_ministro"> </p>
+    <p class="firma_ministro"> </p>
+    <p class="cita_con_pleca">(1)   DO L 309 de 24.11.2009, p. 1, ELI: http://data.europa.eu/eli/reg/2009/1107/oj.</p>
+    <p class="cita">(2)  Reglamento de Ejecución (UE) 2023/564 de la Comisión, de 10 de marzo de 2023, por lo que se refiere al contenido y el formato de los registros de productos fitosanitarios mantenidos por usuarios profesionales de conformidad con el Reglamento (CE) n.o 1107/2009 del Parlamento Europeo y del Consejo (DO L 74 de 13.3.2023, p. 4, ELI: http://data.europa.eu/eli/reg/2023/564/oj).</p>
+  </texto>
+</documento>

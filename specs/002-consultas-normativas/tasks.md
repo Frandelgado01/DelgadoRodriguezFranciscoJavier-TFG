@@ -36,7 +36,7 @@ Si falta tiempo se recorta H10 entero y después el Decreto 80/2025 (spec, Supue
 - [X] T-100 Fusionar en la rama la 001 con H4 aprobado, para que las migraciones sigan una sola cadena, y comprobar que sus pruebas pasan.
   Añadir las dependencias de R30 con versión exacta en `backend/pyproject.toml` y `uv.lock`, y documentar `CUADERNO_CLAVE_ANTHROPIC` en
   `.env.example`, sin valor. Generalizar la utilidad de contrato de T-08 para leer también el contrato de la 002. (R30; principio VI)
-- [ ] T-101 Escribir las pruebas (deben fallar) de la lectura de fuentes en `backend/tests/unit/test_fuentes.py`, con XML de muestra en
+- [X] T-101 Escribir las pruebas (deben fallar) de la lectura de fuentes en `backend/tests/unit/test_fuentes.py`, con XML de muestra en
   `backend/tests/datos/corpus/`: se toma la versión con mayor vigencia no posterior a la fecha dada y no una futura; se descartan preámbulo,
   firma, notas iniciales y **notas editoriales** (el artículo 40 suprimido del RD 1311/2012 no da texto, aunque su nota lleve la redacción
   anterior); se leen las tablas por filas; se leen el formato del BOE, el del DOUE y el PDF del DOCM sin sus cabeceras de página; un XML con entidades externas se rechaza. (REQ-42; R20)
