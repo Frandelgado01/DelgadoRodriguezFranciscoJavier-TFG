@@ -100,7 +100,7 @@ def test_boe_texto_literal_por_parrafos_sin_el_encabezado() -> None:
     """REQ-42 (REQ-39): el texto es el de la norma, párrafo a párrafo, sin «Artículo 39. …»."""
     articulo = _boe()["artículo 39"]
     assert articulo.titulo == "Limpieza de los equipos de tratamiento"
-    assert [p.texto for p in articulo.parrafos][3:] == [
+    assert [p.texto for p in articulo.parrafos][2:] == [
         "b) En ningún caso se podrán lavar los equipos a distancias inferiores de 50 metros de las "
         "masas de agua superficiales y de los pozos.",
         "c) Los equipos de tratamiento se guardarán resguardados de la lluvia.",
@@ -300,3 +300,17 @@ def test_docm_un_parrafo_sigue_en_la_pagina_siguiente() -> None:
     [apilamiento] = [t for t in textos if t.startswith("a) Solamente tendrán la consideración")]
     assert "necesidades propias de los cultivos receptores" in apilamiento
     assert apilamiento.endswith("que en ningún caso superarán las 72 horas.")
+
+
+def test_boe_el_nombre_de_la_unidad_sin_espacios_duros() -> None:
+    """REQ-42 (REQ-39): «Artículo\xa01» (así viene en las normas de 2022) se cita «artículo 1»."""
+    xml = (
+        '<response><data><texto><bloque id="a1" tipo="precepto" titulo="Artículo\xa01">'
+        '<version id_norma="BOE-A-2022-23052" fecha_publicacion="20221229" '
+        'fecha_vigencia="20221230">'
+        '<p class="articulo">Artículo\xa01. Objeto.</p><p class="parrafo">Texto.</p>'
+        "</version></bloque></texto></data></response>"
+    ).encode()
+    [unidad] = leer_boe(xml, HOY)
+    assert unidad.unidad == "artículo 1"
+    assert unidad.titulo == "Objeto"
