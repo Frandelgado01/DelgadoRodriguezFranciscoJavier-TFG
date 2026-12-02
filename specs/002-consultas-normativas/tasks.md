@@ -48,7 +48,7 @@ Si falta tiempo se recorta H10 entero y después el Decreto 80/2025 (spec, Supue
 - [X] T-105 Escribir las pruebas (deben fallar) del codificador en `backend/tests/unit/test_codificador.py`: prefijos `query: ` y `passage: `;
   vectores de 768 y norma 1; un fichero de modelo con otra huella se rechaza; el codificador falso es determinista. La prueba con el modelo
   real se marca aparte y no se ejecuta en el CI. (REQ-31; R22)
-- [ ] T-106 Implementar `consultas/codificador.py` y la descarga del modelo en `backend/Dockerfile`, de una revisión fija y con SHA-256
+- [X] T-106 Implementar `consultas/codificador.py` y la descarga del modelo en `backend/Dockerfile`, de una revisión fija y con SHA-256
   comprobado. Pasan las pruebas de T-105. (REQ-31, REQ-35; R22)
 - [X] T-107 Escribir las pruebas (deben fallar) del esquema y de la carga en `backend/tests/integration/test_carga_corpus.py`: restricciones de
   data-model; repetir la carga no cambia nada ni duplica (H4-1); una norma modificada deja solo su redacción nueva, con su fecha (H4-2,
