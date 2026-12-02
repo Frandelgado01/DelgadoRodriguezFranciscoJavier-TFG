@@ -71,7 +71,7 @@ Si falta tiempo se recorta H10 entero y después el Decreto 80/2025 (spec, Supue
 - [X] T-113 Escribir las pruebas (deben fallar) de la evaluación de la recuperación en `backend/tests/unit/test_evaluacion_recuperacion.py`: formato del
   fichero; ninguna pregunta está en los dos conjuntos (H4-4); todas las finales tienen la marca de revisión; cálculo de SC-101 sobre un caso
   conocido. (REQ-43)
-- [ ] T-114 Implementar la parte sin modelo de `scripts/evaluar.py`, generar `evaluacion/vectores_preguntas.npy` y medir SC-101 en el CI, **sin que un
+- [X] T-114 Implementar la parte sin modelo de `scripts/evaluar.py`, generar `evaluacion/vectores_preguntas.npy` y medir SC-101 en el CI, **sin que un
   valor bajo lo ponga en rojo** hasta H11. Pasan las pruebas de T-113. (REQ-43; R28)
 
 **Punto de control H8**: búsqueda por consola y valor de SC-101 con el conjunto de **ajuste**. Si no llega al 90 %, se decide con el alumno la
