@@ -33,7 +33,7 @@ Si falta tiempo se recorta H10 entero y después el Decreto 80/2025 (spec, Supue
 
 **Objetivo**: cargar la normativa vigente y encontrar los fragmentos que responden a una pregunta.
 
-- [ ] T-100 Fusionar en la rama la 001 con H4 aprobado, para que las migraciones sigan una sola cadena, y comprobar que sus pruebas pasan.
+- [X] T-100 Fusionar en la rama la 001 con H4 aprobado, para que las migraciones sigan una sola cadena, y comprobar que sus pruebas pasan.
   Añadir las dependencias de R30 con versión exacta en `backend/pyproject.toml` y `uv.lock`, y documentar `CUADERNO_CLAVE_ANTHROPIC` en
   `.env.example`, sin valor. Generalizar la utilidad de contrato de T-08 para leer también el contrato de la 002. (R30; principio VI)
 - [ ] T-101 Escribir las pruebas (deben fallar) de la lectura de fuentes en `backend/tests/unit/test_fuentes.py`, con XML de muestra en
