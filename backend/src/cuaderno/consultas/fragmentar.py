@@ -9,6 +9,7 @@ los fragmentos de una unidad devuelve su texto completo: el fragmento es lo que 
 import re
 from dataclasses import dataclass
 from datetime import date
+from typing import Protocol
 
 from cuaderno.consultas.fuentes import Parrafo, Unidad
 
@@ -108,6 +109,17 @@ def fragmentar(unidad: Unidad, limite: int = LIMITE_PALABRAS) -> list[Fragmento]
     ]
 
 
-def texto_busqueda(norma: str, fragmento: Fragmento) -> str:
+class _ConTexto(Protocol):
+    @property
+    def unidad(self) -> str: ...
+
+    @property
+    def titulo(self) -> str: ...
+
+    @property
+    def texto(self) -> str: ...
+
+
+def texto_busqueda(norma: str, fragmento: _ConTexto) -> str:
     """Texto con el que se busca: «norma, unidad. título» y el texto literal (R21)."""
     return f"{norma}, {fragmento.unidad}. {fragmento.titulo}\n{fragmento.texto}"
