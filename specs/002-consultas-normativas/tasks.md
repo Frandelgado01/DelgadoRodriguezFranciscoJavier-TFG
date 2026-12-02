@@ -53,7 +53,7 @@ Si falta tiempo se recorta H10 entero y después el Decreto 80/2025 (spec, Supue
 - [X] T-107 Escribir las pruebas (deben fallar) del esquema y de la carga en `backend/tests/integration/test_carga_corpus.py`: restricciones de
   data-model; repetir la carga no cambia nada ni duplica (H4-1); una norma modificada deja solo su redacción nueva, con su fecha (H4-2,
   H2-4); un fallo a mitad conserva la versión anterior (H4-3). (REQ-42)
-- [ ] T-108 Escribir la migración (extensiones `vector` y `unaccent`, tablas `norma` y `fragmento`), los modelos y `scripts/cargar_corpus.py`.
+- [X] T-108 Escribir la migración (extensiones `vector` y `unaccent`, tablas `norma` y `fragmento`), los modelos y `scripts/cargar_corpus.py`.
   Pasan las pruebas de T-107. (REQ-42)
 - [ ] T-109 Escribir `scripts/crear_instantanea.py` y generar `corpus/` con las normas de REQ-42 que tengan texto; anotar en `corpus/normas.json` la
   fuente, la fecha, la huella y la cobertura de cada una. El artículo 3 del Reglamento (UE) 2023/564 lleva el párrafo que añade el 2025/2203. Comprobar a mano cinco artículos contra el texto oficial, entre ellos el 16 y el
