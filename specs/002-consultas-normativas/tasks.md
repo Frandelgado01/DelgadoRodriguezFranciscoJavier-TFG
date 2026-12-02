@@ -44,7 +44,7 @@ Si falta tiempo se recorta H10 entero y después el Decreto 80/2025 (spec, Supue
 - [X] T-103 Escribir las pruebas (deben fallar) de la fragmentación en `backend/tests/unit/test_fragmentar.py`: un artículo corto da un
   fragmento con su unidad y su texto **literal**; uno de más de 220 palabras se parte por apartados con su número; un apartado mayor, por
   párrafos; un anexo, por sus secciones; unir los fragmentos de una unidad devuelve su texto completo. (REQ-31, REQ-39; R21)
-- [ ] T-104 Implementar `consultas/fragmentar.py`. Pasan las pruebas de T-103. (REQ-31, REQ-39; R21)
+- [X] T-104 Implementar `consultas/fragmentar.py`. Pasan las pruebas de T-103. (REQ-31, REQ-39; R21)
 - [ ] T-105 Escribir las pruebas (deben fallar) del codificador en `backend/tests/unit/test_codificador.py`: prefijos `query: ` y `passage: `;
   vectores de 768 y norma 1; un fichero de modelo con otra huella se rechaza; el codificador falso es determinista. La prueba con el modelo
   real se marca aparte y no se ejecuta en el CI. (REQ-31; R22)
