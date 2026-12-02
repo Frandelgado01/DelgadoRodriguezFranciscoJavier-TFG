@@ -26,6 +26,10 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Las pruebas con el modelo de embeddings real no se ejecutan por omisión ni en el CI (T-105; R22):
+# `uv run pytest -m modelo` con CUADERNO_MODELO apuntando al modelo descargado.
+addopts = ["-m", "not modelo"]
+markers = ["modelo: usa el modelo de embeddings real (no se ejecuta en el CI)"]
 
 [dependency-groups]
 dev = [
