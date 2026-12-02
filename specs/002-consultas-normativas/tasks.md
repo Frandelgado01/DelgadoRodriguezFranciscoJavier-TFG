@@ -41,7 +41,7 @@ Si falta tiempo se recorta H10 entero y después el Decreto 80/2025 (spec, Supue
   firma, notas iniciales y **notas editoriales** (el artículo 40 suprimido del RD 1311/2012 no da texto, aunque su nota lleve la redacción
   anterior); se leen las tablas por filas; se leen el formato del BOE, el del DOUE y el PDF del DOCM sin sus cabeceras de página; un XML con entidades externas se rechaza. (REQ-42; R20)
 - [X] T-102 Implementar `consultas/fuentes.py`. Pasan las pruebas de T-101. (REQ-42; R20)
-- [ ] T-103 Escribir las pruebas (deben fallar) de la fragmentación en `backend/tests/unit/test_fragmentar.py`: un artículo corto da un
+- [X] T-103 Escribir las pruebas (deben fallar) de la fragmentación en `backend/tests/unit/test_fragmentar.py`: un artículo corto da un
   fragmento con su unidad y su texto **literal**; uno de más de 220 palabras se parte por apartados con su número; un apartado mayor, por
   párrafos; un anexo, por sus secciones; unir los fragmentos de una unidad devuelve su texto completo. (REQ-31, REQ-39; R21)
 - [ ] T-104 Implementar `consultas/fragmentar.py`. Pasan las pruebas de T-103. (REQ-31, REQ-39; R21)
