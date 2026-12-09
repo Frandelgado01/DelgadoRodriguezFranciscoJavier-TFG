@@ -92,7 +92,7 @@ reformulación de R23 antes de H9. El conjunto final no se mira hasta H11.
   bloques `search_result` con citas; **la petición solo contiene la instrucción, los fragmentos y la pregunta** (H1-10); la pregunta no
   puede cerrar su delimitador; sin herramientas; `refusal`, `max_tokens`, 429, 5xx, tiempo agotado y falta de clave → no disponible (H1-7); una
   pregunta que pide ignorar las reglas no cambia la instrucción (H1-8). (REQ-34, REQ-35, REQ-37, REQ-38; R24, R26)
-- [ ] T-118 Implementar `consultas/generar.py`. Pasan las pruebas de T-117. (REQ-34, REQ-35, REQ-37, REQ-38; R24, R26)
+- [X] T-118 Implementar `consultas/generar.py`. Pasan las pruebas de T-117. (REQ-34, REQ-35, REQ-37, REQ-38; R24, R26)
 - [ ] T-119 Escribir las pruebas (deben fallar) del límite en `backend/tests/integration/test_limite_consultas.py`: 20 sí y la 21 no, con la hora en que
   vuelve a haber (H1-9); el día cambia a medianoche de `Europe/Madrid`; varias peticiones simultáneas no pasan de 20; una consulta que falla
   devuelve su cupo; se suman los tokens; cada cuenta tiene el suyo. (REQ-36)
