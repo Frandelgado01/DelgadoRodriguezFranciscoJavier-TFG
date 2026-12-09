@@ -73,7 +73,8 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
   - **Intervalo**: días entre la fecha del tratamiento y la de cualquier otro de la misma parcela con el mismo producto, antes o después; se
     avisa si es menor que `intervalo_min_dias`.
   - **Producto**: se busca en el listado por su número de registro normalizado (R87). Cancelado si `fecha_cancelacion` ≤ fecha del
-    tratamiento; caducado si `fecha_caducidad` < fecha del tratamiento.
+    tratamiento; fecha de caducidad pasada si `fecha_caducidad` < fecha del tratamiento. El texto del aviso da el estado o la fecha
+    y remite a la etiqueta o al asesor, sin afirmar que el producto esté caducado (REQ-82).
 - **Motivo**: funciones puras = resultados iguales para los mismos datos, pruebas sin base de datos y una sola implementación (en la API).
 - **Alternativas**: reglas también en la PWA para avisar sin conexión (duplica la lógica y necesita 64 065 usos en el móvil; descartado en la
   spec); un motor de reglas genérico (más piezas de las que piden cinco reglas, principio VII).

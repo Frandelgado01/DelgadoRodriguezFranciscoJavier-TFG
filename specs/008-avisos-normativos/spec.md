@@ -79,8 +79,9 @@ aviso) y comprobar que cada uno muestra exactamente los avisos esperados.
    **entonces** se avisa de que ese uso no figura entre los autorizados, mostrando los cultivos para los que sí lo está.
 4. **Dado** un producto autorizado para el cultivo pero no para la plaga elegida, **cuando** se guarda, **entonces** se avisa
    de que esa plaga no figura entre los usos autorizados para ese cultivo.
-5. **Dado** un producto cancelado o caducado en la fecha del tratamiento, o que no figura en el listado, **cuando** se
-   guarda, **entonces** se avisa de ello con la fecha del listado.
+5. **Dado** un producto cancelado o con la fecha de caducidad del listado anterior a la del tratamiento, o que no figura en
+   el listado, **cuando** se guarda, **entonces** se avisa de ello con la fecha del listado y, si está cancelado o con la fecha
+   de caducidad pasada, se remite a la etiqueta o al asesor, sin afirmar si se podía usar.
 6. **Dado** un uso autorizado con una dosis máxima de 2 kg/ha y un tratamiento con 3 kg en 1 ha, **cuando** se guarda,
    **entonces** se avisa de que la dosis calculada (3 kg/ha) supera la máxima autorizada (2 kg/ha).
 7. **Dado** un uso cuya dosis está en concentración (por ejemplo, %), **cuando** se guarda el tratamiento, **entonces** no se
@@ -228,8 +229,11 @@ derivan de la constitución, de la usabilidad o de las decisiones del alumno del
   con el cómputo de REQ-07 de la 001, y avisar de que ha vencido si es el caso. Es la muestra de los avisos de «falta algo por
   registrar»; el correo y los demás avisos de REQ-08 siguen en próximos pasos. *Fuente: RD 1311/2012, art. 16 y anexo III,
   sección B (j); Código Civil, art. 5.1.*
-- **REQ-82**: El sistema MUST avisar si el producto no figura en el listado, o si en la fecha del tratamiento estaba cancelado o
-  su autorización había caducado. *Fuente: listado del MAPA (estado, fechas de caducidad y de cancelación).*
+- **REQ-82**: El sistema MUST avisar si el producto no figura en el listado, si en la fecha del tratamiento figuraba como
+  cancelado o si su fecha de caducidad en el listado es anterior a la del tratamiento. El aviso MUST decir solo lo que da el listado
+  (el estado o la fecha) y remitir a la etiqueta o al asesor; MUST NOT afirmar que el producto está caducado o que no se podía usar,
+  porque el listado no lo dice (por ejemplo, un producto «Vigente» con la fecha pasada puede estar en renovación). *Fuente: listado del
+  MAPA (estado, fechas de caducidad y de cancelación); corrección de H10 de la 002 (a1945a4).*
 - **REQ-83**: El sistema MUST avisar si el listado no autoriza el producto para el cultivo elegido, y, si lo autoriza, si no lo
   autoriza para la plaga elegida, mostrando los cultivos o plagas autorizados. Un uso para un cultivo o una plaga general
   (por ejemplo, «Vid» u «Oídios») cubre los que contiene en el árbol de códigos del listado («Vid de vinificación», «Oídio de

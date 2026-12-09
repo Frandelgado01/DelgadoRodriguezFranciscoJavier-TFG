@@ -88,7 +88,7 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
 - [ ] T-212 [US1] Implementar `avisos/plazo.py`. Pasan las pruebas de T-211. (REQ-81; R89)
 - [ ] T-213 [P] [US1] Escribir las pruebas (deben fallar) de las reglas en `backend/tests/unit/test_reglas.py`, sin base de datos: H1-1 sin avisos;
   H1-2 falta la eficacia con su vencimiento, y vencida; H1-3 cultivo no autorizado con los autorizados; H1-4 plaga no autorizada; H1-5 producto que
-  no figura, cancelado (con la cancelación anterior a la fecha del tratamiento sí; posterior, no) y caducado; H1-6 3 kg en 1 ha con máxima de
+  no figura, cancelado (con la cancelación anterior a la fecha del tratamiento sí; posterior, no) y con la fecha de caducidad anterior a la del tratamiento, con un texto que no afirma que esté caducado; H1-6 3 kg en 1 ha con máxima de
   2 kg/ha; H1-7 dosis en `%` sin aviso; H1-8 intervalo de 10 días con otro tratamiento a 6, antes o después; casos límite de la spec: varios usos
   (el más permisivo), varias parcelas (cultivo e intervalo por parcela, dosis única), unidad distinta de la del uso, plaga «otra», producto sin usos,
   tratamiento sin códigos (`faltan_datos_listado` y ningún otro aviso del listado), cultivo más general que el del uso; mismo resultado y mismo orden
