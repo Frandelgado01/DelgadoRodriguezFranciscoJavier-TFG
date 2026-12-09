@@ -88,7 +88,7 @@ reformulación de R23 antes de H9. El conjunto final no se mira hasta H11.
   `sin_respaldo`; bloque sin cita con una cifra, en número o en letra, o un plazo → `sin_respaldo`; extracto que no está en el fragmento →
   `sin_respaldo` (H2-2); la norma y la unidad salen del fragmento y no del texto. (REQ-31, REQ-32, REQ-34, REQ-39; R25)
 - [X] T-116 Implementar `consultas/validar.py` como funciones puras. Pasan las pruebas de T-115. (REQ-31, REQ-32, REQ-34, REQ-39; R25)
-- [ ] T-117 Escribir las pruebas (deben fallar) de la generación en `backend/tests/unit/test_generar.py`, con un cliente falso: modelo, esfuerzo y
+- [X] T-117 Escribir las pruebas (deben fallar) de la generación en `backend/tests/unit/test_generar.py`, con un cliente falso: modelo, esfuerzo y
   bloques `search_result` con citas; **la petición solo contiene la instrucción, los fragmentos y la pregunta** (H1-10); la pregunta no
   puede cerrar su delimitador; sin herramientas; `refusal`, `max_tokens`, 429, 5xx, tiempo agotado y falta de clave → no disponible (H1-7); una
   pregunta que pide ignorar las reglas no cambia la instrucción (H1-8). (REQ-34, REQ-35, REQ-37, REQ-38; R24, R26)
