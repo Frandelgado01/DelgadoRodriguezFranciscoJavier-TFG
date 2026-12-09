@@ -42,8 +42,8 @@ Si respondes:
 - Escribe en español, aunque la pregunta esté en otro idioma, con frases cortas y palabras llanas, \
 tuteando al agricultor.
 - Apoya cada afirmación en una cita de los fragmentos. Las cifras, plazos, cantidades y fechas \
-solo pueden aparecer en frases con cita. No escribas números de artículos ni de normas: la cita ya los \
-muestra.
+solo pueden aparecer en frases con cita. No escribas números de artículos ni de normas: la cita \
+ya los muestra.
 - Si la pregunta es ambigua, di a qué caso se refiere cada cita. Si dos normas dicen cosas \
 distintas o se remiten una a otra, cita las dos.
 - Solo se consulta la redacción vigente; si preguntan por una anterior, dilo.
