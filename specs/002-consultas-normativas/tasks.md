@@ -101,7 +101,7 @@ reformulación de R23 antes de H9. El conjunto final no se mira hasta H11.
   `backend/tests/contract/test_contrato_consultas.py`, con dobles: respondida, parcial, sin respaldo y fuera de ámbito (H1-1 a H1-5, H1-11);
   pregunta vacía, en blanco o de 501 caracteres → 422 (H1-12); sin sesión → 401; 429 y 503; aviso y fuente (H2-1, H2-3); `GET /normas`;
   **ni la base ni los registros contienen la pregunta** (H1-10); ninguna tabla del cuaderno cambia. (REQ-30 a REQ-39)
-- [ ] T-122 Implementar `consultas/servicio.py`, `esquemas/consulta.py` y `api/consultas.py`, y regenerar el OpenAPI y los tipos. Pasan las pruebas de
+- [X] T-122 Implementar `consultas/servicio.py`, `esquemas/consulta.py` y `api/consultas.py`, y regenerar el OpenAPI y los tipos. Pasan las pruebas de
   T-121. (REQ-30 a REQ-39)
 - [ ] T-123 **Con permiso del alumno**, probar con la API real cinco preguntas de **ajuste**, anotar el gasto y corregir solo la instrucción si el
   modelo no respeta los marcadores o las citas. Máximo 1 USD. (REQ-31, REQ-32; R24)

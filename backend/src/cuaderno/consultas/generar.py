@@ -57,13 +57,11 @@ class NoDisponible(Exception):
     """No se ha podido redactar la respuesta; se puede reintentar (REQ-37)."""
 
 
-class _Mensajes(Protocol):
-    def create(self, **kwargs: Any) -> anthropic.types.Message: ...
-
-
 class ClienteClaude(Protocol):
+    """`anthropic.Anthropic` o un doble con `messages.create(**peticion)`."""
+
     @property
-    def messages(self) -> _Mensajes: ...
+    def messages(self) -> Any: ...
 
 
 @dataclass
@@ -135,7 +133,7 @@ def generar(cliente: ClienteClaude, pregunta: str, fragmentos: Sequence[Resultad
     if not fragmentos:
         return Generacion()
     try:
-        mensaje = cliente.messages.create(**peticion(pregunta, fragmentos))
+        mensaje: anthropic.types.Message = cliente.messages.create(**peticion(pregunta, fragmentos))
     except (anthropic.APIStatusError, anthropic.APIConnectionError) as error:
         raise NoDisponible(type(error).__name__) from error
     if mensaje.stop_reason != "end_turn":

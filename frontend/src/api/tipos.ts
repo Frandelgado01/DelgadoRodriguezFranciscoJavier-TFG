@@ -385,10 +385,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/consultas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preguntar una duda normativa (REQ-30 a REQ-39)
+         * @description Cuenta para el límite diario, salvo si responde 422 o 503. Las respuestas sin cita válida, o con cifras sin cita, no se devuelven; en su lugar, estado sin_respaldo.
+         */
+        post: operations["preguntar_consultas_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/consultas/limite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consultas que quedan hoy (REQ-36) */
+        get: operations["consultar_limite_consultas_limite_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/normas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Normas incluidas y su fecha de actualización (REQ-33, REQ-42) */
+        get: operations["listar_normas_normas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Bloque */
+        Bloque: {
+            /** Texto */
+            texto: string;
+            /**
+             * Citas
+             * @description Posiciones en `citas`
+             */
+            citas: number[];
+        };
+        /** Cita */
+        Cita: {
+            /** Norma */
+            norma: string;
+            /** Unidad */
+            unidad: string;
+            /** Apartado */
+            apartado: string | null;
+            /**
+             * Extracto
+             * @description Literal, dentro de `texto`
+             */
+            extracto: string;
+            /**
+             * Texto
+             * @description Fragmento literal completo
+             */
+            texto: string;
+            /**
+             * Fechaactualizacion
+             * Format: date
+             */
+            fechaActualizacion: string;
+            /** Organismo */
+            organismo: string;
+            /** Urloficial */
+            urlOficial: string;
+        };
         /** ConfirmacionRecuperacion */
         ConfirmacionRecuperacion: {
             /** Token */
@@ -497,6 +589,27 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** Limite */
+        Limite: {
+            /** Usadas */
+            usadas: number;
+            /**
+             * Maximo
+             * @default 20
+             * @constant
+             */
+            maximo: 20;
+        };
+        /** LimiteAlcanzado */
+        LimiteAlcanzado: {
+            /** Mensaje */
+            mensaje: string;
+            /**
+             * Disponibleen
+             * Format: date-time
+             */
+            disponibleEn: string;
+        };
         /**
          * Mensaje
          * @description Respuesta de error con un mensaje en lenguaje llano.
@@ -504,6 +617,31 @@ export interface components {
         Mensaje: {
             /** Mensaje */
             mensaje: string;
+        };
+        /** Norma */
+        Norma: {
+            /** Id */
+            id: string;
+            /** Titulocorto */
+            tituloCorto: string;
+            /** Titulo */
+            titulo: string;
+            /**
+             * Ambito
+             * @enum {string}
+             */
+            ambito: "europeo" | "estatal" | "autonomico";
+            /** Organismo */
+            organismo: string;
+            /** Urloficial */
+            urlOficial: string;
+            /**
+             * Fechaactualizacion
+             * Format: date
+             */
+            fechaActualizacion: string;
+            /** Notacobertura */
+            notaCobertura: string | null;
         };
         /** PaginaTratamientos */
         PaginaTratamientos: {
@@ -689,6 +827,11 @@ export interface components {
             /** Numerocarne */
             numeroCarne: string;
         };
+        /** Pregunta */
+        Pregunta: {
+            /** Pregunta */
+            pregunta: string;
+        };
         /** Producto */
         Producto: {
             /**
@@ -832,6 +975,25 @@ export interface components {
             parcela: number;
             /** Recinto */
             recinto: number;
+        };
+        /** Respuesta */
+        Respuesta: {
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "respondida" | "parcial" | "sin_respaldo" | "fuera_de_ambito";
+            /** Bloques */
+            bloques: components["schemas"]["Bloque"][];
+            /** Citas */
+            citas: components["schemas"]["Cita"][];
+            /**
+             * Aviso
+             * @description Carácter informativo y fuente de los textos (REQ-33)
+             */
+            aviso: string;
+            /** Restantes */
+            restantes: number;
         };
         /** SolicitudRecuperacion */
         SolicitudRecuperacion: {
@@ -2039,6 +2201,124 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorValidacion"];
+                };
+            };
+        };
+    };
+    preguntar_consultas_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Pregunta"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Respuesta"];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+            /** @description Datos no válidos */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorValidacion"];
+                };
+            };
+            /** @description Se ha llegado al límite diario (REQ-36) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LimiteAlcanzado"];
+                };
+            };
+            /** @description No se ha podido buscar o redactar la respuesta; se puede reintentar (REQ-37) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+        };
+    };
+    consultar_limite_consultas_limite_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Limite"];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+        };
+    };
+    listar_normas_normas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Norma"][];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
                 };
             };
         };

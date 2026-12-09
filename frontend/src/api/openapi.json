@@ -1598,10 +1598,243 @@
           }
         }
       }
+    },
+    "/consultas": {
+      "post": {
+        "tags": [
+          "consultas"
+        ],
+        "summary": "Preguntar una duda normativa (REQ-30 a REQ-39)",
+        "description": "Cuenta para el límite diario, salvo si responde 422 o 503. Las respuestas sin cita válida, o con cifras sin cita, no se devuelven; en su lugar, estado sin_respaldo.",
+        "operationId": "preguntar_consultas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Pregunta"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Respuesta"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos no válidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidacion"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Se ha llegado al límite diario (REQ-36)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimiteAlcanzado"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No se ha podido buscar o redactar la respuesta; se puede reintentar (REQ-37)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ]
+      }
+    },
+    "/consultas/limite": {
+      "get": {
+        "tags": [
+          "consultas"
+        ],
+        "summary": "Consultas que quedan hoy (REQ-36)",
+        "operationId": "consultar_limite_consultas_limite_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Limite"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ]
+      }
+    },
+    "/normas": {
+      "get": {
+        "tags": [
+          "consultas"
+        ],
+        "summary": "Normas incluidas y su fecha de actualización (REQ-33, REQ-42)",
+        "operationId": "listar_normas_normas_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Norma"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Normas Normas Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ]
+      }
     }
   },
   "components": {
     "schemas": {
+      "Bloque": {
+        "properties": {
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "citas": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Citas",
+            "description": "Posiciones en `citas`"
+          }
+        },
+        "type": "object",
+        "required": [
+          "texto",
+          "citas"
+        ],
+        "title": "Bloque"
+      },
+      "Cita": {
+        "properties": {
+          "norma": {
+            "type": "string",
+            "title": "Norma"
+          },
+          "unidad": {
+            "type": "string",
+            "title": "Unidad"
+          },
+          "apartado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apartado"
+          },
+          "extracto": {
+            "type": "string",
+            "title": "Extracto",
+            "description": "Literal, dentro de `texto`"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto",
+            "description": "Fragmento literal completo"
+          },
+          "fechaActualizacion": {
+            "type": "string",
+            "format": "date",
+            "title": "Fechaactualizacion"
+          },
+          "organismo": {
+            "type": "string",
+            "title": "Organismo"
+          },
+          "urlOficial": {
+            "type": "string",
+            "title": "Urloficial"
+          }
+        },
+        "type": "object",
+        "required": [
+          "norma",
+          "unidad",
+          "apartado",
+          "extracto",
+          "texto",
+          "fechaActualizacion",
+          "organismo",
+          "urlOficial"
+        ],
+        "title": "Cita"
+      },
       "ConfirmacionRecuperacion": {
         "properties": {
           "token": {
@@ -1857,6 +2090,45 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "Limite": {
+        "properties": {
+          "usadas": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Usadas"
+          },
+          "maximo": {
+            "type": "integer",
+            "const": 20,
+            "title": "Maximo",
+            "default": 20
+          }
+        },
+        "type": "object",
+        "required": [
+          "usadas"
+        ],
+        "title": "Limite"
+      },
+      "LimiteAlcanzado": {
+        "properties": {
+          "mensaje": {
+            "type": "string",
+            "title": "Mensaje"
+          },
+          "disponibleEn": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Disponibleen"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mensaje",
+          "disponibleEn"
+        ],
+        "title": "LimiteAlcanzado"
+      },
       "Mensaje": {
         "properties": {
           "mensaje": {
@@ -1870,6 +2142,67 @@
         ],
         "title": "Mensaje",
         "description": "Respuesta de error con un mensaje en lenguaje llano."
+      },
+      "Norma": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "tituloCorto": {
+            "type": "string",
+            "title": "Titulocorto"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "ambito": {
+            "type": "string",
+            "enum": [
+              "europeo",
+              "estatal",
+              "autonomico"
+            ],
+            "title": "Ambito"
+          },
+          "organismo": {
+            "type": "string",
+            "title": "Organismo"
+          },
+          "urlOficial": {
+            "type": "string",
+            "title": "Urloficial"
+          },
+          "fechaActualizacion": {
+            "type": "string",
+            "format": "date",
+            "title": "Fechaactualizacion"
+          },
+          "notaCobertura": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notacobertura"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "tituloCorto",
+          "titulo",
+          "ambito",
+          "organismo",
+          "urlOficial",
+          "fechaActualizacion",
+          "notaCobertura"
+        ],
+        "title": "Norma"
       },
       "PaginaTratamientos": {
         "properties": {
@@ -2400,6 +2733,21 @@
         ],
         "title": "PersonaEntrada"
       },
+      "Pregunta": {
+        "properties": {
+          "pregunta": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Pregunta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pregunta"
+        ],
+        "title": "Pregunta"
+      },
       "Producto": {
         "properties": {
           "estado": {
@@ -2775,6 +3123,54 @@
         ],
         "title": "ReferenciaSigpac",
         "description": "Recinto SIGPAC (A.2.b; SIEX REA 12.2 a 12.8)."
+      },
+      "Respuesta": {
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "respondida",
+              "parcial",
+              "sin_respaldo",
+              "fuera_de_ambito"
+            ],
+            "title": "Estado"
+          },
+          "bloques": {
+            "items": {
+              "$ref": "#/components/schemas/Bloque"
+            },
+            "type": "array",
+            "title": "Bloques"
+          },
+          "citas": {
+            "items": {
+              "$ref": "#/components/schemas/Cita"
+            },
+            "type": "array",
+            "title": "Citas"
+          },
+          "aviso": {
+            "type": "string",
+            "title": "Aviso",
+            "description": "Carácter informativo y fuente de los textos (REQ-33)"
+          },
+          "restantes": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 0.0,
+            "title": "Restantes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado",
+          "bloques",
+          "citas",
+          "aviso",
+          "restantes"
+        ],
+        "title": "Respuesta"
       },
       "SolicitudRecuperacion": {
         "properties": {
