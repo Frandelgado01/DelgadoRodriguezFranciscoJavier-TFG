@@ -105,7 +105,7 @@ reformulación de R23 antes de H9. El conjunto final no se mira hasta H11.
   T-121. (REQ-30 a REQ-39)
 - [ ] T-123 **Con permiso del alumno**, probar con la API real cinco preguntas de **ajuste**, anotar el gasto y corregir solo la instrucción si el
   modelo no respeta los marcadores o las citas. Máximo 1 USD. (REQ-31, REQ-32; R24)
-- [ ] T-124 Escribir las pruebas (deben fallar) de la página en `frontend/tests/paginas/consultas.test.tsx`: enviar, esperar y ver la respuesta con sus
+- [X] T-124 Escribir las pruebas (deben fallar) de la página en `frontend/tests/paginas/consultas.test.tsx`: enviar, esperar y ver la respuesta con sus
   citas; abrir una cita muestra norma, unidad, extracto dentro del texto, fecha y enlace (H2-1); aviso siempre visible (H2-3); petición de no
   escribir datos personales e información del servicio externo; cada estado; 429 con la hora; sin conexión o con 503 se conserva lo escrito
   (H1-6, H1-7); consultas que quedan; nada se guarda en IndexedDB. (REQ-30, REQ-33, REQ-35, REQ-36, REQ-37, REQ-39)
