@@ -4,7 +4,8 @@
 // abre para ver el fragmento literal, con el extracto marcado, su fecha y el enlace al texto oficial (REQ-39). La
 // pregunta y la respuesta no se guardan en ningún sitio: ni en el servidor ni en el dispositivo (REQ-35). Las
 // consultas necesitan conexión; si falla, se explica, se ofrece reintentar y se conserva lo escrito (REQ-30, REQ-37).
-import { useEffect, useState, type FormEvent } from "react";
+// Al final, las normas incluidas, con su fecha y su cobertura (T-127; REQ-33, REQ-42).
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { llamar, type Esquemas } from "../../api/cliente";
 import { AreaTexto } from "../../componentes/AreaTexto";
 import { Enlace } from "../../componentes/Enlace";
@@ -13,6 +14,7 @@ import { fechaCorta } from "../explotacion/formato";
 type Respuesta = Esquemas["Respuesta"];
 type Cita = Esquemas["Cita"];
 type Limite = Esquemas["Limite"];
+type Norma = Esquemas["Norma"];
 
 const MAXIMO_PREGUNTA = 500;
 const SIN_CONEXION =
@@ -27,6 +29,52 @@ const HORA = new Intl.DateTimeFormat("es-ES", { timeZone: ZONA, hour: "numeric",
 function instante(iso: string): string {
   const fecha = new Date(iso);
   return `${DIA.format(fecha)} a las ${HORA.format(fecha)}`;
+}
+
+const AMBITO: Record<Norma["ambito"], string> = {
+  europeo: "Norma europea",
+  estatal: "Norma estatal",
+  autonomico: "Norma de Castilla-La Mancha",
+};
+
+/** Normas en que se buscan las respuestas, con su fecha, organismo, enlace y cobertura (T-127; REQ-33, REQ-42). */
+function NormasIncluidas() {
+  const [normas, setNormas] = useState<Norma[]>([]);
+  const idTitulo = useId();
+
+  useEffect(() => {
+    let vigente = true;
+    void llamar<Norma[]>("GET", "/normas").then((r) => {
+      if (vigente && r.ok) setNormas(r.datos);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, []);
+
+  if (normas.length === 0) return null;
+  return (
+    <section aria-labelledby={idTitulo}>
+      <h2 id={idTitulo}>Normas incluidas</h2>
+      <ul>
+        {normas.map((norma) => (
+          <li key={norma.id}>
+            <strong>{norma.tituloCorto}</strong>. {norma.titulo}. {AMBITO[norma.ambito]}. {norma.organismo}, última
+            actualización: {fechaCorta(norma.fechaActualizacion)}.{" "}
+            <a href={norma.urlOficial} target="_blank" rel="noopener noreferrer">
+              Texto oficial
+            </a>
+            {norma.notaCobertura && (
+              <>
+                <br />
+                <small>{norma.notaCobertura}</small>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 function referencia(cita: Cita): string {
@@ -216,6 +264,7 @@ export function Consultas() {
           texto oficial.
         </small>
       </p>
+      <NormasIncluidas />
     </main>
   );
 }

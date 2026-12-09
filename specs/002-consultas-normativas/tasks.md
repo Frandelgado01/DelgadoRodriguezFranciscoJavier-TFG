@@ -112,7 +112,7 @@ reformulación de R23 antes de H9. El conjunto final no se mira hasta H11.
 - [X] T-125 Implementar `frontend/src/paginas/consultas/`, su ruta y su enlace desde el cuaderno. Pasan las pruebas de T-124. (Los mismos REQ)
 - [X] T-126 Escribir las pruebas (deben fallar) de las normas incluidas en `frontend/tests/paginas/normas.test.tsx`: lista con fecha, organismo, enlace y
   nota de cobertura. (REQ-33, REQ-42)
-- [ ] T-127 Implementar esa lista en la página de consultas. Pasan las pruebas de T-126. (REQ-33, REQ-42)
+- [X] T-127 Implementar esa lista en la página de consultas. Pasan las pruebas de T-126. (REQ-33, REQ-42)
 
 **Punto de control H9**: historias 1 y 2 en el móvil con la API real.
 
