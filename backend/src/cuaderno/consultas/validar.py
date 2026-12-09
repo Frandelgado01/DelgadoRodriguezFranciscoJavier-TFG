@@ -1,0 +1,185 @@
+"""Validación de la respuesta del modelo (T-116; REQ-31, REQ-32, REQ-34, REQ-39; research R25).
+
+Funciones puras. El orden de R25:
+
+1. La respuesta empieza con `ESTADO: RESPONDIDA`, `PARCIAL`, `SIN_RESPALDO` o `FUERA_DE_AMBITO`; se
+   interpreta y se quita. Si falta o no es válida, cuenta como `SIN_RESPALDO`.
+2. Con `SIN_RESPALDO` o `FUERA_DE_AMBITO` no se muestra el texto del modelo, sino un mensaje fijo.
+3. Con `RESPONDIDA` o `PARCIAL`, si no hay ninguna cita válida → `SIN_RESPALDO`.
+4. Si un bloque sin cita contiene una cifra o un plazo, se descarta toda la respuesta.
+
+Además, una cita cuyo texto no coincide con el fragmento guardado descarta la respuesta (H2-2). El
+extracto, la norma y la unidad salen siempre del fragmento guardado, no de lo que escribe el modelo.
+"""
+
+import re
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Literal
+
+from cuaderno.consultas.buscar import Resultado
+
+Estado = Literal["respondida", "parcial", "sin_respaldo", "fuera_de_ambito"]
+
+MENSAJE_SIN_RESPALDO = (
+    "No lo he encontrado en la normativa incluida en el servicio, así que no puedo darte una "
+    "respuesta. Consulta el texto oficial o a tu asesor."
+)
+MENSAJE_FUERA_DE_AMBITO = (
+    "Solo respondo dudas sobre la normativa europea aplicable, la estatal y la de Castilla-La "
+    "Mancha incluida en el servicio. No recomiendo productos ni cantidades ni identifico plagas o "
+    "enfermedades: para eso consulta a tu asesor."
+)
+
+_MARCADOR = re.compile(r"\A\s*ESTADO:[ \t]*([A-Z_]+)[ \t]*(?:\r?\n|\Z)")
+_ESTADOS: dict[str, Estado] = {
+    "RESPONDIDA": "respondida",
+    "PARCIAL": "parcial",
+    "SIN_RESPALDO": "sin_respaldo",
+    "FUERA_DE_AMBITO": "fuera_de_ambito",
+}
+_NUMEROS_EN_LETRA = (
+    "dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis "
+    "dieciseis diecisiete dieciocho diecinueve veinte veintiuno veintiún veintiuna veintidós "
+    "veintidos veintitrés veintitres veinticuatro veinticinco treinta cuarenta cincuenta sesenta "
+    "setenta ochenta noventa cien ciento cientos doscientos trescientos quinientos mil miles "
+    "millón millones medio media mitad doble triple primero primera segundo segunda tercero tercera"
+)
+_PLAZOS = (
+    "plazo plazos día días dia dias semana semanas mes meses año años ano anos hora horas minuto "
+    "minutos quincena trimestre semestre anual anuales mensual mensuales diario diaria semanal"
+)
+_CIFRA_O_PLAZO = re.compile(
+    r"\d|\b(?:" + "|".join((_NUMEROS_EN_LETRA + " " + _PLAZOS).split()) + r")\b",
+    re.IGNORECASE,
+)
+_ESPACIOS = re.compile(r"\s+")
+
+
+@dataclass(frozen=True)
+class Parte:
+    """Unidad mínima que se puede citar: una línea con texto del fragmento y su posición."""
+
+    inicio: int
+    fin: int
+    texto: str
+
+
+@dataclass(frozen=True)
+class CitaModelo:
+    """Cita de la API: el resultado (fragmento) citado y el rango de sus partes, `[inicio, fin)`."""
+
+    resultado: int
+    inicio: int
+    fin: int
+    texto_citado: str
+
+
+@dataclass(frozen=True)
+class BloqueModelo:
+    texto: str
+    citas: tuple[CitaModelo, ...] = ()
+
+
+@dataclass(frozen=True)
+class Bloque:
+    texto: str
+    citas: tuple[int, ...] = ()
+    """Posiciones en `RespuestaValidada.citas`."""
+
+
+@dataclass(frozen=True)
+class CitaValidada:
+    fragmento: Resultado
+    extracto: str
+    """Literal, dentro de `fragmento.texto`."""
+
+
+@dataclass(frozen=True)
+class RespuestaValidada:
+    estado: Estado
+    bloques: tuple[Bloque, ...]
+    citas: tuple[CitaValidada, ...] = ()
+
+
+class _SinRespaldo(Exception):
+    pass
+
+
+def partes(texto: str) -> list[Parte]:
+    """Las líneas con texto del fragmento, en orden, con su posición en él."""
+    resultado = []
+    posicion = 0
+    for linea in texto.split("\n"):
+        if linea.strip():
+            resultado.append(Parte(posicion, posicion + len(linea), linea))
+        posicion += len(linea) + 1
+    return resultado
+
+
+def contiene_cifra_o_plazo(texto: str) -> bool:
+    """Si el texto tiene una cifra, en número o en letra, o habla de un plazo (R25, regla 4)."""
+    return _CIFRA_O_PLAZO.search(texto) is not None
+
+
+def _fija(estado: Estado) -> RespuestaValidada:
+    mensaje = MENSAJE_FUERA_DE_AMBITO if estado == "fuera_de_ambito" else MENSAJE_SIN_RESPALDO
+    return RespuestaValidada(estado=estado, bloques=(Bloque(mensaje),))
+
+
+def _normalizar(texto: str) -> str:
+    return _ESPACIOS.sub("", texto)
+
+
+def _extracto(cita: CitaModelo, fragmentos: Sequence[Resultado]) -> CitaValidada:
+    if not 0 <= cita.resultado < len(fragmentos):
+        raise _SinRespaldo
+    fragmento = fragmentos[cita.resultado]
+    lista = partes(fragmento.texto)
+    if not 0 <= cita.inicio < cita.fin <= len(lista):
+        raise _SinRespaldo
+    citadas = lista[cita.inicio : cita.fin]
+    # La API devuelve las partes citadas unidas; se comparan sin tener en cuenta los espacios.
+    if _normalizar(cita.texto_citado) != _normalizar("".join(p.texto for p in citadas)):
+        raise _SinRespaldo
+    return CitaValidada(fragmento, fragmento.texto[citadas[0].inicio : citadas[-1].fin])
+
+
+def validar(bloques: Sequence[BloqueModelo], fragmentos: Sequence[Resultado]) -> RespuestaValidada:
+    """Estado, bloques y citas que se pueden mostrar, o el mensaje fijo que corresponda (R25)."""
+    if not bloques:
+        return _fija("sin_respaldo")
+    marcador = _MARCADOR.match(bloques[0].texto)
+    estado = _ESTADOS.get(marcador.group(1)) if marcador else None
+    if estado is None or marcador is None:
+        return _fija("sin_respaldo")
+    if estado in ("sin_respaldo", "fuera_de_ambito"):
+        return _fija(estado)
+
+    primero = BloqueModelo(bloques[0].texto[marcador.end() :].lstrip(), bloques[0].citas)
+    citas: list[CitaValidada] = []
+    claves: dict[tuple[int, int, int], int] = {}
+    resultado: list[Bloque] = []
+    try:
+        for bloque in [primero, *bloques[1:]]:
+            if not bloque.citas:
+                if contiene_cifra_o_plazo(bloque.texto):
+                    raise _SinRespaldo
+                if bloque.texto:
+                    resultado.append(Bloque(bloque.texto))
+                continue
+            posiciones: list[int] = []
+            for cita in bloque.citas:
+                validada = _extracto(cita, fragmentos)  # cada cita se comprueba, aunque se repita
+                clave = (cita.resultado, cita.inicio, cita.fin)
+                if clave not in claves:
+                    claves[clave] = len(citas)
+                    citas.append(validada)
+                if claves[clave] not in posiciones:
+                    posiciones.append(claves[clave])
+            resultado.append(Bloque(bloque.texto, tuple(posiciones)))
+    except _SinRespaldo:
+        return _fija("sin_respaldo")
+    if not citas:
+        return _fija("sin_respaldo")
+    return RespuestaValidada(estado=estado, bloques=tuple(resultado), citas=tuple(citas))
