@@ -12,6 +12,7 @@ import { Entrar } from "./paginas/cuenta/Entrar";
 import { Recuperar } from "./paginas/cuenta/Recuperar";
 import { Restablecer } from "./paginas/cuenta/Restablecer";
 import { Explotacion } from "./paginas/explotacion/Explotacion";
+import { ProductosAutorizados } from "./paginas/productos-autorizados/ProductosAutorizados";
 import { Tratamiento } from "./paginas/tratamiento/Tratamiento";
 import { leerSesion, type SesionLocal } from "./sesion";
 import { iniciarSincronizacion } from "./sync/vaciado";
@@ -42,6 +43,7 @@ function PaginaPrivada({ pagina, id }: Destino) {
   if (pagina === "explotacion") return <Explotacion />;
   if (pagina === "tratamiento") return <Tratamiento id={id} />;
   if (pagina === "cuaderno") return <Cuaderno />;
+  if (pagina === "productos-autorizados") return <ProductosAutorizados />;
   // El historial llega en H6.
   return (
     <main>

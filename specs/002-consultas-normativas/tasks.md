@@ -132,7 +132,7 @@ reformulación de R23 antes de H9. El conjunto final no se mira hasta H11.
 - [X] T-131 Implementar `api/productos_autorizados.py` y sus esquemas. Pasan las pruebas de T-130. (REQ-40, REQ-41)
 - [X] T-132 Escribir las pruebas (deben fallar) de la página en `frontend/tests/paginas/productos-autorizados.test.tsx` (escenarios H3-1 a H3-6). (REQ-40,
   REQ-41)
-- [ ] T-133 Implementar `frontend/src/paginas/productos-autorizados/`. Pasan las pruebas de T-132. (REQ-40, REQ-41)
+- [X] T-133 Implementar `frontend/src/paginas/productos-autorizados/`. Pasan las pruebas de T-132. (REQ-40, REQ-41)
 
 **Punto de control H10**: 50 usos comparados con el listado, con los no numéricos (SC-107).
 
