@@ -83,7 +83,7 @@ reformulación de R23 antes de H9. El conjunto final no se mira hasta H11.
 
 **Objetivo**: preguntar desde la PWA y recibir una respuesta comprobada, con sus fuentes.
 
-- [ ] T-115 Escribir las pruebas (deben fallar) de la validación en `backend/tests/unit/test_validar_respuesta.py`: cada marcador de estado; sin
+- [X] T-115 Escribir las pruebas (deben fallar) de la validación en `backend/tests/unit/test_validar_respuesta.py`: cada marcador de estado; sin
   marcador o con uno desconocido → `sin_respaldo`; `SIN_RESPALDO` y `FUERA_DE_AMBITO` nunca muestran el texto del modelo; respuesta sin citas →
   `sin_respaldo`; bloque sin cita con una cifra, en número o en letra, o un plazo → `sin_respaldo`; extracto que no está en el fragmento →
   `sin_respaldo` (H2-2); la norma y la unidad salen del fragmento y no del texto. (REQ-31, REQ-32, REQ-34, REQ-39; R25)

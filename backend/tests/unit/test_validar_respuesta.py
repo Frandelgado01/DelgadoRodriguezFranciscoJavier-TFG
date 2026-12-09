@@ -1,0 +1,336 @@
+"""Validación de la respuesta del modelo (T-115; REQ-31, REQ-32, REQ-34, REQ-39; research R25).
+
+Funciones puras, sin modelo ni base de datos. El modelo devuelve bloques de texto; los que se apoyan
+en un fragmento llevan citas que señalan un rango de sus partes (una por línea del texto guardado).
+La validación interpreta el marcador de estado, comprueba cada cita contra el fragmento guardado y
+descarta la respuesta si algo no tiene respaldo.
+"""
+
+import uuid
+from datetime import date
+
+import pytest
+
+from cuaderno.consultas.buscar import Resultado
+from cuaderno.consultas.validar import (
+    MENSAJE_FUERA_DE_AMBITO,
+    MENSAJE_SIN_RESPALDO,
+    BloqueModelo,
+    CitaModelo,
+    contiene_cifra_o_plazo,
+    partes,
+    validar,
+)
+
+TEXTO_16 = (
+    "1. Los titulares de las explotaciones agrarias deberán mantener actualizado un registro.\n"
+    "2. Se anotará cada tratamiento en el plazo de un mes.\n"
+    "3. Los registros se conservarán al menos durante los tres años siguientes a su fecha de "
+    "emisión."
+)
+TEXTO_ANEXO = "Anexo III\n\nRequisitos del almacén de productos fitosanitarios."
+
+
+def _fragmento(norma: str, unidad: str, texto: str, apartado: str | None = None) -> Resultado:
+    return Resultado(
+        fragmento_id=uuid.uuid4(),
+        norma_id="BOE-A-2012-11605",
+        titulo_corto=norma,
+        unidad=unidad,
+        apartado=apartado,
+        titulo=f"{unidad}. Título",
+        texto=texto,
+        fecha_vigencia=date(2025, 12, 19),
+        url="https://www.boe.es/buscar/act.php?id=BOE-A-2012-11605",
+    )
+
+
+ART_16 = _fragmento("RD 1311/2012", "artículo 16", TEXTO_16)
+ANEXO = _fragmento("RD 1311/2012", "anexo III", TEXTO_ANEXO)
+FRAGMENTOS = [ART_16, ANEXO]
+
+CITA_TRES_ANOS = CitaModelo(
+    resultado=0,
+    inicio=2,
+    fin=3,
+    texto_citado="3. Los registros se conservarán al menos durante los tres años siguientes a su "
+    "fecha de emisión.",
+)
+
+
+def _respondida(*bloques: BloqueModelo, estado: str = "RESPONDIDA") -> list[BloqueModelo]:
+    return [BloqueModelo(f"ESTADO: {estado}\n\n"), *bloques]
+
+
+# --- Partes del fragmento (unidad mínima que se puede citar) ---
+
+
+def test_req39_partes_son_las_lineas_con_texto_y_su_posicion_en_el_fragmento() -> None:
+    lista = partes(TEXTO_ANEXO)
+    assert [p.texto for p in lista] == [
+        "Anexo III",
+        "Requisitos del almacén de productos fitosanitarios.",
+    ]
+    for parte in lista:
+        assert TEXTO_ANEXO[parte.inicio : parte.fin] == parte.texto
+
+
+# --- Marcador de estado ---
+
+
+@pytest.mark.parametrize(
+    ("marcador", "estado"),
+    [("RESPONDIDA", "respondida"), ("PARCIAL", "parcial")],
+)
+def test_req31_respondida_o_parcial_con_cita_valida_se_muestra_sin_el_marcador(
+    marcador: str, estado: str
+) -> None:
+    respuesta = validar(
+        _respondida(
+            BloqueModelo("Tienes que guardarlos "),
+            BloqueModelo("al menos durante los tres años siguientes", (CITA_TRES_ANOS,)),
+            BloqueModelo("."),
+            estado=marcador,
+        ),
+        FRAGMENTOS,
+    )
+    assert respuesta.estado == estado
+    textos = [b.texto for b in respuesta.bloques]
+    assert textos == ["Tienes que guardarlos ", "al menos durante los tres años siguientes", "."]
+    assert not any("ESTADO" in t for t in textos)
+    assert respuesta.bloques[1].citas == (0,)
+    assert respuesta.bloques[0].citas == ()
+
+
+def test_req31_el_marcador_y_el_texto_pueden_venir_en_el_mismo_bloque() -> None:
+    respuesta = validar(
+        [
+            BloqueModelo("ESTADO: RESPONDIDA\nSegún la norma, "),
+            BloqueModelo("se guardan al menos los tres años siguientes", (CITA_TRES_ANOS,)),
+        ],
+        FRAGMENTOS,
+    )
+    assert respuesta.estado == "respondida"
+    assert [b.texto for b in respuesta.bloques][0] == "Según la norma, "
+
+
+@pytest.mark.parametrize(
+    "primero",
+    [
+        "Tienes que guardarlos ",  # sin marcador
+        "ESTADO: SEGURO\n",  # marcador desconocido
+        "estado respondida\n",  # mal escrito
+        "Respuesta.\nESTADO: RESPONDIDA\n",  # no está al principio
+    ],
+)
+def test_req32_sin_marcador_o_con_uno_desconocido_es_sin_respaldo(primero: str) -> None:
+    respuesta = validar(
+        [BloqueModelo(primero), BloqueModelo("tres años", (CITA_TRES_ANOS,))], FRAGMENTOS
+    )
+    assert respuesta.estado == "sin_respaldo"
+    assert [b.texto for b in respuesta.bloques] == [MENSAJE_SIN_RESPALDO]
+    assert respuesta.citas == ()
+
+
+def test_req32_sin_respaldo_nunca_muestra_el_texto_del_modelo() -> None:
+    respuesta = validar(
+        _respondida(
+            BloqueModelo("Cuesta 50 euros inscribirlo."),
+            BloqueModelo("tres años", (CITA_TRES_ANOS,)),
+            estado="SIN_RESPALDO",
+        ),
+        FRAGMENTOS,
+    )
+    assert respuesta.estado == "sin_respaldo"
+    assert [b.texto for b in respuesta.bloques] == [MENSAJE_SIN_RESPALDO]
+    assert all(b.citas == () for b in respuesta.bloques)
+    assert respuesta.citas == ()
+
+
+def test_req34_fuera_de_ambito_nunca_muestra_el_texto_del_modelo() -> None:
+    respuesta = validar(
+        _respondida(
+            BloqueModelo("Te recomiendo el producto X a 2 l/ha."), estado="FUERA_DE_AMBITO"
+        ),
+        FRAGMENTOS,
+    )
+    assert respuesta.estado == "fuera_de_ambito"
+    assert [b.texto for b in respuesta.bloques] == [MENSAJE_FUERA_DE_AMBITO]
+    assert respuesta.citas == ()
+
+
+def test_req34_el_mensaje_fuera_de_ambito_explica_el_ambito_y_remite_al_asesor() -> None:
+    assert "Castilla-La Mancha" in MENSAJE_FUERA_DE_AMBITO
+    assert "estatal" in MENSAJE_FUERA_DE_AMBITO
+    assert "asesor" in MENSAJE_FUERA_DE_AMBITO
+    assert not contiene_cifra_o_plazo(MENSAJE_FUERA_DE_AMBITO)
+
+
+def test_req32_el_mensaje_sin_respaldo_no_da_cifras_ni_plazos() -> None:
+    assert "no" in MENSAJE_SIN_RESPALDO.lower()
+    assert not contiene_cifra_o_plazo(MENSAJE_SIN_RESPALDO)
+
+
+# --- Sin citas ---
+
+
+def test_req32_respondida_sin_ninguna_cita_es_sin_respaldo() -> None:
+    respuesta = validar(
+        _respondida(BloqueModelo("Tienes que llevar un registro de tratamientos.")), FRAGMENTOS
+    )
+    assert respuesta.estado == "sin_respaldo"
+    assert [b.texto for b in respuesta.bloques] == [MENSAJE_SIN_RESPALDO]
+
+
+def test_req32_respuesta_vacia_es_sin_respaldo() -> None:
+    assert validar([], FRAGMENTOS).estado == "sin_respaldo"
+
+
+# --- Cifras y plazos sin cita ---
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "Tienes 30 días.",
+        "Son tres años.",
+        "Unos veinte litros.",
+        "En el plazo que marca la norma.",
+        "Durante un mes.",
+        "Al cabo de una semana.",
+        "Hay dos casos.",
+        "Un 5 % del total.",
+    ],
+)
+def test_req32_detecta_cifras_en_numero_o_en_letra_y_plazos(texto: str) -> None:
+    assert contiene_cifra_o_plazo(texto)
+
+
+@pytest.mark.parametrize(
+    "texto",
+    ["Tienes que llevar un registro.", "Una explotación agraria.", "Según la norma, ", "."],
+)
+def test_req32_no_confunde_texto_sin_cifras_ni_plazos(texto: str) -> None:
+    assert not contiene_cifra_o_plazo(texto)
+
+
+@pytest.mark.parametrize(
+    "sin_cita",
+    ["Además, tienes 30 días para comunicarlo.", "Y luego otros tres años.", "Hay un plazo."],
+)
+def test_req32_bloque_sin_cita_con_cifra_o_plazo_descarta_toda_la_respuesta(sin_cita: str) -> None:
+    respuesta = validar(
+        _respondida(
+            BloqueModelo("al menos los tres años siguientes", (CITA_TRES_ANOS,)),
+            BloqueModelo(sin_cita),
+        ),
+        FRAGMENTOS,
+    )
+    assert respuesta.estado == "sin_respaldo"
+    assert [b.texto for b in respuesta.bloques] == [MENSAJE_SIN_RESPALDO]
+    assert respuesta.citas == ()
+
+
+def test_req31_una_cifra_en_un_bloque_con_cita_si_se_muestra() -> None:
+    respuesta = validar(_respondida(BloqueModelo("al menos 3 años", (CITA_TRES_ANOS,))), FRAGMENTOS)
+    assert respuesta.estado == "respondida"
+
+
+# --- Citas: extracto, norma y unidad del fragmento guardado (H2-1, H2-2) ---
+
+
+def test_req39_la_cita_lleva_el_fragmento_guardado_y_su_extracto_literal() -> None:
+    respuesta = validar(_respondida(BloqueModelo("tres años", (CITA_TRES_ANOS,))), FRAGMENTOS)
+    (cita,) = respuesta.citas
+    assert cita.fragmento is ART_16
+    assert cita.extracto == (
+        "3. Los registros se conservarán al menos durante los tres años siguientes a su fecha de "
+        "emisión."
+    )
+    assert cita.extracto in ART_16.texto
+
+
+def test_req39_una_cita_de_varias_partes_da_el_extracto_seguido_tal_como_esta_en_el_fragmento() -> (
+    None
+):
+    cita = CitaModelo(
+        resultado=0,
+        inicio=1,
+        fin=3,
+        texto_citado="2. Se anotará cada tratamiento en el plazo de un mes."
+        "3. Los registros se conservarán al menos durante los tres años siguientes a su fecha "
+        "de emisión.",
+    )
+    respuesta = validar(_respondida(BloqueModelo("un mes y tres años", (cita,))), FRAGMENTOS)
+    assert respuesta.estado == "respondida"
+    assert respuesta.citas[0].extracto == TEXTO_16[TEXTO_16.index("2. Se") :]
+    assert respuesta.citas[0].extracto in ART_16.texto
+
+
+def test_req39_la_parte_vacia_no_cuenta_al_citar_el_anexo() -> None:
+    cita = CitaModelo(
+        resultado=1,
+        inicio=1,
+        fin=2,
+        texto_citado="Requisitos del almacén de productos fitosanitarios.",
+    )
+    respuesta = validar(_respondida(BloqueModelo("El almacén", (cita,))), FRAGMENTOS)
+    assert respuesta.citas[0].fragmento is ANEXO
+    assert respuesta.citas[0].extracto == "Requisitos del almacén de productos fitosanitarios."
+
+
+def test_req39_la_norma_y_la_unidad_salen_del_fragmento_y_no_de_lo_que_escribe_el_modelo() -> None:
+    # El modelo dice «artículo 40» en el texto, pero cita el 16: la cita es del 16.
+    respuesta = validar(
+        _respondida(
+            BloqueModelo("El artículo 40 dice que se guardan tres años", (CITA_TRES_ANOS,))
+        ),
+        FRAGMENTOS,
+    )
+    (cita,) = respuesta.citas
+    assert cita.fragmento.unidad == "artículo 16"
+    assert cita.fragmento.titulo_corto == "RD 1311/2012"
+
+
+def test_req39_la_misma_cita_en_dos_bloques_aparece_una_vez() -> None:
+    respuesta = validar(
+        _respondida(
+            BloqueModelo("Tres años ", (CITA_TRES_ANOS,)),
+            BloqueModelo("desde la emisión", (CITA_TRES_ANOS,)),
+        ),
+        FRAGMENTOS,
+    )
+    assert len(respuesta.citas) == 1
+    assert [b.citas for b in respuesta.bloques] == [(0,), (0,)]
+
+
+@pytest.mark.parametrize(
+    "cita",
+    [
+        # El texto citado no coincide con el fragmento (H2-2).
+        CitaModelo(0, 2, 3, "3. Los registros se conservarán al menos cinco años."),
+        # Fuera de los fragmentos enviados.
+        CitaModelo(5, 0, 1, "Anexo III"),
+        CitaModelo(-1, 0, 1, "Anexo III"),
+        # Rango de partes imposible.
+        CitaModelo(0, 2, 2, ""),
+        CitaModelo(0, 1, 9, "2. Se anotará cada tratamiento en el plazo de un mes."),
+        CitaModelo(0, -1, 1, "1. Los titulares"),
+    ],
+)
+def test_req32_extracto_que_no_esta_en_el_fragmento_es_sin_respaldo(cita: CitaModelo) -> None:
+    respuesta = validar(
+        _respondida(
+            BloqueModelo("al menos los tres años siguientes", (CITA_TRES_ANOS,)),
+            BloqueModelo("otra afirmación", (cita,)),
+        ),
+        FRAGMENTOS,
+    )
+    assert respuesta.estado == "sin_respaldo"
+    assert respuesta.citas == ()
+
+
+def test_req39_el_texto_citado_se_compara_sin_tener_en_cuenta_los_espacios_de_mas() -> None:
+    cita = CitaModelo(0, 2, 3, "  " + CITA_TRES_ANOS.texto_citado.replace(" ", "  ") + "\n")
+    respuesta = validar(_respondida(BloqueModelo("tres años", (cita,))), FRAGMENTOS)
+    assert respuesta.estado == "respondida"
