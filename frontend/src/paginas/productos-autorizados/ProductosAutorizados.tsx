@@ -26,8 +26,8 @@ function Aviso({ producto }: { producto: Producto }) {
   if (producto.estado !== "Vigente") {
     return (
       <p role="alert">
-        Este producto figura como «{producto.estado}» en el listado: está cancelado y no se puede usar. Los plazos se
-        muestran solo como referencia.
+        Este producto figura como «{producto.estado}» en el listado del MAPA. Comprueba en la etiqueta o con tu asesor si
+        aún se puede usar; los plazos se muestran solo como referencia.
       </p>
     );
   }
@@ -150,7 +150,7 @@ function Ficha({ producto }: { producto: Producto }) {
       <p>
         <small>
           Datos del listado del MAPA del {fechaCorta(producto.fechaListado)} («Productos Autorizados para el Cuaderno de
-          Explotaciones Agrarias»), tal como figuran en él. Ante cualquier duda, manda la etiqueta del producto.
+          Explotaciones Agrarias»), tal como figuran en él. Ante cualquier duda, prevalece la etiqueta del producto.
         </small>
       </p>
     </section>
