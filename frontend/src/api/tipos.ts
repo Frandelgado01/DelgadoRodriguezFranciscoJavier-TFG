@@ -328,6 +328,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/productos-autorizados": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Buscar productos por número de registro o nombre (REQ-40, REQ-41)
+         * @description Número de registro exacto o palabras del nombre, sin distinguir mayúsculas ni tildes. Hasta 20 productos; vacío si no figura ninguno.
+         */
+        get: operations["buscar_productos_productos_autorizados_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/productos-autorizados/{numeroRegistro}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Producto y cultivos en que está autorizado (REQ-40, REQ-41) */
+        get: operations["obtener_producto_productos_autorizados__numeroRegistro__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/productos-autorizados/{numeroRegistro}/usos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Usos de un producto en un cultivo, con su plazo de seguridad literal (REQ-40)
+         * @description Todos los usos, en el orden del listado; vacío si no está autorizado en ese cultivo. El plazo no se calcula, resume ni elige.
+         */
+        get: operations["listar_usos_productos_autorizados__numeroRegistro__usos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -358,6 +415,13 @@ export interface components {
              * Format: uuid
              */
             explotacionId: string;
+        };
+        /** Cultivo */
+        Cultivo: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
         };
         /** Equipo */
         Equipo: {
@@ -688,6 +752,54 @@ export interface components {
              */
             unidadMedida: "kg" | "L";
         };
+        /** ProductoAutorizado */
+        ProductoAutorizado: {
+            /** Numeroregistro */
+            numeroRegistro: string;
+            /** Nombre */
+            nombre: string;
+            /** Titular */
+            titular: string | null;
+            /** Formulado */
+            formulado: string | null;
+            /** Estado */
+            estado: string;
+            /** Fechacaducidad */
+            fechaCaducidad: string | null;
+            /** Caducado */
+            caducado: boolean;
+            /**
+             * Fechalistado
+             * Format: date
+             */
+            fechaListado: string;
+        };
+        /** ProductoConCultivos */
+        ProductoConCultivos: {
+            /** Numeroregistro */
+            numeroRegistro: string;
+            /** Nombre */
+            nombre: string;
+            /** Titular */
+            titular: string | null;
+            /** Formulado */
+            formulado: string | null;
+            /** Estado */
+            estado: string;
+            /** Fechacaducidad */
+            fechaCaducidad: string | null;
+            /** Caducado */
+            caducado: boolean;
+            /**
+             * Fechalistado
+             * Format: date
+             */
+            fechaListado: string;
+            /** Condicionamiento */
+            condicionamiento: string | null;
+            /** Cultivos */
+            cultivos: components["schemas"]["Cultivo"][];
+        };
         /** ProductoEntrada */
         ProductoEntrada: {
             /**
@@ -821,6 +933,25 @@ export interface components {
              * @description Momento del guardado en el dispositivo (R14)
              */
             registradoEn: string;
+        };
+        /** UsoAutorizado */
+        UsoAutorizado: {
+            /** Cultivo */
+            cultivo: string;
+            /** Agente */
+            agente: string | null;
+            /** Plazoseguridad */
+            plazoSeguridad: string;
+            /** Consultaretiqueta */
+            consultarEtiqueta: boolean;
+            /** Condicionamiento */
+            condicionamiento: string | null;
+            /** Sistemacultivo */
+            sistemaCultivo: string | null;
+            /** Ambito */
+            ambito: string | null;
+            /** Tipousuario */
+            tipoUsuario: string | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -1768,6 +1899,146 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    buscar_productos_productos_autorizados_get: {
+        parameters: {
+            query: {
+                busqueda: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductoAutorizado"][];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+            /** @description Datos no válidos */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorValidacion"];
+                };
+            };
+        };
+    };
+    obtener_producto_productos_autorizados__numeroRegistro__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                numeroRegistro: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductoConCultivos"];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+            /** @description El producto no figura en el listado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_usos_productos_autorizados__numeroRegistro__usos_get: {
+        parameters: {
+            query: {
+                codigo_cultivo: string;
+            };
+            header?: never;
+            path: {
+                numeroRegistro: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsoAutorizado"][];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+            /** @description El producto no figura en el listado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+            /** @description Datos no válidos */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorValidacion"];
                 };
             };
         };

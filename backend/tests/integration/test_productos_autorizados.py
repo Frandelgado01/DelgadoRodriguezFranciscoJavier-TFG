@@ -192,11 +192,13 @@ def test_req41_producto_vigente_con_la_fecha_de_caducidad_pasada(con_listado: Te
     ("hoy", "caducado"), [(date(2027, 6, 30), False), (date(2027, 7, 1), True)]
 )
 def test_req41_caducado_si_la_fecha_es_anterior_a_hoy(
-    con_listado: TestClient, reloj: RelojFijo, hoy: date, caducado: bool
+    cliente: TestClient, bd: Engine, reloj: RelojFijo, hoy: date, caducado: bool
 ) -> None:
+    importar(bd, leer_listado(MUESTRA), FECHA_LISTADO)
     reloj.fijar_hoy(hoy)
-    assert con_listado.get(f"{RUTA}/25269").json()["caducado"] is caducado
-    assert _buscar(con_listado, "25269").json()[0]["caducado"] is caducado
+    entrar(cliente)  # después de fijar el día, para que la sesión no caduque
+    assert cliente.get(f"{RUTA}/25269").json()["caducado"] is caducado
+    assert _buscar(cliente, "25269").json()[0]["caducado"] is caducado
 
 
 # --- Usos y plazos literales (H3-1 a H3-4) ---

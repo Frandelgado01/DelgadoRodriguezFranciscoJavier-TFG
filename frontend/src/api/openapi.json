@@ -1380,6 +1380,224 @@
           }
         }
       }
+    },
+    "/productos-autorizados": {
+      "get": {
+        "tags": [
+          "productos-autorizados"
+        ],
+        "summary": "Buscar productos por número de registro o nombre (REQ-40, REQ-41)",
+        "description": "Número de registro exacto o palabras del nombre, sin distinguir mayúsculas ni tildes. Hasta 20 productos; vacío si no figura ninguno.",
+        "operationId": "buscar_productos_productos_autorizados_get",
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "busqueda",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100,
+              "title": "Busqueda"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProductoAutorizado"
+                  },
+                  "title": "Response Buscar Productos Productos Autorizados Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos no válidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidacion"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/productos-autorizados/{numeroRegistro}": {
+      "get": {
+        "tags": [
+          "productos-autorizados"
+        ],
+        "summary": "Producto y cultivos en que está autorizado (REQ-40, REQ-41)",
+        "operationId": "obtener_producto_productos_autorizados__numeroRegistro__get",
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "numeroRegistro",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30,
+              "title": "Numeroregistro"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductoConCultivos"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El producto no figura en el listado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/productos-autorizados/{numeroRegistro}/usos": {
+      "get": {
+        "tags": [
+          "productos-autorizados"
+        ],
+        "summary": "Usos de un producto en un cultivo, con su plazo de seguridad literal (REQ-40)",
+        "description": "Todos los usos, en el orden del listado; vacío si no está autorizado en ese cultivo. El plazo no se calcula, resume ni elige.",
+        "operationId": "listar_usos_productos_autorizados__numeroRegistro__usos_get",
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "numeroRegistro",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30,
+              "title": "Numeroregistro"
+            }
+          },
+          {
+            "name": "codigo_cultivo",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30,
+              "title": "Codigo Cultivo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UsoAutorizado"
+                  },
+                  "title": "Response Listar Usos Productos Autorizados  Numeroregistro  Usos Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El producto no figura en el listado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos no válidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidacion"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1446,6 +1664,24 @@
           "explotacionId"
         ],
         "title": "Cuenta"
+      },
+      "Cultivo": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "nombre"
+        ],
+        "title": "Cultivo"
       },
       "Equipo": {
         "properties": {
@@ -2291,6 +2527,168 @@
         ],
         "title": "ProductoAplicadoNuevo"
       },
+      "ProductoAutorizado": {
+        "properties": {
+          "numeroRegistro": {
+            "type": "string",
+            "title": "Numeroregistro"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "titular": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Titular"
+          },
+          "formulado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formulado"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          },
+          "fechaCaducidad": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fechacaducidad"
+          },
+          "caducado": {
+            "type": "boolean",
+            "title": "Caducado"
+          },
+          "fechaListado": {
+            "type": "string",
+            "format": "date",
+            "title": "Fechalistado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "numeroRegistro",
+          "nombre",
+          "titular",
+          "formulado",
+          "estado",
+          "fechaCaducidad",
+          "caducado",
+          "fechaListado"
+        ],
+        "title": "ProductoAutorizado"
+      },
+      "ProductoConCultivos": {
+        "properties": {
+          "numeroRegistro": {
+            "type": "string",
+            "title": "Numeroregistro"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "titular": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Titular"
+          },
+          "formulado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formulado"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          },
+          "fechaCaducidad": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fechacaducidad"
+          },
+          "caducado": {
+            "type": "boolean",
+            "title": "Caducado"
+          },
+          "fechaListado": {
+            "type": "string",
+            "format": "date",
+            "title": "Fechalistado"
+          },
+          "condicionamiento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condicionamiento"
+          },
+          "cultivos": {
+            "items": {
+              "$ref": "#/components/schemas/Cultivo"
+            },
+            "type": "array",
+            "title": "Cultivos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "numeroRegistro",
+          "nombre",
+          "titular",
+          "formulado",
+          "estado",
+          "fechaCaducidad",
+          "caducado",
+          "fechaListado",
+          "condicionamiento",
+          "cultivos"
+        ],
+        "title": "ProductoConCultivos"
+      },
       "ProductoEntrada": {
         "properties": {
           "id": {
@@ -2614,6 +3012,89 @@
           "registradoEn"
         ],
         "title": "TratamientoNuevo"
+      },
+      "UsoAutorizado": {
+        "properties": {
+          "cultivo": {
+            "type": "string",
+            "title": "Cultivo"
+          },
+          "agente": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agente"
+          },
+          "plazoSeguridad": {
+            "type": "string",
+            "title": "Plazoseguridad"
+          },
+          "consultarEtiqueta": {
+            "type": "boolean",
+            "title": "Consultaretiqueta"
+          },
+          "condicionamiento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condicionamiento"
+          },
+          "sistemaCultivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sistemacultivo"
+          },
+          "ambito": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ambito"
+          },
+          "tipoUsuario": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipousuario"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cultivo",
+          "agente",
+          "plazoSeguridad",
+          "consultarEtiqueta",
+          "condicionamiento",
+          "sistemaCultivo",
+          "ambito",
+          "tipoUsuario"
+        ],
+        "title": "UsoAutorizado"
       },
       "ValidationError": {
         "properties": {

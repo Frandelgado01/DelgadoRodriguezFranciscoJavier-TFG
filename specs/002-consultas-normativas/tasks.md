@@ -129,7 +129,7 @@ reformulación de R23 antes de H9. El conjunto final no se mira hasta H11.
 - [X] T-130 Escribir las pruebas (deben fallar) de la API en `backend/tests/integration/test_productos_autorizados.py` y su contrato: buscar por número y por
   nombre, sin tildes; todos los usos de un cultivo, con varios plazos (H3-4); `consultarEtiqueta` si no es solo un número (H3-3); cancelado y
   caducado (H3-5); inexistente (H3-6). (REQ-40, REQ-41)
-- [ ] T-131 Implementar `api/productos_autorizados.py` y sus esquemas. Pasan las pruebas de T-130. (REQ-40, REQ-41)
+- [X] T-131 Implementar `api/productos_autorizados.py` y sus esquemas. Pasan las pruebas de T-130. (REQ-40, REQ-41)
 - [ ] T-132 Escribir las pruebas (deben fallar) de la página en `frontend/tests/paginas/productos-autorizados.test.tsx` (escenarios H3-1 a H3-6). (REQ-40,
   REQ-41)
 - [ ] T-133 Implementar `frontend/src/paginas/productos-autorizados/`. Pasan las pruebas de T-132. (REQ-40, REQ-41)
