@@ -103,7 +103,7 @@ reformulación de R23 antes de H9. El conjunto final no se mira hasta H11.
   **ni la base ni los registros contienen la pregunta** (H1-10); ninguna tabla del cuaderno cambia. (REQ-30 a REQ-39)
 - [X] T-122 Implementar `consultas/servicio.py`, `esquemas/consulta.py` y `api/consultas.py`, y regenerar el OpenAPI y los tipos. Pasan las pruebas de
   T-121. (REQ-30 a REQ-39)
-- [ ] T-123 **Con permiso del alumno**, probar con la API real cinco preguntas de **ajuste**, anotar el gasto y corregir solo la instrucción si el
+- [X] T-123 **Con permiso del alumno**, probar con la API real cinco preguntas de **ajuste**, anotar el gasto y corregir solo la instrucción si el
   modelo no respeta los marcadores o las citas. Máximo 1 USD. (REQ-31, REQ-32; R24)
 - [X] T-124 Escribir las pruebas (deben fallar) de la página en `frontend/tests/paginas/consultas.test.tsx`: enviar, esperar y ver la respuesta con sus
   citas; abrir una cita muestra norma, unidad, extracto dentro del texto, fecha y enlace (H2-1); aviso siempre visible (H2-3); petición de no
