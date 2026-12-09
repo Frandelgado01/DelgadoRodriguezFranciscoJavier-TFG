@@ -6,9 +6,11 @@ interface Props {
   valor: string;
   alCambiar: (valor: string) => void;
   error?: string | undefined;
+  /** Número máximo de caracteres. */
+  maximo?: number;
 }
 
-export function AreaTexto({ etiqueta, valor, alCambiar, error }: Props) {
+export function AreaTexto({ etiqueta, valor, alCambiar, error, maximo }: Props) {
   const id = useId();
   const idError = `${id}-error`;
   return (
@@ -18,6 +20,7 @@ export function AreaTexto({ etiqueta, valor, alCambiar, error }: Props) {
         id={id}
         value={valor}
         rows={3}
+        maxLength={maximo}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? idError : undefined}
         onChange={(evento) => alCambiar(evento.target.value)}

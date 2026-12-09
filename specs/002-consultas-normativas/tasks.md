@@ -109,7 +109,7 @@ reformulación de R23 antes de H9. El conjunto final no se mira hasta H11.
   citas; abrir una cita muestra norma, unidad, extracto dentro del texto, fecha y enlace (H2-1); aviso siempre visible (H2-3); petición de no
   escribir datos personales e información del servicio externo; cada estado; 429 con la hora; sin conexión o con 503 se conserva lo escrito
   (H1-6, H1-7); consultas que quedan; nada se guarda en IndexedDB. (REQ-30, REQ-33, REQ-35, REQ-36, REQ-37, REQ-39)
-- [ ] T-125 Implementar `frontend/src/paginas/consultas/`, su ruta y su enlace desde el cuaderno. Pasan las pruebas de T-124. (Los mismos REQ)
+- [X] T-125 Implementar `frontend/src/paginas/consultas/`, su ruta y su enlace desde el cuaderno. Pasan las pruebas de T-124. (Los mismos REQ)
 - [ ] T-126 Escribir las pruebas (deben fallar) de las normas incluidas en `frontend/tests/paginas/normas.test.tsx`: lista con fecha, organismo, enlace y
   nota de cobertura. (REQ-33, REQ-42)
 - [ ] T-127 Implementar esa lista en la página de consultas. Pasan las pruebas de T-126. (REQ-33, REQ-42)

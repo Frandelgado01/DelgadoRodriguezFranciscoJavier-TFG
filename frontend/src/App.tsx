@@ -6,6 +6,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { EstadoCola } from "./componentes/EstadoCola";
 import { esPublica, resolverRuta, type Destino, type Pagina } from "./navegacion";
+import { Consultas } from "./paginas/consultas/Consultas";
 import { Cuaderno } from "./paginas/cuaderno/Cuaderno";
 import { CrearCuenta } from "./paginas/cuenta/CrearCuenta";
 import { Entrar } from "./paginas/cuenta/Entrar";
@@ -44,6 +45,7 @@ function PaginaPrivada({ pagina, id }: Destino) {
   if (pagina === "tratamiento") return <Tratamiento id={id} />;
   if (pagina === "cuaderno") return <Cuaderno />;
   if (pagina === "productos-autorizados") return <ProductosAutorizados />;
+  if (pagina === "consultas") return <Consultas />;
   // El historial llega en H6.
   return (
     <main>

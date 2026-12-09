@@ -305,3 +305,8 @@ main [role="status"] {
   background: var(--rojo-claro);
   color: var(--rojo);
 }
+
+/* Fragmento literal de una cita, con sus saltos de línea (T-125; REQ-39). */
+.literal {
+  white-space: pre-wrap;
+}
