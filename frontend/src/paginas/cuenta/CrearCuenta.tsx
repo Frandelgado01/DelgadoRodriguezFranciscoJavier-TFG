@@ -7,6 +7,7 @@ import { validarContrasena, validarCorreo } from "../../dominio/validacion";
 import { navegar } from "../../navegacion";
 import { guardarSesion } from "../../sesion";
 import { descargarMaestros } from "../../sync/maestros";
+import { descargarTratamientos } from "../../sync/tratamientos";
 import { AYUDA_CONTRASENA, erroresDeCampo, mensajeGeneral, type Errores } from "./comun";
 
 export function CrearCuenta() {
@@ -28,7 +29,12 @@ export function CrearCuenta() {
     setEnviando(false);
     if (resultado.ok) {
       await guardarSesion(resultado.datos);
-      await descargarMaestros();
+      try {
+        await descargarMaestros();
+        await descargarTratamientos();
+      } catch {
+        // La sesión ya está guardada: se entra igualmente y la app vuelve a descargar al abrirse (R3).
+      }
       navegar("/");
       return;
     }

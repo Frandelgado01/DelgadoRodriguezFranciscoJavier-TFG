@@ -9,7 +9,8 @@ export type Pagina =
   | "restablecer"
   | "tratamiento"
   | "explotacion"
-  | "historial";
+  | "historial"
+  | "productos-autorizados";
 
 export interface Ruta {
   pagina: Pagina;
@@ -25,8 +26,12 @@ export const RUTAS: Ruta[] = [
   { pagina: "recuperar", patron: /^\/recuperar\/?$/, publica: true },
   { pagina: "restablecer", patron: /^\/restablecer\/?$/, publica: true },
   { pagina: "tratamiento", patron: /^\/tratamiento\/nuevo\/?$/, publica: false },
+  // Corregir un registro rechazado (T-41; R16).
+  { pagina: "tratamiento", patron: /^\/tratamiento\/(?<id>[^/]+)\/corregir\/?$/, publica: false },
   { pagina: "explotacion", patron: /^\/explotacion\/?$/, publica: false },
   { pagina: "historial", patron: /^\/historial\/(?<id>[^/]+)\/?$/, publica: false },
+  // Plazos de seguridad del listado del MAPA (T-133; REQ-40).
+  { pagina: "productos-autorizados", patron: /^\/productos-autorizados\/?$/, publica: false },
 ];
 
 export interface Destino {

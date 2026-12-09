@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Muestra para las pruebas de T-101: bloques reales copiados sin cambios de la API de legislación
+     consolidada del BOE (RD 1311/2012: preámbulo recortado a su primer párrafo, capítulo I, artículos 16,
+     39 y 40 y firma; RD 285/2021: anexo II; RD 1054/2022: nota inicial), descargados el 2026-12-02. -->
+<response>
+  <status>
+    <code>200</code>
+    <text>ok</text>
+  </status>
+  <data>
+    <texto>
+      <bloque id="preambulo" tipo="preambulo">
+        <version id_norma="BOE-A-2012-11605" fecha_publicacion="20120915" fecha_vigencia="20120916">
+          <p class="parrafo">El Parlamento Europeo y el Consejo adoptaron el 21 de octubre de 2009 dos actos legislativos que modifican profundamente la normativa antes vigente en materia de comercialización y utilización de productos fitosanitarios, incorporando los postulados de la estrategia para el uso sostenible de plaguicidas y atendiendo a lo establecido en el VI Programa Comunitario de Acción Medioambiental. Estos actos son el Reglamento (CE) n.º 1107/2009, del Parlamento Europeo y del Consejo, de 21 de octubre de 2009, relativo a la comercialización de productos fitosanitarios y por el que se derogan las Directivas 79/117/CEE y 91/414/CEE del Consejo, y la Directiva 2009/128/CE, del Parlamento Europeo y del Consejo, de 21 de octubre de 2009, por la que se establece el marco de la actuación comunitaria para conseguir un uso sostenible de los plaguicidas.</p>
+        </version>
+      </bloque>
+      <bloque id="no" tipo="nota_inicial">
+        <version id_norma="BOE-A-2023-2254" fecha_publicacion="20221229" fecha_vigencia="20230701">
+          <p class="textoCompleto">Incluye la corrección de errores publicada en BOE núm. 24 de 28 de enero de 2023. <a class="refPost">Ref. BOE-A-2023-2254</a></p>
+          <p> </p>
+          <p> </p>
+        </version>
+      </bloque>
+      <bloque id="ci" tipo="encabezado" titulo="CAPÍTULO I">
+        <version id_norma="BOE-A-2012-11605" fecha_publicacion="20120915" fecha_vigencia="20120916">
+          <p class="capitulo_num">CAPÍTULO I</p>
+          <p class="capitulo_tit">Disposiciones generales</p>
+        </version>
+      </bloque>
+      <bloque id="a16" tipo="precepto" titulo="Artículo 16">
+        <version id_norma="BOE-A-2012-11605" fecha_publicacion="20120915" fecha_vigencia="20120916">
+          <p class="articulo">Artículo 16. Registro de los tratamientos fitosanitarios.</p>
+          <p class="parrafo">1. De conformidad con lo dispuesto en el artículo 67.1 del Reglamento (CE) n.º 1107/2009, a partir de 1 de enero de 2013, cada explotación agraria mantendrá actualizado el registro de tratamientos fitosanitarios con la información especificada en la Parte I del anexo III, que recibirá la denominación de «cuaderno de explotación». A partir de esa misma fecha, cada persona o entidad que requiera la aplicación de productos fitosanitarios en ámbitos profesionales distintos del agrario, mantendrá actualizado un registro de tratamientos fitosanitarios con la información especificada en la Parte II del anexo III.</p>
+          <p class="parrafo">2. En los casos en que se lleven cuadernos de explotación conforme a los requisitos de la producción ecológica, la producción integrada o el protocolo de algún sistema voluntario de producción certificada, que contengan al menos todos los datos referidos en la parte I del anexo III, se entenderá que dichos cuadernos permiten cumplir lo dispuesto en el apartado 1.</p>
+          <p class="parrafo">3. Se conservarán, junto con el registro referido en el apartado 1, la documentación relativa al asesoramiento prevista en el artículo 11.2, los certificados de inspección de los equipos de tratamiento, los contratos especificados en el artículo 41.2.c) de la Ley 43/2002, de 20 de noviembre, las facturas y los demás documentos justificativos de los asientos realizados en el referido cuaderno, y, en su caso, los resultados de los análisis de residuos de productos fitosanitarios que hayan sido realizados sobre sus cultivos y producciones. Los registros y documentos se conservarán al menos durante los 3 años siguientes a su fecha de emisión.</p>
+          <p class="parrafo">4. Los usuarios profesionales de productos fitosanitarios que realicen los tratamientos para terceros como prestación de servicios registrarán los tratamientos fitosanitarios que realicen conforme a lo establecido en el artículo 25.2.</p>
+        </version>
+        <version id_norma="BOE-A-2022-23051" fecha_publicacion="20221229" fecha_vigencia="20230101">
+          <p class="articulo">Artículo 16. Registro de los tratamientos fitosanitarios.</p>
+          <p class="parrafo">1. De conformidad con lo dispuesto en el artículo 67.1 del Reglamento (CE) n.º 1107/2009, cada explotación agraria mantendrá actualizado el registro de tratamientos fitosanitarios con la información especificada en la Parte I del anexo III, que recibirá la denominación de «Cuaderno Digital de Explotación Agrícola» al integrarse en dicha estructura prevista en el Real Decreto 1054/2022, de 27 de diciembre, por el que se establece y regula el Sistema de información de explotaciones agrícolas y ganaderas y de la producción agraria, así como el Registro autonómico de explotaciones agrícolas y el Cuaderno digital de explotación agrícola. Cada persona o entidad que requiera la aplicación de productos fitosanitarios en ámbitos profesionales distintos del agrario, mantendrá actualizado un registro de tratamientos fitosanitarios con la información especificada en la Parte II del anexo III. La mencionada información deberá registrarse de manera electrónica en la aplicación que se habilite al efecto por la autoridad competente, con un plazo de volcado de esta información de un mes desde la fecha de realización de los tratamientos.</p>
+          <p class="parrafo">2. En los casos en que se lleven cuadernos de explotación conforme a los requisitos de la producción ecológica, la producción integrada o el protocolo de algún sistema voluntario de producción certificada, que contengan al menos todos los datos referidos en la parte I del anexo III, se entenderá que dichos cuadernos permiten cumplir lo dispuesto en el apartado 1.</p>
+          <p class="parrafo">3. Se conservarán, junto con el registro referido en el apartado 1, la documentación relativa al asesoramiento prevista en el artículo 11.2, los certificados de inspección de los equipos de tratamiento, los contratos especificados en el artículo 41.2.c) de la Ley 43/2002, de 20 de noviembre, las facturas y los demás documentos justificativos de los asientos realizados en el referido cuaderno, y, en su caso, los resultados de los análisis de residuos de productos fitosanitarios que hayan sido realizados sobre sus cultivos y producciones. Los registros y documentos se conservarán al menos durante los 3 años siguientes a su fecha de emisión.</p>
+          <p class="parrafo">4. Los usuarios profesionales de productos fitosanitarios que realicen los tratamientos para terceros como prestación de servicios registrarán los tratamientos fitosanitarios que realicen conforme a lo establecido en el artículo 25.2.</p>
+          <p class="parrafo">5. Los datos a que se refieren los apartados anteriores se consignarán de manera electrónica por los agricultores, sus representantes o sus asesores, de acuerdo con lo previsto en el Real Decreto 1054/2022, de 27 de diciembre, por el que se establece y regula el Sistema de información de explotaciones agrícolas y ganaderas y de la producción agraria, así como el Registro autonómico de explotaciones agrícolas y el Cuaderno digital de explotación agrícola. Estos datos deberán ser proporcionados, al menos, con carácter mensual.</p>
+          <blockquote caduca="20230701" class="soloTexto">
+            <p class="parrafo">Téngase en cuenta que el apartado 5, añadido por la disposición final 2 del Real Decreto 1054/2022, de 27 de diciembre, <a class="refPost">Ref. BOE-A-2022-23054#df-2</a>, entra en vigor el 1 de julio de 2023, según establece su disposición final 8.</p>
+          </blockquote>
+          <blockquote>
+            <p class="nota_pie">Se modifica el apartado 1 por el art. único.1 del Real Decreto 1050/2022, de 27 de diciembre, <a class="refPost">Ref. BOE-A-2022-23051</a> y, con efectos de 1 de julio de 2023, se añade el apartado 5 por la disposición final 2 del Real Decreto 1054/2022, de 27 de diciembre. <a class="refPost">Ref. BOE-A-2022-23054#df-2</a></p>
+            <p class="nota_pie_2">Téngase en cuenta que la eficacia de la modificación del apartado 1 queda vinculada a la del CUE que prevé el Real Decreto 1054/2022, según establece la disposición final única del Real Decreto 1050/2022, de 27 de diciembre.</p>
+          </blockquote>
+        </version>
+        <version id_norma="BOE-A-2025-998" fecha_publicacion="20250122" fecha_vigencia="20250123">
+          <p class="articulo">Artículo 16. Registro de los tratamientos fitosanitarios.</p>
+          <p class="parrafo">1. De conformidad con lo dispuesto en el artículo 67.1 del Reglamento (CE) n.º 1107/2009, cada explotación agraria mantendrá actualizado el registro de tratamientos fitosanitarios con la información especificada en la Parte I del anexo III, que recibirá la denominación de «Cuaderno Digital de Explotación Agrícola» al integrarse en dicha estructura prevista en el Real Decreto 1054/2022, de 27 de diciembre, por el que se establece y regula el Sistema de información de explotaciones agrícolas y ganaderas y de la producción agraria, así como el Registro autonómico de explotaciones agrícolas y el Cuaderno digital de explotación agrícola. Cada persona o entidad que requiera la aplicación de productos fitosanitarios en ámbitos profesionales distintos del agrario, mantendrá actualizado un registro de tratamientos fitosanitarios con la información especificada en la Parte II del anexo III. La mencionada información deberá registrarse de manera electrónica en la aplicación que se habilite al efecto por la autoridad competente, con un plazo de volcado de esta información de un mes desde la fecha de realización de los tratamientos.</p>
+          <p class="parrafo">No obstante lo anterior, de acuerdo con el Reglamento de Ejecución (UE) 2023/564 de la Comisión de 10 de marzo de 2023 por lo que se refiere al contenido y el formato de los registros de productos fitosanitarios mantenidos por usuarios profesionales de conformidad con el Reglamento (CE) n.º 1107/2009 del Parlamento Europeo y del Consejo, los operadores profesionales, definidos conforme al artículo 3.1 de la Directiva 2009/128/CE del Parlamento Europeo y del Consejo, de 21 de octubre de 2009, por la que se establece el marco de la actuación comunitaria para conseguir un uso sostenible de los plaguicidas, en ámbitos agrarios podrán mantener la información obrante en el registro de tratamientos fitosanitarios en soporte papel hasta el 31 de diciembre de 2025.</p>
+          <p class="parrafo">2. En los casos en que se lleven cuadernos de explotación conforme a los requisitos de la producción ecológica, la producción integrada o el protocolo de algún sistema voluntario de producción certificada, que contengan al menos todos los datos referidos en la parte I del anexo III, se entenderá que dichos cuadernos permiten cumplir lo dispuesto en el apartado 1.</p>
+          <p class="parrafo">3. Se conservarán, junto con el registro referido en el apartado 1, la documentación relativa al asesoramiento prevista en el artículo 11.2, los certificados de inspección de los equipos de tratamiento, los contratos especificados en el artículo 41.2.c) de la Ley 43/2002, de 20 de noviembre, las facturas y los demás documentos justificativos de los asientos realizados en el referido cuaderno, y, en su caso, los resultados de los análisis de residuos de productos fitosanitarios que hayan sido realizados sobre sus cultivos y producciones. Los registros y documentos se conservarán al menos durante los 3 años siguientes a su fecha de emisión.</p>
+          <p class="parrafo">4. Los usuarios profesionales de productos fitosanitarios que realicen los tratamientos para terceros como prestación de servicios registrarán los tratamientos fitosanitarios que realicen conforme a lo establecido en el artículo 25.2.</p>
+          <p class="parrafo">5. Los datos a que se refieren los apartados anteriores se consignarán de manera electrónica por los agricultores, sus representantes o sus asesores, de acuerdo con lo previsto en el Real Decreto 1054/2022, de 27 de diciembre, por el que se establece y regula el Sistema de información de explotaciones agrícolas y ganaderas y de la producción agraria, así como el Registro autonómico de explotaciones agrícolas y el Cuaderno digital de explotación agrícola. Estos datos deberán ser proporcionados, al menos, con carácter mensual.</p>
+          <blockquote>
+            <p class="nota_pie">Se añade un párrafo al final del apartado 1 por el art. 1.2 del Real Decreto 34/2025, de 21 de enero. <a class="refPost">Ref. BOE-A-2025-998</a></p>
+            <p class="nota_pie_2">Esta modificación será de aplicación desde el 1 de julio de 2023, según establece la disposición final única del citado Real Decreto.</p>
+            <p class="nota_pie">Se modifica el apartado 1 por el art. único.1 del Real Decreto 1050/2022, de 27 de diciembre, <a class="refPost">Ref. BOE-A-2022-23051</a> y, con efectos de 1 de julio de 2023, se añade el apartado 5 por la disposición final 2 del Real Decreto 1054/2022, de 27 de diciembre. <a class="refPost">Ref. BOE-A-2022-23054#df-2</a></p>
+            <p class="nota_pie_2">Téngase en cuenta que la eficacia de la modificación del apartado 1 queda vinculada a la del CUE que prevé el Real Decreto 1054/2022, según establece la disposición final única del Real Decreto 1050/2022, de 27 de diciembre.</p>
+          </blockquote>
+        </version>
+        <version id_norma="BOE-A-2025-23421" fecha_publicacion="20251120" fecha_vigencia="20251123">
+          <p class="articulo">Artículo 16. Registro de los tratamientos fitosanitarios.</p>
+          <p class="parrafo">1. De conformidad con lo dispuesto en el artículo 67.1 del Reglamento (CE) n.º 1107/2009, cada explotación agraria mantendrá actualizado el registro de tratamientos fitosanitarios con la información especificada en la Parte I del anexo III, que recibirá la denominación de «Cuaderno Digital de Explotación Agrícola» al integrarse en dicha estructura prevista en el Real Decreto 1054/2022, de 27 de diciembre, por el que se establece y regula el Sistema de información de explotaciones agrícolas y ganaderas y de la producción agraria, así como el Registro autonómico de explotaciones agrícolas y el Cuaderno digital de explotación agrícola. Cada persona o entidad que requiera la aplicación de productos fitosanitarios en ámbitos profesionales distintos del agrario, mantendrá actualizado un registro de tratamientos fitosanitarios con la información especificada en la Parte II del anexo III. La mencionada información deberá registrarse de manera electrónica en la aplicación que se habilite al efecto por la autoridad competente, con un plazo de volcado de esta información de un mes desde la fecha de realización de los tratamientos.</p>
+          <p class="parrafo">No obstante lo anterior, de acuerdo con el Reglamento de Ejecución (UE) 2023/564 de la Comisión de 10 de marzo de 2023 por lo que se refiere al contenido y el formato de los registros de productos fitosanitarios mantenidos por usuarios profesionales de conformidad con el Reglamento (CE) n.º 1107/2009 del Parlamento Europeo y del Consejo, los operadores profesionales, definidos conforme al artículo 3.1 de la Directiva 2009/128/CE del Parlamento Europeo y del Consejo, de 21 de octubre de 2009, por la que se establece el marco de la actuación comunitaria para conseguir un uso sostenible de los plaguicidas, en ámbitos agrarios podrán mantener la información obrante en el registro de tratamientos fitosanitarios en soporte papel hasta el 31 de diciembre de 2026.</p>
+          <p class="parrafo">2. En los casos en que se lleven cuadernos de explotación conforme a los requisitos de la producción ecológica, la producción integrada o el protocolo de algún sistema voluntario de producción certificada, que contengan al menos todos los datos referidos en la parte I del anexo III, se entenderá que dichos cuadernos permiten cumplir lo dispuesto en el apartado 1.</p>
+          <p class="parrafo">3. Se conservarán, junto con el registro referido en el apartado 1, la documentación relativa al asesoramiento prevista en el artículo 11.2, los certificados de inspección de los equipos de tratamiento, los contratos especificados en el artículo 41.2.c) de la Ley 43/2002, de 20 de noviembre, las facturas y los demás documentos justificativos de los asientos realizados en el referido cuaderno, y, en su caso, los resultados de los análisis de residuos de productos fitosanitarios que hayan sido realizados sobre sus cultivos y producciones. Los registros y documentos se conservarán al menos durante los 3 años siguientes a su fecha de emisión.</p>
+          <p class="parrafo">4. Los usuarios profesionales de productos fitosanitarios que realicen los tratamientos para terceros como prestación de servicios registrarán los tratamientos fitosanitarios que realicen conforme a lo establecido en el artículo 25.2.</p>
+          <p class="parrafo">5. Los datos a que se refieren los apartados anteriores se consignarán de manera electrónica por los agricultores, sus representantes o sus asesores, de acuerdo con lo previsto en el Real Decreto 1054/2022, de 27 de diciembre, por el que se establece y regula el Sistema de información de explotaciones agrícolas y ganaderas y de la producción agraria, así como el Registro autonómico de explotaciones agrícolas y el Cuaderno digital de explotación agrícola. Estos datos deberán ser proporcionados, al menos, con carácter mensual.</p>
+          <blockquote>
+            <p class="nota_pie">Se modifica el último párrafo del apartado 1 por la disposición final primera del Real Decreto 1039/2025, de 19 de noviembre. <a class="refPost">Ref. BOE-A-2025-23421</a></p>
+            <p class="nota_pie">Se añade un párrafo al final del apartado 1 por el art. 1.2 del Real Decreto 34/2025, de 21 de enero. <a class="refPost">Ref. BOE-A-2025-998</a></p>
+            <p class="nota_pie_2">Esta modificación será de aplicación desde el 1 de julio de 2023, según establece la disposición final única del citado Real Decreto.</p>
+            <p class="nota_pie">Se modifica el apartado 1 por el art. único.1 del Real Decreto 1050/2022, de 27 de diciembre, <a class="refPost">Ref. BOE-A-2022-23051</a> y, con efectos de 1 de julio de 2023, se añade el apartado 5 por la disposición final 2 del Real Decreto 1054/2022, de 27 de diciembre. <a class="refPost">Ref. BOE-A-2022-23054#df-2</a></p>
+            <p class="nota_pie_2">Téngase en cuenta que la eficacia de la modificación del apartado 1 queda vinculada a la del CUE que prevé el Real Decreto 1054/2022, según establece la disposición final única del Real Decreto 1050/2022, de 27 de diciembre.</p>
+          </blockquote>
+        </version>
+      </bloque>
+      <bloque id="a39" tipo="precepto" titulo="Artículo 39">
+        <version id_norma="BOE-A-2012-11605" fecha_publicacion="20120915" fecha_vigencia="20120916">
+          <p class="articulo">Artículo 39. Limpieza de los equipos de tratamiento.</p>
+          <p class="parrafo">Se tomarán todas las medidas necesarias para que, en la eliminación de los restos de mezcla que queden en los tanques tras la aplicación y en la posterior limpieza de los equipos de tratamiento, no se ponga en peligro la salud humana y el medio ambiente, teniendo en cualquier caso carácter obligatorio las siguientes prácticas:</p>
+          <p class="parrafo_2">a) Se prohíbe el vertido de los restos de mezcla excedentes del tratamiento. Su eliminación se realizará aplicándolos en la misma parcela tratada previa su dilución con la cantidad de agua suficiente para que no se exceda la dosis máxima admisible. No obstante, cuando estén disponibles, se dará preferencia a la eliminación de estos restos mediante instalaciones o dispositivos preparados para eliminar o degradar residuos de productos fitosanitarios.</p>
+          <p class="parrafo">b) En ningún caso se podrán lavar los equipos a distancias inferiores de 50 metros de las masas de agua superficiales y de los pozos.</p>
+          <p class="parrafo">c) Los equipos de tratamiento se guardarán resguardados de la lluvia.</p>
+        </version>
+      </bloque>
+      <bloque id="a40" tipo="precepto" titulo="Artículo 40">
+        <version id_norma="BOE-A-2012-11605" fecha_publicacion="20120915" fecha_vigencia="20120916">
+          <p class="articulo">Artículo 40. Almacenamiento de los productos fitosanitarios por los usuarios.</p>
+          <p class="parrafo">1. Los productos fitosanitarios para uso profesional se guardarán en armarios o cuartos ventilados y provistos de cerradura, con objeto de mantenerlos fuera del alcance de terceros, en especial de los menores de edad.</p>
+          <p class="parrafo">2.<em> </em>Los locales donde se ubiquen los armarios o cuartos a los que se refiere el apartado 1, o los locales mismos cuando sólo se dediquen a guardar productos fitosanitarios, cumplirán las siguientes condiciones:</p>
+          <p class="parrafo_2">a) Deberán estar separados por pared de obra de cualquier local habitado y estar dotados de suficiente ventilación, natural o forzada, con salida al exterior.</p>
+          <p class="parrafo">b) No estarán ubicados en lugares próximos a las masas de aguas superficiales o pozos de extracción de agua, ni en las zonas en que se prevea que puedan inundarse en caso de crecidas.</p>
+          <p class="parrafo">c) Dispondrán de medios adecuados para recoger derrames accidentales.</p>
+          <p class="parrafo">d) Dispondrán de un contenedor acondicionado con una bolsa de plástico para aislar los envases dañados, los envases vacíos, los restos de productos y los restos de cualquier vertido accidental que pudiera ocurrir, hasta su entrega al gestor de residuos correspondiente.</p>
+          <p class="parrafo">e) Tendrán a la vista los consejos de seguridad y los procedimientos en caso de emergencia, así como los teléfonos de emergencia.</p>
+          <p class="parrafo_2">3. Los armarios o cuartos a los que se refiere el apartado 1 se ubicarán en aquellas zonas de los locales libres de humedad, y lo más protegidos posible de las temperaturas extremas. Su ubicación garantizará la separación de los productos fitosanitarios del resto de los enseres del almacén, especialmente del material vegetal y los productos de consumo humano o animal.</p>
+          <p class="parrafo">4. Los productos fitosanitarios deberán guardarse cerrados, en posición vertical con el cierre hacia arriba y con la etiqueta original íntegra y perfectamente legible. Una vez abierto el envase, si no se utiliza todo su contenido, el resto deberá mantenerse en el mismo envase, con el tapón cerrado y manteniendo la etiqueta original integra y legible.</p>
+          <p class="parrafo">5.<em> </em>Lo dispuesto en el presente artículo es de aplicación exclusiva a los almacenes que, como ocurre habitualmente en el ámbito de las explotaciones agrarias, no se ven afectados por el ámbito de aplicación del Real Decreto 379/2001, de 6 de abril, por el que se aprueba el Reglamento de almacenamiento de productos químicos y sus instrucciones técnicas complementarias MIE APQ-1, MIE APQ-2, MIE APQ-3 MIE APQ-4, MIE APQ-5, MIE APQ-6 MIE APQ-7.</p>
+        </version>
+        <version id_norma="BOE-A-2021-7689" fecha_publicacion="20210510" fecha_vigencia="20211110">
+          <p class="articulo">Artículo 40. Almacenamiento de los productos fitosanitarios por los usuarios.</p>
+          <p class="parrafo">
+            <strong>(Suprimido).</strong>
+          </p>
+          <blockquote caduca="20211110" class="soloTexto">
+            <p class="parrafo">Téngase en cuenta que este artículo queda suprim¡do por la disposición final 1.1 del Real Decreto 285/2021, de 20 de abril. <a class="refPost">Ref. BOE-A-2021-7689#df</a>, a partir del 10 de noviembre de 2021, según establece su disposición final 3.</p>
+            <p class="cita_con_pleca">Redacción anterior:</p>
+            <p class="parrafo">"<strong>Artículo 40. Almacenamiento de los productos fitosanitarios por los usuarios</strong>.</p>
+            <p class="parrafo">1. Los productos fitosanitarios para uso profesional se guardarán en armarios o cuartos ventilados y provistos de cerradura, con objeto de mantenerlos fuera del alcance de terceros, en especial de los menores de edad.</p>
+            <p class="parrafo">2.<em> </em>Los locales donde se ubiquen los armarios o cuartos a los que se refiere el apartado 1, o los locales mismos cuando sólo se dediquen a guardar productos fitosanitarios, cumplirán las siguientes condiciones:</p>
+            <p class="parrafo">a) Deberán estar separados por pared de obra de cualquier local habitado y estar dotados de suficiente ventilación, natural o forzada, con salida al exterior.</p>
+            <p class="parrafo">b) No estarán ubicados en lugares próximos a las masas de aguas superficiales o pozos de extracción de agua, ni en las zonas en que se prevea que puedan inundarse en caso de crecidas.</p>
+            <p class="parrafo">c) Dispondrán de medios adecuados para recoger derrames accidentales.</p>
+            <p class="parrafo">d) Dispondrán de un contenedor acondicionado con una bolsa de plástico para aislar los envases dañados, los envases vacíos, los restos de productos y los restos de cualquier vertido accidental que pudiera ocurrir, hasta su entrega al gestor de residuos correspondiente.</p>
+            <p class="parrafo">e) Tendrán a la vista los consejos de seguridad y los procedimientos en caso de emergencia, así como los teléfonos de emergencia.</p>
+            <p class="parrafo">3. Los armarios o cuartos a los que se refiere el apartado 1 se ubicarán en aquellas zonas de los locales libres de humedad, y lo más protegidos posible de las temperaturas extremas. Su ubicación garantizará la separación de los productos fitosanitarios del resto de los enseres del almacén, especialmente del material vegetal y los productos de consumo humano o animal.</p>
+            <p class="parrafo">4. Los productos fitosanitarios deberán guardarse cerrados, en posición vertical con el cierre hacia arriba y con la etiqueta original íntegra y perfectamente legible. Una vez abierto el envase, si no se utiliza todo su contenido, el resto deberá mantenerse en el mismo envase, con el tapón cerrado y manteniendo la etiqueta original integra y legible.</p>
+            <p class="parrafo">5.<em> </em>Lo dispuesto en el presente artículo es de aplicación exclusiva a los almacenes que, como ocurre habitualmente en el ámbito de las explotaciones agrarias, no se ven afectados por el ámbito de aplicación del Real Decreto 379/2001, de 6 de abril, por el que se aprueba el Reglamento de almacenamiento de productos químicos y sus instrucciones técnicas complementarias MIE APQ-1, MIE APQ-2, MIE APQ-3 MIE APQ-4, MIE APQ-5, MIE APQ-6 MIE APQ-7."</p>
+          </blockquote>
+          <blockquote>
+            <p class="nota_pie">Se suprime, con efectos de 10 de noviembre de 2021, por la disposicion final 1.1 del Real Decreto 285/2021, de 20 de abril. <a class="refPost">Ref. BOE-A-2021-7689#df</a></p>
+          </blockquote>
+        </version>
+      </bloque>
+      <bloque id="ai-2" tipo="encabezado" titulo="ANEXO II">
+        <version id_norma="BOE-A-2021-7689" fecha_publicacion="20210510" fecha_vigencia="20211110">
+          <p class="anexo_num">ANEXO II</p>
+          <p class="anexo_tit">Tolerancias admitidas en los resultados de los análisis de formulados</p>
+          <p class="parrafo_2">Las desviaciones máximas del contenido de las sustancias activas, de las impurezas relevantes detectadas en el material técnico o que pueden formarse durante la fabricación del producto fitosanitario o por su degradación durante el almacenamiento, de los protectores, de los sinergistas, y de los coformulantes o componentes de coformulantes relevantes (cuando así lo requieran las autoridades competentes), en el resultado del análisis de laboratorio en un producto fitosanitario contempladas en el artículo 16.6, por posible error en el método empleado, serán las recogidas en las Especificaciones de la Organización de las Naciones Unidas para la Alimentación y la Agricultura (FAO) para pesticidas agrícolas en la agricultura, disponible en la dirección:</p>
+          <p class="parrafo_2">http://www.fao.org/agriculture/crops/thematic-sitemap/theme/pests/jmps/ps-new/en/ siempre que dicha sustancia activa esté específicamente contemplada en las mismas.</p>
+          <p class="centro_cursiva">Tabla de tolerancias admitidas (1)</p>
+          <table class="tabla_b_sica">
+            <colgroup>
+              <col class="row_column_1"/>
+              <col class="row_column_2"/>
+            </colgroup>
+            <thead>
+              <tr class="row_column_3">
+                <td>
+                  <p class="cabeza_tabla">Contenido declarado en g/kg o</p>
+                  <p class="cabeza_tabla">g/L a 20 ± 2 ºC</p>
+                </td>
+                <td>
+                  <p class="cabeza_tabla">Tolerancia admitida</p>
+                </td>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row_column_4">
+                <td>
+                  <p class="cuerpo_tabla_centro">hasta 25</p>
+                </td>
+                <td>
+                  <p class="cuerpo_tabla_izq">± 15 % del contenido declarado para formulaciones homogéneas (EC, SC, SL, etc.) o ± 25% para formulaciones «heterogéneas» (GR, WG, etc.).</p>
+                </td>
+              </tr>
+              <tr class="row_column_5">
+                <td>
+                  <p class="cuerpo_tabla_centro">Superior a 25 y hasta 100</p>
+                </td>
+                <td>
+                  <p class="cuerpo_tabla_izq">± 10 % del contenido declarado.</p>
+                </td>
+              </tr>
+              <tr class="row_column_5">
+                <td>
+                  <p class="cuerpo_tabla_centro">Superior a 100 y hasta 250</p>
+                </td>
+                <td>
+                  <p class="cuerpo_tabla_izq">± 6 % del contenido declarado.</p>
+                </td>
+              </tr>
+              <tr class="row_column_5">
+                <td>
+                  <p class="cuerpo_tabla_centro">Superior a 250 y hasta 500</p>
+                </td>
+                <td>
+                  <p class="cuerpo_tabla_izq">± 5 % del contenido declarado.</p>
+                </td>
+              </tr>
+              <tr class="row_column_5">
+                <td>
+                  <p class="cuerpo_tabla_centro">Superior a 500</p>
+                </td>
+                <td>
+                  <p class="cuerpo_tabla_izq">± 25 g/kg por g/L.</p>
+                </td>
+              </tr>
+              <tr class="row_column_5">
+                <td colspan="2">
+                  <p class="cuerpo_tabla_centro">Nota: En cada intervalo está incluido el límite superior.</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="cita">(1) Tabla incluida en el «Manual sobre la elaboración y uso de las especificaciones de plaguicidas de la FAO y la OMS». (Tercera revisión de la primera edición. Preparado por la Reunión Conjunta FAO/OMS para las Especificaciones de Plaguicidas (JPMS). Organización Mundial de la Salud y Organización de las Naciones Unidas para la Alimentación y la Agricultura. Roma, 2017).</p>
+          <p class="cita">www.fao.org/agriculture/crops/thematicsitemap/theme/pests/jmps/manual/en/</p>
+        </version>
+      </bloque>
+      <bloque id="firma" tipo="firma">
+        <version id_norma="BOE-A-2012-11605" fecha_publicacion="20120915" fecha_vigencia="20120916">
+          <p class="parrafo_2">Dado en Madrid, el 14 de septiembre de 2012.</p>
+          <p class="firma_rey">JUAN CARLOS R.</p>
+          <p class="firma_ministro">La Vicepresidenta del Gobierno y Ministra de la Presidencia,</p>
+          <p class="firma_ministro">SORAYA SÁENZ DE SANTAMARÍA ANTÓN</p>
+        </version>
+      </bloque>
+    </texto>
+  </data>
+</response>

@@ -33,45 +33,45 @@ Si falta tiempo se recorta H10 entero y después el Decreto 80/2025 (spec, Supue
 
 **Objetivo**: cargar la normativa vigente y encontrar los fragmentos que responden a una pregunta.
 
-- [ ] T-100 Fusionar en la rama la 001 con H4 aprobado, para que las migraciones sigan una sola cadena, y comprobar que sus pruebas pasan.
+- [X] T-100 Fusionar en la rama la 001 con H4 aprobado, para que las migraciones sigan una sola cadena, y comprobar que sus pruebas pasan.
   Añadir las dependencias de R30 con versión exacta en `backend/pyproject.toml` y `uv.lock`, y documentar `CUADERNO_CLAVE_ANTHROPIC` en
   `.env.example`, sin valor. Generalizar la utilidad de contrato de T-08 para leer también el contrato de la 002. (R30; principio VI)
-- [ ] T-101 Escribir las pruebas (deben fallar) de la lectura de fuentes en `backend/tests/unit/test_fuentes.py`, con XML de muestra en
+- [X] T-101 Escribir las pruebas (deben fallar) de la lectura de fuentes en `backend/tests/unit/test_fuentes.py`, con XML de muestra en
   `backend/tests/datos/corpus/`: se toma la versión con mayor vigencia no posterior a la fecha dada y no una futura; se descartan preámbulo,
   firma, notas iniciales y **notas editoriales** (el artículo 40 suprimido del RD 1311/2012 no da texto, aunque su nota lleve la redacción
   anterior); se leen las tablas por filas; se leen el formato del BOE, el del DOUE y el PDF del DOCM sin sus cabeceras de página; un XML con entidades externas se rechaza. (REQ-42; R20)
-- [ ] T-102 Implementar `consultas/fuentes.py`. Pasan las pruebas de T-101. (REQ-42; R20)
-- [ ] T-103 Escribir las pruebas (deben fallar) de la fragmentación en `backend/tests/unit/test_fragmentar.py`: un artículo corto da un
+- [X] T-102 Implementar `consultas/fuentes.py`. Pasan las pruebas de T-101. (REQ-42; R20)
+- [X] T-103 Escribir las pruebas (deben fallar) de la fragmentación en `backend/tests/unit/test_fragmentar.py`: un artículo corto da un
   fragmento con su unidad y su texto **literal**; uno de más de 220 palabras se parte por apartados con su número; un apartado mayor, por
   párrafos; un anexo, por sus secciones; unir los fragmentos de una unidad devuelve su texto completo. (REQ-31, REQ-39; R21)
-- [ ] T-104 Implementar `consultas/fragmentar.py`. Pasan las pruebas de T-103. (REQ-31, REQ-39; R21)
-- [ ] T-105 Escribir las pruebas (deben fallar) del codificador en `backend/tests/unit/test_codificador.py`: prefijos `query: ` y `passage: `;
+- [X] T-104 Implementar `consultas/fragmentar.py`. Pasan las pruebas de T-103. (REQ-31, REQ-39; R21)
+- [X] T-105 Escribir las pruebas (deben fallar) del codificador en `backend/tests/unit/test_codificador.py`: prefijos `query: ` y `passage: `;
   vectores de 768 y norma 1; un fichero de modelo con otra huella se rechaza; el codificador falso es determinista. La prueba con el modelo
   real se marca aparte y no se ejecuta en el CI. (REQ-31; R22)
-- [ ] T-106 Implementar `consultas/codificador.py` y la descarga del modelo en `backend/Dockerfile`, de una revisión fija y con SHA-256
+- [X] T-106 Implementar `consultas/codificador.py` y la descarga del modelo en `backend/Dockerfile`, de una revisión fija y con SHA-256
   comprobado. Pasan las pruebas de T-105. (REQ-31, REQ-35; R22)
-- [ ] T-107 Escribir las pruebas (deben fallar) del esquema y de la carga en `backend/tests/integration/test_carga_corpus.py`: restricciones de
+- [X] T-107 Escribir las pruebas (deben fallar) del esquema y de la carga en `backend/tests/integration/test_carga_corpus.py`: restricciones de
   data-model; repetir la carga no cambia nada ni duplica (H4-1); una norma modificada deja solo su redacción nueva, con su fecha (H4-2,
   H2-4); un fallo a mitad conserva la versión anterior (H4-3). (REQ-42)
-- [ ] T-108 Escribir la migración (extensiones `vector` y `unaccent`, tablas `norma` y `fragmento`), los modelos y `scripts/cargar_corpus.py`.
+- [X] T-108 Escribir la migración (extensiones `vector` y `unaccent`, tablas `norma` y `fragmento`), los modelos y `scripts/cargar_corpus.py`.
   Pasan las pruebas de T-107. (REQ-42)
-- [ ] T-109 Escribir `scripts/crear_instantanea.py` y generar `corpus/` con las normas de REQ-42 que tengan texto; anotar en `corpus/normas.json` la
+- [X] T-109 Escribir `scripts/crear_instantanea.py` y generar `corpus/` con las normas de REQ-42 que tengan texto; anotar en `corpus/normas.json` la
   fuente, la fecha, la huella y la cobertura de cada una. El artículo 3 del Reglamento (UE) 2023/564 lleva el párrafo que añade el 2025/2203. Comprobar a mano cinco artículos contra el texto oficial, entre ellos el 16 y el
   anexo III del RD 1311/2012, el 7 del RD 285/2021 y el apartado 4.3.1 del anexo I del Decreto 80/2025, y todas las tablas de sus anejos
   que se carguen. (REQ-42; R20)
-- [ ] T-110 Escribir las pruebas (deben fallar) de la búsqueda en `backend/tests/integration/test_buscar.py`: exacta por vectores; por texto, con las
+- [X] T-110 Escribir las pruebas (deben fallar) de la búsqueda en `backend/tests/integration/test_buscar.py`: exacta por vectores; por texto, con las
   palabras unidas con «o» y en español; RRF con k = 60 sobre dos listas conocidas; 20 resultados como mucho y sin repetidos; empates en orden
   estable; el artículo 40 suprimido no aparece nunca (H1-13);
   una pregunta sin ninguna palabra en común devuelve igualmente los de los vectores. (REQ-31; R23)
-- [ ] T-111 Implementar `consultas/buscar.py` y una orden de consola que muestre los fragmentos de una pregunta. Pasan las pruebas de T-110.
+- [X] T-111 Implementar `consultas/buscar.py` y una orden de consola que muestre los fragmentos de una pregunta. Pasan las pruebas de T-110.
   (REQ-31; R23)
 - [X] T-112 Redactar `evaluacion/preguntas.yaml`: 15 de ajuste y 40 finales (30 con respuesta y 10 sin ella), con el artículo esperado y lenguaje de
   agricultor, repartidas entre las normas y sin repetir las de la medición del plan. **El alumno revisa cada una** y lo deja marcado en el
   fichero. Sin código. (REQ-43; R28)
-- [ ] T-113 Escribir las pruebas (deben fallar) de la evaluación de la recuperación en `backend/tests/unit/test_evaluacion_recuperacion.py`: formato del
+- [X] T-113 Escribir las pruebas (deben fallar) de la evaluación de la recuperación en `backend/tests/unit/test_evaluacion_recuperacion.py`: formato del
   fichero; ninguna pregunta está en los dos conjuntos (H4-4); todas las finales tienen la marca de revisión; cálculo de SC-101 sobre un caso
   conocido. (REQ-43)
-- [ ] T-114 Implementar la parte sin modelo de `scripts/evaluar.py`, generar `evaluacion/vectores_preguntas.npy` y medir SC-101 en el CI, **sin que un
+- [X] T-114 Implementar la parte sin modelo de `scripts/evaluar.py`, generar `evaluacion/vectores_preguntas.npy` y medir SC-101 en el CI, **sin que un
   valor bajo lo ponga en rojo** hasta H11. Pasan las pruebas de T-113. (REQ-43; R28)
 
 **Punto de control H8**: búsqueda por consola y valor de SC-101 con el conjunto de **ajuste**. Si no llega al 90 %, se decide con el alumno la
@@ -122,17 +122,17 @@ reformulación de R23 antes de H9. El conjunto final no se mira hasta H11.
 
 **Objetivo**: ver el plazo de seguridad oficial, literal. *Primer bloque que se recorta.*
 
-- [ ] T-128 Escribir las pruebas (deben fallar) de la importación en `backend/tests/integration/test_importar_productos.py`, con una muestra de pocos
+- [X] T-128 Escribir las pruebas (deben fallar) de la importación en `backend/tests/integration/test_importar_productos.py`, con una muestra de pocos
   productos: textos literales («10 (AIRE LIBRE) 3 (INVERNADERO)», «NP», «NA», «-», vacío); producto sin usos, cancelado y caducado; importar dos
   veces no duplica; un fichero mal formado no cambia nada; se guarda la fecha del listado. (REQ-40, REQ-41)
-- [ ] T-129 Escribir la migración, los modelos y `scripts/importar_productos.py`. Pasan las pruebas de T-128. (REQ-40, REQ-41)
-- [ ] T-130 Escribir las pruebas (deben fallar) de la API en `backend/tests/integration/test_productos_autorizados.py` y su contrato: buscar por número y por
+- [X] T-129 Escribir la migración, los modelos y `scripts/importar_productos.py`. Pasan las pruebas de T-128. (REQ-40, REQ-41)
+- [X] T-130 Escribir las pruebas (deben fallar) de la API en `backend/tests/integration/test_productos_autorizados.py` y su contrato: buscar por número y por
   nombre, sin tildes; todos los usos de un cultivo, con varios plazos (H3-4); `consultarEtiqueta` si no es solo un número (H3-3); cancelado y
   caducado (H3-5); inexistente (H3-6). (REQ-40, REQ-41)
-- [ ] T-131 Implementar `api/productos_autorizados.py` y sus esquemas. Pasan las pruebas de T-130. (REQ-40, REQ-41)
-- [ ] T-132 Escribir las pruebas (deben fallar) de la página en `frontend/tests/paginas/productos-autorizados.test.tsx` (escenarios H3-1 a H3-6). (REQ-40,
+- [X] T-131 Implementar `api/productos_autorizados.py` y sus esquemas. Pasan las pruebas de T-130. (REQ-40, REQ-41)
+- [X] T-132 Escribir las pruebas (deben fallar) de la página en `frontend/tests/paginas/productos-autorizados.test.tsx` (escenarios H3-1 a H3-6). (REQ-40,
   REQ-41)
-- [ ] T-133 Implementar `frontend/src/paginas/productos-autorizados/`. Pasan las pruebas de T-132. (REQ-40, REQ-41)
+- [X] T-133 Implementar `frontend/src/paginas/productos-autorizados/`. Pasan las pruebas de T-132. (REQ-40, REQ-41)
 
 **Punto de control H10**: 50 usos comparados con el listado, con los no numéricos (SC-107).
 

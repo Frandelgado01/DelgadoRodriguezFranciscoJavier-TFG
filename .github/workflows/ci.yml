@@ -71,6 +71,15 @@ jobs:
           uv run pip-audit -r "$RUNNER_TEMP/requisitos.txt" --require-hashes --disable-pip --strict
       - name: Pruebas
         run: uv run pytest
+      # T-114 (research R28): SC-101 con el conjunto de ajuste, sobre la instantánea versionada del
+      # corpus y los vectores versionados de las preguntas; sin modelo ni API de Claude. Hasta H11 un
+      # valor bajo solo se informa y no pone el CI en rojo; un fichero de preguntas no válido, sí.
+      - name: SC-101 con el conjunto de ajuste (corpus/ y evaluacion/)
+        run: |
+          uv run alembic upgrade head
+          uv run python scripts/cargar_corpus.py
+          uv run python scripts/evaluar.py --conjunto ajuste --informe "$RUNNER_TEMP/sc101.md"
+          cat "$RUNNER_TEMP/sc101.md" >> "$GITHUB_STEP_SUMMARY"
       # R7 y R8: el OpenAPI que usa la PWA tiene que ser el que genera la API.
       - name: OpenAPI exportado al día (frontend/src/api/openapi.json)
         run: |

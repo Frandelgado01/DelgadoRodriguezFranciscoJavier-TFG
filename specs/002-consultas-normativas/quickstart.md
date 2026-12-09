@@ -8,7 +8,7 @@ Parte del entorno de la 001 ([quickstart](../001-registro-tratamientos/quickstar
 2. `docker compose up -d --build`. La primera vez descarga el modelo (algo más de 1 GB) y comprueba su huella.
 3. Cargar el corpus: `uv run python scripts/cargar_corpus.py`.
 4. Descargar del MAPA («Resúmenes» → «Listado completo de Productos Autorizados para el Cuaderno de Explotaciones Agrarias») e importarlo:
-   `uv run python scripts/importar_productos.py <fichero>`.
+   `uv run python scripts/importar_productos.py <fichero> --fecha AAAA-MM-DD`, con la fecha del listado, que el fichero no trae.
 
 ## Pruebas automáticas
 
