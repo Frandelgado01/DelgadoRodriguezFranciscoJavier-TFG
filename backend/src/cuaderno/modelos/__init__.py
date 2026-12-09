@@ -15,6 +15,7 @@ from cuaderno.modelos.equipo import Equipo
 from cuaderno.modelos.parcela import Parcela
 from cuaderno.modelos.persona import Persona
 from cuaderno.modelos.producto import Producto
+from cuaderno.modelos.producto_autorizado import ProductoAutorizado, UsoAutorizado
 from cuaderno.modelos.tratamiento import (
     Cambio,
     Tratamiento,
@@ -32,10 +33,12 @@ __all__ = [
     "Parcela",
     "Persona",
     "Producto",
+    "ProductoAutorizado",
     "Sesion",
     "TokenRestablecimiento",
     "Tratamiento",
     "TratamientoParcela",
     "TratamientoProducto",
+    "UsoAutorizado",
     "Usuario",
 ]

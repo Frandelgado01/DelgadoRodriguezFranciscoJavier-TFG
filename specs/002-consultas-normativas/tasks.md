@@ -122,10 +122,10 @@ reformulación de R23 antes de H9. El conjunto final no se mira hasta H11.
 
 **Objetivo**: ver el plazo de seguridad oficial, literal. *Primer bloque que se recorta.*
 
-- [ ] T-128 Escribir las pruebas (deben fallar) de la importación en `backend/tests/integration/test_importar_productos.py`, con una muestra de pocos
+- [X] T-128 Escribir las pruebas (deben fallar) de la importación en `backend/tests/integration/test_importar_productos.py`, con una muestra de pocos
   productos: textos literales («10 (AIRE LIBRE) 3 (INVERNADERO)», «NP», «NA», «-», vacío); producto sin usos, cancelado y caducado; importar dos
   veces no duplica; un fichero mal formado no cambia nada; se guarda la fecha del listado. (REQ-40, REQ-41)
-- [ ] T-129 Escribir la migración, los modelos y `scripts/importar_productos.py`. Pasan las pruebas de T-128. (REQ-40, REQ-41)
+- [X] T-129 Escribir la migración, los modelos y `scripts/importar_productos.py`. Pasan las pruebas de T-128. (REQ-40, REQ-41)
 - [ ] T-130 Escribir las pruebas (deben fallar) de la API en `backend/tests/integration/test_productos_autorizados.py` y su contrato: buscar por número y por
   nombre, sin tildes; todos los usos de un cultivo, con varios plazos (H3-4); `consultarEtiqueta` si no es solo un número (H3-3); cancelado y
   caducado (H3-5); inexistente (H3-6). (REQ-40, REQ-41)
