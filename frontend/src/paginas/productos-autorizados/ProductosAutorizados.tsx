@@ -2,8 +2,9 @@
 //
 // Se busca un producto del listado del MAPA por número de registro o nombre, se elige el cultivo y se ven todos sus
 // usos. El plazo se muestra tal como figura en el listado: no se calcula, resume ni elige (REQ-40). Si no es solo un
-// número, se remite a la etiqueta. Un producto cancelado o caducado se avisa antes de los plazos (REQ-41). Nada se
-// guarda en el dispositivo; lo escrito se mantiene si falla la red (R29).
+// número, se remite a la etiqueta. Un producto cancelado o con la fecha de caducidad pasada se avisa antes de los
+// plazos, con lo que da el listado y sin afirmar si se puede usar (REQ-41). Nada se guarda en el dispositivo; lo
+// escrito se mantiene si falla la red (R29).
 import { useId, useState, type FormEvent } from "react";
 import { llamar, type Esquemas } from "../../api/cliente";
 import { Campo } from "../../componentes/Campo";
@@ -34,8 +35,9 @@ function Aviso({ producto }: { producto: Producto }) {
   if (producto.caducado && producto.fechaCaducidad) {
     return (
       <p role="alert">
-        Este producto está caducado: su fecha de caducidad ({fechaCorta(producto.fechaCaducidad)}) ya ha pasado. Los
-        plazos se muestran solo como referencia.
+        La fecha de caducidad de este producto en el listado del MAPA ({fechaCorta(producto.fechaCaducidad)}) ya ha
+        pasado. Comprueba en la etiqueta o con tu asesor si aún se puede usar; los plazos se muestran solo como
+        referencia.
       </p>
     );
   }

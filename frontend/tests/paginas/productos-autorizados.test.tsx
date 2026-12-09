@@ -278,7 +278,11 @@ describe("REQ-41: cancelado, caducado y no figura (H3-5, H3-6)", () => {
 
   it("REQ-41: un producto con la fecha de caducidad pasada se avisa antes de sus plazos (H3-5)", async () => {
     const tabla = await verUsos("britex", "BRITEX TI", "Cítricos");
-    expect(avisoAntesDeLosPlazos(tabla)?.textContent).toMatch(/caducado.*31\/12\/2024/i);
+    const aviso = avisoAntesDeLosPlazos(tabla).textContent;
+    // Solo lo que da el listado (la fecha) y la remisión a la etiqueta: no afirma que esté caducado.
+    expect(aviso).toMatch(/fecha de caducidad de este producto en el listado del MAPA \(31\/12\/2024\) ya ha pasado/);
+    expect(aviso).toMatch(/Comprueba en la etiqueta o con tu asesor si aún se puede usar/);
+    expect(aviso).not.toMatch(/está caducado/i);
   });
 
   it("REQ-41: un producto vigente no muestra aviso", async () => {
