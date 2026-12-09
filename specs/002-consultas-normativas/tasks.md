@@ -96,7 +96,7 @@ reformulación de R23 antes de H9. El conjunto final no se mira hasta H11.
 - [X] T-119 Escribir las pruebas (deben fallar) del límite en `backend/tests/integration/test_limite_consultas.py`: 20 sí y la 21 no, con la hora en que
   vuelve a haber (H1-9); el día cambia a medianoche de `Europe/Madrid`; varias peticiones simultáneas no pasan de 20; una consulta que falla
   devuelve su cupo; se suman los tokens; cada cuenta tiene el suyo. (REQ-36)
-- [ ] T-120 Escribir la migración de `consumo_consulta`, su modelo y `consultas/limite.py`. Pasan las pruebas de T-119. (REQ-36)
+- [X] T-120 Escribir la migración de `consumo_consulta`, su modelo y `consultas/limite.py`. Pasan las pruebas de T-119. (REQ-36)
 - [ ] T-121 Escribir las pruebas (deben fallar) de la API en `backend/tests/integration/test_api_consultas.py` y de contrato en
   `backend/tests/contract/test_contrato_consultas.py`, con dobles: respondida, parcial, sin respaldo y fuera de ámbito (H1-1 a H1-5, H1-11);
   pregunta vacía, en blanco o de 501 caracteres → 422 (H1-12); sin sesión → 401; 429 y 503; aviso y fuente (H2-1, H2-3); `GET /normas`;

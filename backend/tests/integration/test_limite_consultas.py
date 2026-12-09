@@ -32,7 +32,7 @@ MEDIODIA = datetime.combine(DIA, time(12), tzinfo=ZONA_HORARIA)
 
 def _usuario(bd: Engine, correo: str = "ana@example.com") -> uuid.UUID:
     with Session(bd) as s:
-        usuario = Usuario(correo=correo, hash_contrasena="no-se-usa")
+        usuario = Usuario(correo=correo, hash_contrasena="no-se-usa", creado_en=MEDIODIA)
         s.add(usuario)
         s.commit()
         return usuario.id
