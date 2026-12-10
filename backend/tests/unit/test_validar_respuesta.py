@@ -186,7 +186,7 @@ def test_req32_respuesta_vacia_es_sin_respaldo() -> None:
     assert validar([], FRAGMENTOS).estado == "sin_respaldo"
 
 
-# --- Cifras y plazos sin cita ---
+# --- Cantidades sin cita (R25, regla 4) ---
 
 
 @pytest.mark.parametrize(
@@ -195,30 +195,84 @@ def test_req32_respuesta_vacia_es_sin_respaldo() -> None:
         "Tienes 30 días.",
         "Son tres años.",
         "Unos veinte litros.",
-        "En el plazo que marca la norma.",
         "Durante un mes.",
         "Al cabo de una semana.",
         "Hay dos casos.",
         "Un 5 % del total.",
+        # Número en cifra.
+        "Tienes 5 días.",
+        # Cardinal en letra.
+        "Durante cinco años.",
+        "Tienes treinta días.",
+        "Como mucho, medio año.",
+        "Son veintiséis días.",
+        "Son veintinueve días.",
+        "Unas doscientas horas.",
+        "Hasta novecientos litros.",
+        # «Un» o «una» con una unidad de tiempo.
+        "Se guarda un año.",
+        "Espera una semana.",
+        "Espera una\nhora.",
+        # Ordinal con una unidad de tiempo.
+        "Durante la primera semana.",
+        "En el primer mes.",
+        "Antes del tercer año.",
+        "En los primeros días.",
+        # Palabra que ya expresa un periodo.
+        "La revisión es anual.",
+        "Se revisa anualmente.",
+        "Las anotaciones son mensuales.",
+        "Un control semestral.",
+        "Los informes trimestrales.",
+        "Cada trimestre.",
+        "En la misma quincena.",
+        "Una revisión quincenal.",
+        "El parte semanal.",
+        "La anotación diaria.",
+        "Al final del semestre.",
+        "En cada bienio.",
     ],
 )
-def test_req32_detecta_cifras_en_numero_o_en_letra_y_plazos(texto: str) -> None:
+def test_req32_detecta_cantidades_en_cifra_en_letra_y_de_tiempo(texto: str) -> None:
     assert contiene_cifra_o_plazo(texto)
 
 
 @pytest.mark.parametrize(
     "texto",
-    ["Tienes que llevar un registro.", "Una explotación agraria.", "Según la norma, ", "."],
+    [
+        "Tienes que llevar un registro.",
+        "Una explotación agraria.",
+        "Según la norma, ",
+        ".",
+        # Palabras de tiempo sin cantidad: no dan ningún dato (A12, T-123).
+        "Ese plazo corre desde la anotación.",
+        "Se conserva con un plazo mínimo.",
+        "En el plazo que marca la norma.",
+        "Hay un plazo.",
+        "Anótalo cada mes.",
+        "Apunta el día y la hora.",
+        "Al acabar el año.",
+        # Ordinal suelto.
+        "Primero, anota el tratamiento.",
+        "En segundo lugar, guarda la factura.",
+        "La primera anotación.",
+    ],
 )
-def test_req32_no_confunde_texto_sin_cifras_ni_plazos(texto: str) -> None:
+def test_req32_no_confunde_texto_sin_cantidades(texto: str) -> None:
     assert not contiene_cifra_o_plazo(texto)
 
 
 @pytest.mark.parametrize(
     "sin_cita",
-    ["Además, tienes 30 días para comunicarlo.", "Y luego otros tres años.", "Hay un plazo."],
+    [
+        "Además, tienes 30 días para comunicarlo.",
+        "Y luego otros tres años.",
+        "Además, espera una semana.",
+        "Hazlo la primera semana.",
+        "La revisión es anual.",
+    ],
 )
-def test_req32_bloque_sin_cita_con_cifra_o_plazo_descarta_toda_la_respuesta(sin_cita: str) -> None:
+def test_req32_bloque_sin_cita_con_una_cantidad_descarta_toda_la_respuesta(sin_cita: str) -> None:
     respuesta = validar(
         _respondida(
             BloqueModelo("al menos los tres años siguientes", (CITA_TRES_ANOS,)),
@@ -229,6 +283,30 @@ def test_req32_bloque_sin_cita_con_cifra_o_plazo_descarta_toda_la_respuesta(sin_
     assert respuesta.estado == "sin_respaldo"
     assert [b.texto for b in respuesta.bloques] == [MENSAJE_SIN_RESPALDO]
     assert respuesta.citas == ()
+
+
+@pytest.mark.parametrize(
+    "sin_cita",
+    [
+        "Ese plazo corre desde la anotación",
+        "con un plazo mínimo",
+        "cada mes",
+        "Primero, anota el tratamiento",
+    ],
+)
+def test_req31_bloque_sin_cita_con_palabras_de_tiempo_sin_cantidad_se_muestra(
+    sin_cita: str,
+) -> None:
+    respuesta = validar(
+        _respondida(
+            BloqueModelo("al menos los tres años siguientes", (CITA_TRES_ANOS,)),
+            BloqueModelo(sin_cita),
+        ),
+        FRAGMENTOS,
+    )
+    assert respuesta.estado == "respondida"
+    assert [b.texto for b in respuesta.bloques] == ["al menos los tres años siguientes", sin_cita]
+    assert len(respuesta.citas) == 1
 
 
 def test_req31_una_cifra_en_un_bloque_con_cita_si_se_muestra() -> None:
