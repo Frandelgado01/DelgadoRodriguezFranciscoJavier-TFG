@@ -6,7 +6,8 @@ Funciones puras. El orden de R25:
    interpreta y se quita. Si falta o no es válida, cuenta como `SIN_RESPALDO`.
 2. Con `SIN_RESPALDO` o `FUERA_DE_AMBITO` no se muestra el texto del modelo, sino un mensaje fijo.
 3. Con `RESPONDIDA` o `PARCIAL`, si no hay ninguna cita válida → `SIN_RESPALDO`.
-4. Si un bloque sin cita contiene una cifra o un plazo, se descarta toda la respuesta.
+4. Si un bloque sin cita contiene una cantidad, se descarta toda la respuesta. Las palabras de
+   tiempo sin cantidad («ese plazo corre…») no cuentan.
 
 Además, una cita cuyo texto no coincide con el fragmento guardado descarta la respuesta (H2-2). El
 extracto, la norma y la unidad salen siempre del fragmento guardado, no de lo que escribe el modelo.
@@ -38,19 +39,35 @@ _ESTADOS: dict[str, Estado] = {
     "SIN_RESPALDO": "sin_respaldo",
     "FUERA_DE_AMBITO": "fuera_de_ambito",
 }
-_NUMEROS_EN_LETRA = (
-    "dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis "
-    "dieciseis diecisiete dieciocho diecinueve veinte veintiuno veintiún veintiuna veintidós "
-    "veintidos veintitrés veintitres veinticuatro veinticinco treinta cuarenta cincuenta sesenta "
-    "setenta ochenta noventa cien ciento cientos doscientos trescientos quinientos mil miles "
-    "millón millones medio media mitad doble triple primero primera segundo segunda tercero tercera"
+# Cantidades (R25, regla 4). «Un», «uno» y «una» solos no cuentan: suelen ser artículos.
+_CARDINALES = (
+    "cero dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince "
+    "diecis[ée]is diecisiete dieciocho diecinueve veinte veinti(?:uno|una|ún|un) veintid[óo]s "
+    "veintitr[ée]s veinticuatro veinticinco veintis[ée]is veintisiete veintiocho veintinueve "
+    "treinta cuarenta cincuenta sesenta setenta ochenta noventa cien ciento cient[oa]s "
+    "(?:dos|tres|cuatro|seis|ocho)cient[oa]s quinient[oa]s setecient[oa]s novecient[oa]s "
+    "mil miles mill[óo]n millones medi[oa] mitad doble triple"
 )
-_PLAZOS = (
-    "plazo plazos día días dia dias semana semanas mes meses año años ano anos hora horas minuto "
-    "minutos quincena trimestre semestre anual anuales mensual mensuales diario diaria semanal"
+_ORDINALES = (
+    "primer(?:[oa]s?)? segund[oa]s? tercer(?:[oa]s?)? cuart[oa]s? quint[oa]s? sext[oa]s? "
+    "s[ée]ptim[oa]s? octav[oa]s? noven[oa]s? d[ée]cim[oa]s?"
 )
-_CIFRA_O_PLAZO = re.compile(
-    r"\d|\b(?:" + "|".join((_NUMEROS_EN_LETRA + " " + _PLAZOS).split()) + r")\b",
+_UNIDADES_DE_TIEMPO = "minutos? horas? d[íi]as? semanas? mes(?:es)? a[ñn]os?"
+_PERIODOS = (
+    "(?:anual|mensual|semestral|trimestral|quincenal|semanal)(?:es|mente)? diari[oa]s? diariamente "
+    "semestres? trimestres? quincenas? bienios?"
+)
+
+
+def _alternativas(palabras: str) -> str:
+    return "(?:" + "|".join(palabras.split()) + ")"
+
+
+_CANTIDAD = re.compile(
+    r"\d"
+    rf"|\b{_alternativas(_CARDINALES)}\b"
+    rf"|\b(?:una?|{_alternativas(_ORDINALES)})\s+{_alternativas(_UNIDADES_DE_TIEMPO)}\b"
+    rf"|\b{_alternativas(_PERIODOS)}\b",
     re.IGNORECASE,
 )
 _ESPACIOS = re.compile(r"\s+")
@@ -118,8 +135,8 @@ def partes(texto: str) -> list[Parte]:
 
 
 def contiene_cifra_o_plazo(texto: str) -> bool:
-    """Si el texto tiene una cifra, en número o en letra, o habla de un plazo (R25, regla 4)."""
-    return _CIFRA_O_PLAZO.search(texto) is not None
+    """Si el texto tiene una cantidad: un número, en cifra o en letra, o un periodo (R25)."""
+    return _CANTIDAD.search(texto) is not None
 
 
 def _fija(estado: Estado) -> RespuestaValidada:
