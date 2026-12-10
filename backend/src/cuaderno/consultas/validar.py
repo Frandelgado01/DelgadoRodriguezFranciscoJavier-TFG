@@ -55,7 +55,7 @@ _ORDINALES = (
 _UNIDADES_DE_TIEMPO = "minutos? horas? d[íi]as? semanas? mes(?:es)? a[ñn]os?"
 _PERIODOS = (
     "(?:anual|mensual|semestral|trimestral|quincenal|semanal)(?:es|mente)? diari[oa]s? diariamente "
-    "semestres? trimestres? quincenas? bienios?"
+    "semestres? trimestres? quincenas? bienios? trienios? d[ée]cadas?"
 )
 
 
@@ -63,12 +63,23 @@ def _alternativas(palabras: str) -> str:
     return "(?:" + "|".join(palabras.split()) + ")"
 
 
+_UNIDAD = _alternativas(_UNIDADES_DE_TIEMPO)
 _CANTIDAD = re.compile(
     r"\d"
     rf"|\b{_alternativas(_CARDINALES)}\b"
-    rf"|\b(?:una?|{_alternativas(_ORDINALES)})\s+{_alternativas(_UNIDADES_DE_TIEMPO)}\b"
-    rf"|\b{_alternativas(_PERIODOS)}\b",
+    rf"|\b(?:una?(?:\s+(?:sol[oa]|[úu]nic[oa]))?|{_alternativas(_ORDINALES)})\s+{_UNIDAD}\b"
+    rf"|\b{_alternativas(_PERIODOS)}\b"
+    # Frecuencias: «cada mes», «todos los años», «una vez al año».
+    rf"|\b(?:cada|todos\s+los|todas\s+las)\s+{_UNIDAD}\b"
+    rf"|\b(?:vez|veces)\s+(?:al|a\s+la|por)\s+{_UNIDAD}\b"
+    r"|\bun\s+par\s+de\b"
+    r"|\b(?:al|el)\s+d[íi]a\s+siguiente\b|\bmismo\s+d[íi]a\b",
     re.IGNORECASE,
+)
+# Contienen «diario» o «medio», pero no dan ningún dato. «Diario Oficial» solo con mayúsculas,
+# para no confundirlo con el adjetivo («un control diario oficial»).
+_EXCEPCIONES = re.compile(
+    r"\bDiario\s+Oficial\b|(?i:\bmedio\s+ambiente\b)|(?i:\bpor\s+medio\s+de\b)"
 )
 _ESPACIOS = re.compile(r"\s+")
 
@@ -136,7 +147,8 @@ def partes(texto: str) -> list[Parte]:
 
 def contiene_cifra_o_plazo(texto: str) -> bool:
     """Si el texto tiene una cantidad: un número, en cifra o en letra, o un periodo (R25)."""
-    return _CANTIDAD.search(texto) is not None
+    # Se cambian por un signo, y no por nada, para no unir las palabras de los lados.
+    return _CANTIDAD.search(_EXCEPCIONES.sub("|", texto)) is not None
 
 
 def _fija(estado: Estado) -> RespuestaValidada:
