@@ -55,7 +55,9 @@ export function Cuaderno() {
       <h1>Cuaderno</h1>
       <nav>
         <Enlace a="/tratamiento/nuevo">Registrar un tratamiento</Enlace>{" "}
-        <Enlace a="/explotacion">Datos de la explotación</Enlace>
+        <Enlace a="/explotacion">Datos de la explotación</Enlace>{" "}
+        <Enlace a="/productos-autorizados">Plazos de seguridad</Enlace>{" "}
+        <Enlace a="/consultas">Consultas normativas</Enlace>
       </nav>
       {datos !== null && (
         <>

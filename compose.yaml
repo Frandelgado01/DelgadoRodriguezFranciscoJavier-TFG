@@ -26,6 +26,8 @@ services:
       SMTP_HOST: mailpit
       SMTP_PORT: "1025"
       CORREO_REMITENTE: ${CORREO_REMITENTE:?Copia .env.example a .env}
+      # Clave de la API de Claude para las consultas normativas (002; R26). Vacía: la API responde 503.
+      CUADERNO_CLAVE_ANTHROPIC: ${CUADERNO_CLAVE_ANTHROPIC:-}
     depends_on:
       db:
         condition: service_healthy

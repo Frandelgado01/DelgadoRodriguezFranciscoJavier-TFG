@@ -328,10 +328,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/productos-autorizados": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Buscar productos por número de registro o nombre (REQ-40, REQ-41)
+         * @description Número de registro exacto o palabras del nombre, sin distinguir mayúsculas ni tildes. Hasta 20 productos; vacío si no figura ninguno.
+         */
+        get: operations["buscar_productos_productos_autorizados_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/productos-autorizados/{numeroRegistro}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Producto y cultivos en que está autorizado (REQ-40, REQ-41) */
+        get: operations["obtener_producto_productos_autorizados__numeroRegistro__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/productos-autorizados/{numeroRegistro}/usos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Usos de un producto en un cultivo, con su plazo de seguridad literal (REQ-40)
+         * @description Todos los usos, en el orden del listado; vacío si no está autorizado en ese cultivo. El plazo no se calcula, resume ni elige.
+         */
+        get: operations["listar_usos_productos_autorizados__numeroRegistro__usos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/consultas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preguntar una duda normativa (REQ-30 a REQ-39)
+         * @description Cuenta para el límite diario, salvo si responde 422 o 503. Las respuestas sin cita válida, o con cifras sin cita, no se devuelven; en su lugar, estado sin_respaldo.
+         */
+        post: operations["preguntar_consultas_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/consultas/limite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consultas que quedan hoy (REQ-36) */
+        get: operations["consultar_limite_consultas_limite_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/normas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Normas incluidas y su fecha de actualización (REQ-33, REQ-42) */
+        get: operations["listar_normas_normas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Bloque */
+        Bloque: {
+            /** Texto */
+            texto: string;
+            /**
+             * Citas
+             * @description Posiciones en `citas`
+             */
+            citas: number[];
+        };
+        /** Cita */
+        Cita: {
+            /** Norma */
+            norma: string;
+            /** Unidad */
+            unidad: string;
+            /** Apartado */
+            apartado: string | null;
+            /**
+             * Extracto
+             * @description Literal, dentro de `texto`
+             */
+            extracto: string;
+            /**
+             * Texto
+             * @description Fragmento literal completo
+             */
+            texto: string;
+            /**
+             * Fechaactualizacion
+             * Format: date
+             */
+            fechaActualizacion: string;
+            /** Organismo */
+            organismo: string;
+            /** Urloficial */
+            urlOficial: string;
+        };
         /** ConfirmacionRecuperacion */
         ConfirmacionRecuperacion: {
             /** Token */
@@ -358,6 +507,13 @@ export interface components {
              * Format: uuid
              */
             explotacionId: string;
+        };
+        /** Cultivo */
+        Cultivo: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
         };
         /** Equipo */
         Equipo: {
@@ -433,6 +589,27 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** Limite */
+        Limite: {
+            /** Usadas */
+            usadas: number;
+            /**
+             * Maximo
+             * @default 20
+             * @constant
+             */
+            maximo: 20;
+        };
+        /** LimiteAlcanzado */
+        LimiteAlcanzado: {
+            /** Mensaje */
+            mensaje: string;
+            /**
+             * Disponibleen
+             * Format: date-time
+             */
+            disponibleEn: string;
+        };
         /**
          * Mensaje
          * @description Respuesta de error con un mensaje en lenguaje llano.
@@ -440,6 +617,31 @@ export interface components {
         Mensaje: {
             /** Mensaje */
             mensaje: string;
+        };
+        /** Norma */
+        Norma: {
+            /** Id */
+            id: string;
+            /** Titulocorto */
+            tituloCorto: string;
+            /** Titulo */
+            titulo: string;
+            /**
+             * Ambito
+             * @enum {string}
+             */
+            ambito: "europeo" | "estatal" | "autonomico";
+            /** Organismo */
+            organismo: string;
+            /** Urloficial */
+            urlOficial: string;
+            /**
+             * Fechaactualizacion
+             * Format: date
+             */
+            fechaActualizacion: string;
+            /** Notacobertura */
+            notaCobertura: string | null;
         };
         /** PaginaTratamientos */
         PaginaTratamientos: {
@@ -625,6 +827,11 @@ export interface components {
             /** Numerocarne */
             numeroCarne: string;
         };
+        /** Pregunta */
+        Pregunta: {
+            /** Pregunta */
+            pregunta: string;
+        };
         /** Producto */
         Producto: {
             /**
@@ -688,6 +895,54 @@ export interface components {
              */
             unidadMedida: "kg" | "L";
         };
+        /** ProductoAutorizado */
+        ProductoAutorizado: {
+            /** Numeroregistro */
+            numeroRegistro: string;
+            /** Nombre */
+            nombre: string;
+            /** Titular */
+            titular: string | null;
+            /** Formulado */
+            formulado: string | null;
+            /** Estado */
+            estado: string;
+            /** Fechacaducidad */
+            fechaCaducidad: string | null;
+            /** Caducado */
+            caducado: boolean;
+            /**
+             * Fechalistado
+             * Format: date
+             */
+            fechaListado: string;
+        };
+        /** ProductoConCultivos */
+        ProductoConCultivos: {
+            /** Numeroregistro */
+            numeroRegistro: string;
+            /** Nombre */
+            nombre: string;
+            /** Titular */
+            titular: string | null;
+            /** Formulado */
+            formulado: string | null;
+            /** Estado */
+            estado: string;
+            /** Fechacaducidad */
+            fechaCaducidad: string | null;
+            /** Caducado */
+            caducado: boolean;
+            /**
+             * Fechalistado
+             * Format: date
+             */
+            fechaListado: string;
+            /** Condicionamiento */
+            condicionamiento: string | null;
+            /** Cultivos */
+            cultivos: components["schemas"]["Cultivo"][];
+        };
         /** ProductoEntrada */
         ProductoEntrada: {
             /**
@@ -720,6 +975,25 @@ export interface components {
             parcela: number;
             /** Recinto */
             recinto: number;
+        };
+        /** Respuesta */
+        Respuesta: {
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "respondida" | "parcial" | "sin_respaldo" | "fuera_de_ambito";
+            /** Bloques */
+            bloques: components["schemas"]["Bloque"][];
+            /** Citas */
+            citas: components["schemas"]["Cita"][];
+            /**
+             * Aviso
+             * @description Carácter informativo y fuente de los textos (REQ-33)
+             */
+            aviso: string;
+            /** Restantes */
+            restantes: number;
         };
         /** SolicitudRecuperacion */
         SolicitudRecuperacion: {
@@ -821,6 +1095,25 @@ export interface components {
              * @description Momento del guardado en el dispositivo (R14)
              */
             registradoEn: string;
+        };
+        /** UsoAutorizado */
+        UsoAutorizado: {
+            /** Cultivo */
+            cultivo: string;
+            /** Agente */
+            agente: string | null;
+            /** Plazoseguridad */
+            plazoSeguridad: string;
+            /** Consultaretiqueta */
+            consultarEtiqueta: boolean;
+            /** Condicionamiento */
+            condicionamiento: string | null;
+            /** Sistemacultivo */
+            sistemaCultivo: string | null;
+            /** Ambito */
+            ambito: string | null;
+            /** Tipousuario */
+            tipoUsuario: string | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -1768,6 +2061,264 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    buscar_productos_productos_autorizados_get: {
+        parameters: {
+            query: {
+                busqueda: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductoAutorizado"][];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+            /** @description Datos no válidos */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorValidacion"];
+                };
+            };
+        };
+    };
+    obtener_producto_productos_autorizados__numeroRegistro__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                numeroRegistro: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductoConCultivos"];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+            /** @description El producto no figura en el listado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_usos_productos_autorizados__numeroRegistro__usos_get: {
+        parameters: {
+            query: {
+                codigo_cultivo: string;
+            };
+            header?: never;
+            path: {
+                numeroRegistro: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsoAutorizado"][];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+            /** @description El producto no figura en el listado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+            /** @description Datos no válidos */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorValidacion"];
+                };
+            };
+        };
+    };
+    preguntar_consultas_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Pregunta"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Respuesta"];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+            /** @description Datos no válidos */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorValidacion"];
+                };
+            };
+            /** @description Se ha llegado al límite diario (REQ-36) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LimiteAlcanzado"];
+                };
+            };
+            /** @description No se ha podido buscar o redactar la respuesta; se puede reintentar (REQ-37) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+        };
+    };
+    consultar_limite_consultas_limite_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Limite"];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+        };
+    };
+    listar_normas_normas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Norma"][];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
                 };
             };
         };
