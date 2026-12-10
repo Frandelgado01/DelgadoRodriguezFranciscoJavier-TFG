@@ -231,6 +231,30 @@ def test_req32_respuesta_vacia_es_sin_respaldo() -> None:
         "La anotación diaria.",
         "Al final del semestre.",
         "En cada bienio.",
+        "Durante un trienio.",
+        "Durante una década.",
+        # Frecuencia.
+        "Anótalo cada mes.",
+        "Revísalo cada año.",
+        "Se presenta todos los años.",
+        "Se revisa todas las semanas.",
+        "Hazlo una vez al año.",
+        "Hazlo una vez a la semana.",
+        "Hazlo varias veces por semana.",
+        # «Un solo», «un único» y «un par de».
+        "Vale un solo año.",
+        "Espera una sola semana.",
+        "Tienes un único mes.",
+        "Guárdalo un par de años.",
+        # Plazos sin número.
+        "Anótalo al día siguiente.",
+        "Anótalo el mismo día.",
+        # Las excepciones no tapan una cantidad de la misma frase.
+        "El Diario Oficial da cinco días.",
+        "Por medio de tu asesor, cada mes.",
+        "El medio ambiente exige una revisión anual.",
+        "Espera por medio año.",
+        "Lleva un control diario.",
     ],
 )
 def test_req32_detecta_cantidades_en_cifra_en_letra_y_de_tiempo(texto: str) -> None:
@@ -249,13 +273,19 @@ def test_req32_detecta_cantidades_en_cifra_en_letra_y_de_tiempo(texto: str) -> N
         "Se conserva con un plazo mínimo.",
         "En el plazo que marca la norma.",
         "Hay un plazo.",
-        "Anótalo cada mes.",
         "Apunta el día y la hora.",
         "Al acabar el año.",
         # Ordinal suelto.
         "Primero, anota el tratamiento.",
         "En segundo lugar, guarda la factura.",
         "La primera anotación.",
+        # «Una vez» que no es una frecuencia.
+        "Una vez acabado el año, guarda el registro.",
+        # Excepciones: no dan ningún dato.
+        "Se publica en el Diario Oficial de Castilla-La Mancha.",
+        "Protege el medio ambiente.",
+        "Medio ambiente y agricultura.",
+        "Hazlo por medio de tu asesor.",
     ],
 )
 def test_req32_no_confunde_texto_sin_cantidades(texto: str) -> None:
@@ -270,6 +300,11 @@ def test_req32_no_confunde_texto_sin_cantidades(texto: str) -> None:
         "Además, espera una semana.",
         "Hazlo la primera semana.",
         "La revisión es anual.",
+        "cada mes",
+        "Se presenta todos los años.",
+        "Hazlo una vez al año.",
+        "Anótalo al día siguiente.",
+        "El Diario Oficial da cinco días.",
     ],
 )
 def test_req32_bloque_sin_cita_con_una_cantidad_descarta_toda_la_respuesta(sin_cita: str) -> None:
@@ -290,13 +325,15 @@ def test_req32_bloque_sin_cita_con_una_cantidad_descarta_toda_la_respuesta(sin_c
     [
         "Ese plazo corre desde la anotación",
         "con un plazo mínimo",
-        "cada mes",
+        "Al acabar el año",
+        "Apunta el día y la hora",
         "Primero, anota el tratamiento",
+        "Diario Oficial de Castilla-La Mancha",
+        "medio ambiente",
+        "por medio de tu asesor",
     ],
 )
-def test_req31_bloque_sin_cita_con_palabras_de_tiempo_sin_cantidad_se_muestra(
-    sin_cita: str,
-) -> None:
+def test_req31_bloque_sin_cita_y_sin_cantidad_se_muestra(sin_cita: str) -> None:
     respuesta = validar(
         _respondida(
             BloqueModelo("al menos los tres años siguientes", (CITA_TRES_ANOS,)),
