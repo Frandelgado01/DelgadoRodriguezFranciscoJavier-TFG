@@ -107,13 +107,18 @@ evaluación de REQ-43**, y esas preguntas no formarán parte del conjunto final.
   4. Si un bloque **sin cita** contiene una **cantidad**, la respuesta entera se descarta → `SIN_RESPALDO`. Es una cantidad: un número en
      cifra; un cardinal en letra («cinco», «treinta», «medio»); «un» o «una» seguido de una unidad de tiempo («un año»); un ordinal
      seguido de una unidad de tiempo («la primera semana»); y una palabra que ya expresa un periodo («anual», «mensual», «semestral»,
-     «trimestral», «quincenal», «semanal», «diario», «semestre», «trimestre», «quincena», «bienio»). «Plazo», «día», «mes», «año» u
-     «hora» sin cantidad, y un ordinal suelto («Primero, …»), no cuentan.
+     «trimestral», «quincenal», «semanal», «diario», «semestre», «trimestre», «quincena», «bienio», «trienio», «década»).
+     También lo son las frecuencias («cada mes», «todos los años», «una vez al año»), «un solo» o «un único» con una unidad de tiempo, «un
+     par de», «al día siguiente» y «el mismo día». No cuentan «plazo», «día», «mes», «año» u «hora» en los demás casos («ese plazo
+     corre…», «al acabar el año»), un ordinal suelto («Primero, …»), ni «Diario Oficial», «medio ambiente» y «por medio de».
 - **Motivo**: el umbral no funciona (R23). Las comprobaciones 2 a 4 son deterministas y se prueban sin el modelo. La 4 prefiere callar a dar una
   cifra sin fuente: puede rechazar respuestas buenas, y SC-104 mide cuántas.
 - **Cambio del 2026-12-10** (tras T-123): la regla 4 contaba también las palabras de tiempo sin cantidad («plazo», «año»), y descartó una
   respuesta correcta y citada (A12, conjunto de ajuste) por la frase «Ese plazo corre…», que no da ningún dato. Se decide antes de usar el
   conjunto final, para no ajustar el sistema con las preguntas que lo miden.
+- **Ampliación del 2026-12-10** (revisión de la corrección de T-116): el cambio anterior dejaba pasar sin cita frecuencias y plazos sin número
+  («cada mes» equivale a «mensual»), y descartaba «Diario Oficial» o «medio ambiente», que no dan ningún dato. La lista no puede cubrir
+  todas las formas de decir un plazo: complementa la instrucción, que exige una cita por afirmación, y H11 mide el resultado.
 - **Inyección**: la pregunta va en el mensaje del usuario, delimitada; el modelo no tiene herramientas; la ruta no escribe en el cuaderno.
 
 ## R26. Privacidad y límites de uso (REQ-35, REQ-36)
