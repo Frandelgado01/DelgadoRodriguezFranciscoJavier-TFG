@@ -2,10 +2,13 @@
 % Índice v4, cap. 4: aplica el ciclo del cap. 3 al Cuaderno de Campo. Cada
 % apartado muestra artefactos, iteraciones con la IA y decisiones del alumno.
 % Se redacta a partir de docs/proceso/registro-iteraciones.md, no de memoria.
-% BORRADOR del agente (2026-11-24), con datos hasta la aprobación del hito H2 de la
-% 001 (commit b7662db): el alumno lo revisa y lo reescribe con su voz.
+% BORRADOR del agente (2026-11-24; ampliado el 2026-12-10), con datos hasta la
+% repetición de A12 de la 002 (commit 0ee92e2). H9 sin aprobar todavía.
+% El alumno lo revisa y lo reescribe con su voz.
 
-Este capítulo aplica el ciclo del capítulo~\ref{cap:Metodologia} al Cuaderno de Campo. Los datos proceden del registro del proceso y del historial del repositorio. \pendiente{capítulo en curso: recoge la funcionalidad 001 hasta el hito H2 (24 de noviembre de 2026); se completará con los hitos H3 a H7 y con las funcionalidades 002 y 006}
+Este capítulo aplica el ciclo del capítulo~\ref{cap:Metodologia} al Cuaderno de Campo. Los datos proceden del registro del proceso y del historial del repositorio. La situación descrita es la del 10 de diciembre de 2026.
+
+El producto se construye en tres piezas. La funcionalidad 001 registra los tratamientos fitosanitarios; la 002 responde dudas sobre la normativa y consulta los productos autorizados; y la 008 une las dos, porque compara cada tratamiento registrado con la normativa y con los usos autorizados. \pendiente{completar con la implementación de la 008, la evaluación de la 002 y la 008 y, si se llega a hacer, la versión mínima de la 006}
 
 \section{Constitución y arquitectura}\label{sec:Constitucion}
 
@@ -33,11 +36,11 @@ La constitución se redactó el 23 de octubre de 2026 con el comando \texttt{/sp
 	\end{tabularx}
 \end{table}
 
-La constitución ha tenido cuatro versiones. La 1.0.0 fue la inicial. La 1.1.0 incorporó los umbrales de rendimiento al planificar la primera funcionalidad, y la 1.1.1 fijó el límite de tres intentos de corrección por tarea, ambas el 27 de octubre. La 2.0.0, del 9 de noviembre, redefinió dos principios a raíz de la tutoría: el tutor pasa a dar su visto bueno a la especificación y al plan de cada funcionalidad, y el alcance del producto se reduce al registro de tratamientos, las consultas con RAG y el registro en lenguaje natural.
+La constitución ha tenido cuatro versiones. La 1.0.0 fue la inicial. La 1.1.0 incorporó los umbrales de rendimiento al planificar la primera funcionalidad, y la 1.1.1 fijó el límite de tres intentos de corrección por tarea, ambas el 27 de octubre. La 2.0.0, del 9 de noviembre, redefinió dos principios a raíz de la tutoría: el tutor pasa a dar su visto bueno a la especificación y al plan de cada funcionalidad, y el alcance del producto se reduce al registro de tratamientos, las consultas con RAG y el registro en lenguaje natural. \pendiente{enmienda del principio IV para incluir la funcionalidad 008 y la versión mínima de la 006: necesita el visto bueno del tutor}
 
 \subsection{Arquitectura}\label{subsec:Arquitectura}
 
-El Cuaderno de Campo es una aplicación cliente-servidor en tres capas (figura~\ref{fig:Arquitectura}). El agricultor usa una aplicación web progresiva (PWA) que guarda los registros en el propio dispositivo cuando no hay cobertura; una API REST valida los datos y aplica las reglas de negocio; y una base de datos PostgreSQL los conserva. La misma base de datos almacenará los vectores del RAG mediante la extensión pgvector, de modo que no hace falta un segundo sistema. La elección de cada tecnología se justifica en el apartado~\ref{sec:Tecnologias}.
+El Cuaderno de Campo es una aplicación cliente-servidor en tres capas (figura~\ref{fig:Arquitectura}). El agricultor usa una aplicación web progresiva (PWA) que guarda los registros en el propio dispositivo cuando no hay cobertura; una API REST valida los datos y aplica las reglas de negocio; y una base de datos PostgreSQL los conserva. La misma base de datos almacena los fragmentos de la normativa y sus vectores mediante la extensión pgvector, de modo que no hace falta un segundo sistema. El modelo que calcula los vectores se ejecuta dentro de la propia API; el único servicio externo es la API de Claude, que redacta las respuestas. La elección de cada tecnología se justifica en el apartado~\ref{sec:Tecnologias}.
 
 \begin{figure}[htbp]
 	\centering
@@ -50,21 +53,21 @@ El Cuaderno de Campo es una aplicación cliente-servidor en tres capas (figura~\
 	]
 		\node[caja, minimum width=3.2cm, minimum height=2.5cm] (pwa) at (0,0) {\textbf{PWA}\\React + TypeScript\\IndexedDB (Dexie)\\\emph{service worker}};
 		\node[caja, minimum width=2.3cm] (web) at (4.5,0) {\textbf{web}\\Caddy};
-		\node[caja, minimum width=2.6cm] (api) at (8.4,0) {\textbf{api}\\FastAPI};
+		\node[caja, minimum width=2.6cm] (api) at (8.4,0) {\textbf{api}\\FastAPI\\+ e5-base};
 		\node[caja, minimum width=2.6cm] (db) at (8.4,-2.6) {\textbf{db}\\PostgreSQL\\+ pgvector};
 		\node[caja, minimum width=2.7cm] (mail) at (8.4,2.4) {\textbf{mailpit}\\correo de pruebas};
 		\node[futuro, minimum width=2.7cm] (worker) at (4.5,-2.6) {\textbf{worker}\\avisos de plazo};
-		\node[futuro, minimum width=2.5cm] (ia) at (12.2,0) {API de Claude y\\\emph{embeddings}\\(002 y 006)};
+		\node[caja, minimum width=2.5cm] (ia) at (12.2,0) {\textbf{API de Claude}\\Haiku 5.5};
 		\draw[flecha] (pwa) -- node[nota, above] {HTTPS} (web);
 		\draw[flecha] (web) -- node[nota, above] {/api} (api);
 		\draw[flecha] (api) -- node[nota, right] {SQL} (db);
 		\draw[ida] (api) -- node[nota, right] {SMTP} (mail);
 		\draw[flecha, dashed] (worker) -- (db);
-		\draw[flecha, dashed] (api) -- (ia);
+		\draw[flecha] (api) -- (ia);
 		\draw[dotted, thick] (2.9,-3.6) rectangle (10.35,3.3);
 		\node[nota] at (4.3,3.0) {Docker Compose};
 	\end{tikzpicture}
-	\caption{Arquitectura del Cuaderno de Campo. En línea discontinua, los componentes planificados y aún no construidos. Elaboración propia.}
+	\caption{Arquitectura del Cuaderno de Campo. En línea discontinua, el componente de avisos por correo, que queda para los próximos pasos. Elaboración propia.}
 	\label{fig:Arquitectura}
 \end{figure}
 
@@ -100,10 +103,52 @@ Tres episodios ilustran el papel de cada parte:
 \begin{itemize}
 	\item \textbf{El alumno se aparta de la recomendación de la IA.} Al clarificar el canal de los avisos de plazo, el agente recomendaba mostrarlos solo dentro de la aplicación. El alumno decidió enviarlos también por correo electrónico, porque el servidor ya necesitaba enviar correos para recuperar la contraseña y el coste añadido era bajo.
 	\item \textbf{Un error del proceso detectado tarde.} La especificación se aprobó antes de contrastarla literalmente con el Boletín Oficial del Estado (BOE). El contraste, hecho después, encontró tres diferencias: los tres años de conservación cuentan desde la emisión del registro y no desde el tratamiento; la parcela se identifica por un número de orden correlativo; y la norma emplea el término <<aprovechamiento>>. Se corrigieron y se añadió al proceso la regla de contrastar antes de aprobar.
-	\item \textbf{Un cambio de requisito empieza en la especificación.} Los perfiles de usuario y el guion de preguntas recogían los datos del Reglamento de Ejecución (UE) 2023/564, que la especificación no contemplaba. El alumno lo consultó y el tutor propuso incorporar solo la dosis por hectárea, calculada como la cantidad de cada producto entre la superficie tratada total. El cambio se hizo primero en la especificación (REQ-23), tras contrastar el reglamento con su publicación oficial, y después en el plan (\texttt{d5dd41d}) y en las tareas (\texttt{fa55163}), con la aprobación del alumno en cada paso. Las pruebas y el código corresponden al hito H4. \pendiente{actualizar al cerrar H4}
+	\item \textbf{Un cambio de requisito empieza en la especificación.} Los perfiles de usuario y el guion de preguntas recogían los datos del Reglamento de Ejecución (UE) 2023/564, que la especificación no contemplaba. El alumno lo consultó y el tutor propuso incorporar solo la dosis por hectárea, calculada como la cantidad de cada producto entre la superficie tratada total. El cambio se hizo primero en la especificación (REQ-23), tras contrastar el reglamento con su publicación oficial, y después en el plan (\texttt{d5dd41d}) y en las tareas (\texttt{fa55163}), con la aprobación del alumno en cada paso. Las pruebas y el código llegaron al final, en el hito H4.
 \end{itemize}
 
-\pendiente{especificación de las funcionalidades 002 (criterios del RAG) y 006}
+\subsection{Consultas normativas (002)}\label{subsec:Spec002}
+
+La especificación 002 se redactó, se clarificó y se aprobó el 25 de noviembre. Contiene cuatro historias, 14 requisitos (REQ-30 a REQ-43) y ocho criterios de éxito. Dos de sus reglas condicionan todo el diseño: cada afirmación normativa debe llevar una cita que el agricultor pueda abrir, y, si la normativa incluida no respalda una respuesta, el sistema debe decir que no la ha encontrado.
+
+Antes de especificar se midió el listado de productos autorizados que publica el Ministerio de Agricultura, Pesca y Alimentación (MAPA) para el cuaderno de explotación. De sus 64\,065 usos, el plazo de seguridad es un número solo en la mitad; en el resto aparecen valores como <<NO PROCEDE>> o <<10 (AIRE LIBRE) 3 (INVERNADERO)>>. Por eso la especificación prohíbe calcular con el plazo y obliga a mostrarlo tal como figura, y el alumno descartó calcular la fecha de cosecha.
+
+Los criterios de éxito del RAG se fijaron antes de construirlo (tabla~\ref{tab:CriteriosRAG}). Se miden con preguntas de referencia que redactó el agente a partir de la norma y que el alumno revisó una a una: 40 forman el conjunto final, reservado para la medición, y 15 sirven para ajustar el sistema. La revisión corrigió seis. Una de ellas, sobre la fecha de aplicación del Reglamento de Ejecución (UE) 2023/564, reveló además que el texto europeo descargado no incorporaba una modificación posterior \citep{reg2025-2203}, lo que obligó a cambiar el plan.
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\caption{Criterios de éxito de las respuestas del RAG, fijados antes de implementarlo. Elaboración propia.}
+	\label{tab:CriteriosRAG}
+	\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+		\toprule
+		\textbf{Criterio} & \textbf{Qué mide} & \textbf{Umbral} \\
+		\midrule
+		SC-101 & Recuperación & El artículo esperado está entre los fragmentos usados en el 90\,\% de las preguntas con respuesta \\
+		SC-102 & Fidelidad & El 90\,\% de las afirmaciones está respaldado por los fragmentos citados \\
+		SC-103 & Cita correcta & El 85\,\% de las preguntas con respuesta cita el artículo esperado \\
+		SC-104 & Abstención & Reconoce que no lo sabe en 9 de las 10 preguntas sin respuesta, y en no más del 10\,\% de las que sí la tienen \\
+		SC-105 & Citas reales & Todas las respuestas mostradas llevan cita, y todas las citas coinciden con el corpus \\
+		SC-106 & Tiempo & El 95\,\% de las respuestas llega en menos de 15 segundos \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\subsection{Unir el cuaderno y la normativa (008)}\label{subsec:Spec008}
+
+El cambio de rumbo más importante del proyecto llegó el 1 de diciembre. El tutor señaló que el registro y las consultas eran, en la práctica, dos aplicaciones distintas. El agricultor podía anotar un tratamiento y preguntar por la ley, pero nada le decía si lo anotado la cumplía.
+
+La respuesta fue una funcionalidad nueva, la 008, \emph{Avisos normativos del cuaderno}. Al guardar un tratamiento, el sistema lo compara con los usos autorizados del producto y con las obligaciones del cuaderno, avisa de lo que falta o puede no cumplir, muestra la fuente y permite preguntar al asistente por ese aviso. Su especificación tiene 14 requisitos (REQ-80 a REQ-93) y descansa en dos ideas:
+
+\begin{itemize}
+	\item \textbf{Avisar, nunca bloquear.} El cuaderno debe reflejar lo que se hizo en el campo. Si la aplicación impidiera guardar un tratamiento incorrecto, el registro dejaría de ser fiel.
+	\item \textbf{Lo comprobable lo decide el sistema; la IA explica.} El cultivo, la plaga, la dosis y las fechas se comparan con reglas que dan siempre el mismo resultado. La IA solo revisa las condiciones escritas en texto libre, y entonces el aviso dice <<a revisar>>, nunca <<incumple>>.
+\end{itemize}
+
+Para hacer sitio a la 008, el alumno redujo lo demás a lo necesario para demostrar la unión: una muestra de cada tipo de aviso, en lugar de todos, y el resto de la 001 (avisos por correo, correcciones e historial) a los próximos pasos. Como la 008 modifica requisitos de las otras dos, los cambios se llevaron a sus especificaciones antes de escribir el plan.
+
+Al clarificarla, el alumno volvió a apartarse de la recomendación del agente, que proponía poder marcar como revisados los avisos generados por la IA. El alumno decidió que ningún aviso se pueda ocultar: desaparece solo cuando se corrigen los datos que lo causan. Si las pruebas muestran que la IA falla a menudo, la decisión se revisará con esos datos.
+
+El plan corrigió, por su parte, dos cifras de la especificación. El primer recuento del listado daba un intervalo entre aplicaciones interpretable en el 25\,\% de los usos y un número de aplicaciones en el 59\,\%; los valores correctos son el 52\,\% y el 83\,\%. Buscar la base legal en el propio corpus también fue útil: la obligación general de respetar las condiciones de la autorización no está en el Real Decreto 1311/2012, sino entre los requisitos de condicionalidad del Real Decreto 1049/2022 \citep{rd1049-2022}.
 
 \section{Fase de generación con Claude Code en VS Code}\label{sec:Generacion}
 
@@ -111,7 +156,7 @@ Tres episodios ilustran el papel de cada parte:
 
 El repositorio se preparó con Spec Kit (\texttt{specify-cli} 1.2.0), que instala las fases como \emph{skills} de Claude Code, y con un fichero \texttt{CLAUDE.md} que recoge el contexto, las reglas del registro, la trazabilidad y el formato de la memoria. Se configuró un único \emph{hook}, que recuerda al agente en cada petición la obligación de mantener el registro. No se han configurado \emph{hooks} que lancen pruebas tras cada edición: la verificación recae en la ejecución de las pruebas dentro de cada tarea y en el pipeline.
 
-\subsection{Plan}\label{subsec:Plan001}
+\subsection{Plan de la 001}\label{subsec:Plan001}
 
 El plan de la 001 respondió a nueve preguntas preparadas de antemano sobre estructura, funcionamiento sin conexión, idempotencia, conflictos, modelo de datos, contrato, validaciones, sesión y avisos. Sus decisiones, numeradas de R1 a R15, recogen el motivo, las alternativas y las fuentes. Las más relevantes son las siguientes:
 
@@ -125,49 +170,126 @@ El plan de la 001 respondió a nueve preguntas preparadas de antemano sobre estr
 
 El alumno revisó el plan y tomó cuatro decisiones: mantener la contraseña de 15 caracteres como mínimo, incorporar el límite de intentos, aceptar los umbrales de rendimiento y aplazar las diferencias con las variables del SIEX. Después fijó Chrome para Android como plataforma de referencia. El funcionamiento en iOS queda como compatible por diseño, pero no verificado.
 
+\subsection{Plan de la 002: cómo responde el asistente}\label{subsec:Plan002}
+
+La figura~\ref{fig:FlujoRAG} resume el recorrido de una pregunta. Las decisiones del plan, numeradas de R20 a R30, se apoyaron en mediciones propias siempre que fue posible.
+
+\begin{figure}[htbp]
+	\centering
+	\begin{tikzpicture}[
+		paso/.style={draw, rounded corners=2pt, align=center, font=\small, minimum height=1.25cm, text width=2.9cm},
+		ida/.style={->, >=latex, thick},
+		nota/.style={font=\footnotesize, align=center}
+	]
+		\node[paso] (preg) at (0,0) {\textbf{Pregunta}\\del agricultor};
+		\node[paso] (busq) at (4.6,0) {\textbf{Búsqueda}\\por significado\\y por palabras};
+		\node[paso] (gen) at (9.2,0) {\textbf{Redacción}\\Claude Haiku 5.5\\con citas};
+		\node[paso] (val) at (9.2,-2.9) {\textbf{Validación}\\en código, sin IA};
+		\node[paso] (resp) at (4.6,-2.9) {\textbf{Respuesta}\\con citas que\\se pueden abrir};
+		\node[paso] (nose) at (9.2,-5.6) {\textbf{Aviso}\\de que no se ha\\encontrado};
+		\draw[ida] (preg) -- (busq);
+		\draw[ida] (busq) -- node[nota, above] {20 frag-\\mentos} (gen);
+		\draw[ida] (gen) -- (val);
+		\draw[ida] (val) -- node[nota, above] {supera} (resp);
+		\draw[ida] (val) -- node[nota, right] {no supera} (nose);
+	\end{tikzpicture}
+	\caption{Recorrido de una pregunta en el asistente de normativa. Elaboración propia.}
+	\label{fig:FlujoRAG}
+\end{figure}
+
+\begin{itemize}
+	\item \textbf{Corpus vigente (R20).} Reúne seis reales decretos, el Reglamento de Ejecución (UE) 2023/564 y el Decreto 80/2025 de Castilla-La Mancha. Incluir todo el texto descargado habría sido un error: el artículo 40 del Real Decreto 1311/2012 está suprimido, pero la nota editorial que lo acompaña reproduce su redacción derogada. Las notas se descartan. Ese mismo hallazgo llevó al alumno a incorporar el Real Decreto 285/2021, que regula hoy el almacenamiento de estos productos \citep{rd285-2021}.
+	\item \textbf{Modelo de \emph{embeddings} (R22).} Se compararon dos modelos locales de la familia E5 multilingüe \citep{wang2024e5} con 24 preguntas exploratorias, distintas de las de evaluación. El modelo \emph{base} colocó el artículo correcto entre los cinco primeros fragmentos en 22 casos, y el \emph{small}, en 19. Se eligió el primero, que necesita más memoria (1\,058 frente a 448\,MB) pero cabe en el equipo.
+	\item \textbf{Búsqueda híbrida (R23).} La búsqueda por significado se combina con la búsqueda por palabras de PostgreSQL mediante \emph{reciprocal rank fusion} \citep{cormack2009rrf}. Con 20 fragmentos, la combinación acertó en 23 de las 24 preguntas, una más que los vectores solos.
+	\item \textbf{Saber cuándo callar (R23 y R25).} La idea inicial de rechazar las preguntas con poca similitud no funcionó: las preguntas ajenas al corpus obtenían valores de similitud dentro del rango de las que sí tenían respuesta. La abstención se decide, por tanto, después de redactar. Un conjunto de comprobaciones en código descarta la respuesta si no lleva ninguna cita válida, si una cita no coincide con el texto guardado o si contiene una cantidad sin citar.
+	\item \textbf{Datos mínimos (R26).} A la API de Claude solo se envían la instrucción, los fragmentos y la pregunta \citep{anthropic-search-results}. Ni la pregunta ni la respuesta se guardan. Cada cuenta dispone de 20 consultas al día.
+	\item \textbf{Los plazos no pasan por la IA (R27).} El plazo de seguridad de un producto se lee de una tabla con el listado oficial y se muestra literal.
+\end{itemize}
+
 \subsection{Tareas}\label{subsec:Tareas001}
 
-La descomposición inicial produjo 70 tareas. El análisis de coherencia previo a la implementación encontró nueve hallazgos (cuatro altos, tres medios y dos bajos), que se corrigieron y añadieron una tarea; REQ-23 sumó otras seis, hasta un total de \textbf{77}. Ante la dificultad del alumno para seguir las 70 tareas iniciales, se buscó un seguimiento más manejable. La solución no fue agruparlas, porque se habría perdido la evidencia de que la prueba va primero, sino organizar la revisión en siete hitos con un criterio comprobable cada uno.
+La descomposición inicial de la 001 produjo 70 tareas. El análisis de coherencia previo a la implementación encontró nueve hallazgos (cuatro altos, tres medios y dos bajos), que se corrigieron y añadieron una tarea; REQ-23 sumó otras seis, y los cambios previos y posteriores al hito H4, ocho más, hasta un total de \textbf{85}. La 002 tiene 39 tareas y la 008, 37. Ante la dificultad del alumno para seguir las 70 tareas iniciales, se buscó un seguimiento más manejable. La solución no fue agruparlas, porque se habría perdido la evidencia de que la prueba va primero, sino organizar la revisión en hitos con un criterio comprobable cada uno. La 001 se dividió en siete, y la 002 y la 008, en cuatro cada una.
 
 \subsection{Implementación}\label{subsec:Implementacion001}
 
-La tabla~\ref{tab:Hitos} recoge los hitos completados. Cada tarea es un \emph{commit}, y las que escriben pruebas van antes que las que implementan el requisito.
+La tabla~\ref{tab:Hitos} recoge los hitos trabajados. Cada tarea es un \emph{commit}, y las que escriben pruebas van antes que las que implementan el requisito. El hito H10 se adelantó al H9 porque la 008 necesita el listado de productos.
 
 \begin{table}[htbp]
 	\centering
 	\small
-	\caption{Hitos de la funcionalidad 001 completados a 24 de noviembre de 2026. Elaboración propia a partir del registro del proceso.}
+	\caption{Hitos trabajados hasta el 10 de diciembre de 2026, en orden de ejecución. Elaboración propia a partir del registro del proceso.}
 	\label{tab:Hitos}
-	\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+	\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrllrrr@{}}
 		\toprule
-		& \textbf{H1. Esqueleto} & \textbf{H2. Cuentas} \\
+		& & & & & \multicolumn{2}{c@{}}{\textbf{Líneas añadidas}} \\
+		\cmidrule(l){6-7}
+		\textbf{Hito} & \textbf{Tareas} & \textbf{Trabajo} & \textbf{Aprobado} & \textbf{Intentos} & \textbf{Código} & \textbf{Pruebas} \\
 		\midrule
-		Tareas & T-01 a T-06 & T-07 a T-19 \\
-		Requisitos & Infraestructura & REQ-20, REQ-21 y REQ-22 \\
-		Fechas de trabajo & 28 de octubre & 23 y 24 de noviembre \\
-		Intentos de corrección & 1 (T-06) & 1 (T-10) \\
-		Líneas del agente & No se midieron & 3\,765 añadidas y 65 borradas \\
-		Líneas del alumno & No se midieron & 0 \\
-		Pipeline al cerrar & Verde & Verde \\
-		Aprobación del alumno & 9 de noviembre & 24 de noviembre \\
+		H1. Esqueleto (001) & 6 & 28/10 & 09/11 & 1 & -- & -- \\
+		H2. Cuentas (001) & 13 & 23--24/11 & 24/11 & 1 & \multicolumn{2}{c@{}}{3\,765 en total} \\
+		H3. Explotación (001) & 10 & 24/11 & 24/11 & 5 & 1\,964 & 1\,723 \\
+		H4. Tratamientos (001) & 27 & 25/11 & 01/12 & 5 & 3\,565 & 3\,943 \\
+		H8. Corpus y búsqueda (002) & 15 & 02/12 & 09/12 & 6 & 1\,900 & 1\,400 \\
+		H10. Productos (002) & 6 & 09/12 & 09/12 & 1 & 777 & 865 \\
+		H9. Respuestas (002) & 13 & 09--10/12 & En curso & 10 & 1\,176 & 1\,983 \\
 		\bottomrule
 	\end{tabularx}
 \end{table}
 
-El recuento de líneas empezó en el hito H2, con la medición del proceso aprobada el 23 de noviembre, y excluye los ficheros generados, los de bloqueo, los iconos y el propio fichero de tareas. Los dos intentos de corrección tuvieron causas concretas: en T-06, una conexión que se bloqueaba al usar \texttt{localhost} en Windows, resuelta con la dirección \texttt{127.0.0.1}; en T-10, un tipo de respuesta que FastAPI no admitía. El hito H2 incluye una desviación anotada: una comprobación prevista en T-11 se trasladó a T-13 porque la tabla de la que dependía no existía hasta T-14.
+Los intentos son las correcciones que el agente necesitó tras la primera ejecución fallida de cada tarea. Ninguna tarea alcanzó el límite de tres, que obliga a detenerse. El recuento de líneas empezó en el hito H2 y excluye los ficheros generados, los de bloqueo y los datos copiados de las fuentes oficiales. Los hitos H4 y H9 incluyen sus correcciones posteriores; las del H3 no se midieron. Desde que se mide, todo el código lo ha escrito el agente: el alumno no ha modificado ninguna línea a mano, y su intervención ha consistido en especificar, decidir, revisar y aprobar. \pendiente{actualizar al cerrar el hito H9}
 
-\pendiente{hitos H3 a H7 de la 001; construcción del RAG (002) y del registro en lenguaje natural (006)}
+\subsubsection{El registro de tratamientos}
+
+El hito H3 añadió las parcelas, las personas, los equipos y los productos de la explotación. El H4 completó el núcleo de la 001: registrar un tratamiento con o sin conexión, calcular la dosis por hectárea, mantener separados los datos de cada cuenta en un mismo móvil y conservar los registros que el servidor rechaza para que el agricultor los corrija. Las reglas de validación, que existen en Python y en TypeScript, se comprueban con los mismos 66 casos.
+
+\subsubsection{El corpus y la búsqueda}
+
+El corpus cargado contiene 1\,372 fragmentos, más de los 800 a 1\,000 previstos. Cada uno conserva la norma, el artículo, el texto literal y el enlace oficial. Durante la carga apareció un problema sin solución fiable: el PDF del Decreto 80/2025 no conserva las columnas de varias tablas de sus anexos. El agente propuso no cargarlas y el alumno lo aceptó, porque una dosis leída en la columna equivocada es peor que no tenerla. La lista de normas del asistente informa de esa ausencia.
+
+\subsubsection{El listado de productos}
+
+Se importaron 2\,099 productos y 64\,065 usos. La revisión del hito encontró un texto que afirmaba más de lo que dicen los datos. La aplicación avisaba de que un producto <<está caducado>> cuando su fecha había pasado, pero 61 productos figuraban en el listado como vigentes con una fecha anterior, posiblemente por estar en renovación. El aviso se cambió para decir solo que la fecha del listado ha pasado y remitir a la etiqueta o al asesor. La misma corrección se llevó a la especificación de la 008, antes de implementarla.
+
+\subsubsection{Las respuestas con citas}\label{subsubsec:ReglaCifras}
+
+La primera prueba con el modelo real usó cinco preguntas del conjunto de ajuste, en tres rondas, y costó 0,027 dólares. Entre rondas solo se ajustó la instrucción que recibe el modelo. Al terminar, cuatro preguntas tenían un resultado aceptable: una respondida con su cita, una rechazada por estar fuera del ámbito y dos en las que el sistema reconocía no haber encontrado la respuesta, aunque en una de ellas la norma sí la contiene (apartado~\ref{subsec:ResultadosRAG}). La quinta mostró un defecto del diseño que las pruebas automáticas, hechas con un modelo simulado, no podían ver.
+
+A la pregunta de cuántos años hay que conservar el libro de gestión de estiércoles, el modelo respondió bien, cinco años, y con su cita. Sin embargo, el agricultor habría leído <<no lo he encontrado>>. La regla que impide mostrar cifras sin fuente descartaba también palabras como <<plazo>>, y la respuesta incluía una frase sin cita que empezaba por <<Ese plazo corre…>>. Corregirlo llevó dos vueltas (tabla~\ref{tab:ReglaCifras}).
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\caption{Evolución de la regla que descarta cantidades sin cita. Elaboración propia a partir del registro del proceso.}
+	\label{tab:ReglaCifras}
+	\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+		\toprule
+		\textbf{Versión} & \textbf{Qué descarta sin cita} & \textbf{Problema encontrado} \\
+		\midrule
+		Inicial & Números y cualquier palabra de tiempo & Rechaza una respuesta correcta por la palabra <<plazo>> \\
+		Primera corrección & Solo cantidades: <<cinco años>>, <<un mes>>, <<anual>> & Deja pasar <<cada mes>> o <<una vez al año>>, y rechaza <<Diario Oficial>> \\
+		Segunda corrección & También las frecuencias, con excepciones para expresiones sin datos & No reconoce todas las formas posibles, como <<al año siguiente>> \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+El hueco de la primera corrección no fue un fallo de programación. El agente que redactó la regla incluyó por error <<cada mes>> entre las frases permitidas, el alumno la aprobó y el agente que programaba la aplicó tal como estaba escrita, con todas las pruebas en verde. Se descubrió al revisar el resultado con 30 frases nuevas. El episodio deja dos enseñanzas: unas pruebas derivadas de una regla equivocada confirman el error en lugar de detectarlo, y en SDD la calidad del resultado depende de la calidad de lo especificado. El cambio se decidió antes de usar el conjunto final de preguntas, para no ajustar el sistema con los mismos datos que deben medirlo.
+
+Con la regla definitiva se repitió la pregunta una sola vez. El sistema mostró la respuesta, <<al menos los cinco años siguientes a la última anotación>>, con la cita del anexo I del Decreto 80/2025 \citep{decreto80-2025clm}. El gasto acumulado en el modelo real quedó en 0,029 dólares. El alumno decidió no seguir ampliando la regla y declarar como limitación las expresiones que no detecta.
+
+\pendiente{punto de control del hito H9 en el móvil y capturas de pantalla}
+
+\pendiente{implementación de la funcionalidad 008 (hitos H12 a H14)}
 
 \section{Fase de despliegue y testing}\label{sec:Testing}
 
 \subsection{Pipeline}\label{subsec:Pipeline}
 
-El pipeline de GitHub Actions se ejecuta en cada cambio de la PR y consta, a la fecha, de dos trabajos (tabla~\ref{tab:Pipeline}). El del \emph{backend} levanta PostgreSQL y Mailpit con las mismas imágenes que el entorno local, por lo que las pruebas de integración no simulan la base de datos ni el correo.
+El pipeline de GitHub Actions se ejecuta en cada cambio de la PR y consta de dos trabajos (tabla~\ref{tab:Pipeline}). El del \emph{backend} levanta PostgreSQL y Mailpit con las mismas imágenes que el entorno local, por lo que las pruebas de integración no simulan la base de datos ni el correo.
 
 \begin{table}[htbp]
 	\centering
 	\small
-	\caption{Comprobaciones del pipeline a 24 de noviembre de 2026. Elaboración propia.}
+	\caption{Comprobaciones del pipeline a 10 de diciembre de 2026. Elaboración propia.}
 	\label{tab:Pipeline}
 	\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 		\toprule
@@ -177,36 +299,90 @@ El pipeline de GitHub Actions se ejecuta en cada cambio de la PR y consta, a la 
 		Tipos & mypy estricto & TypeScript estricto \\
 		Dependencias & pip-audit (falla con cualquier vulnerabilidad conocida) & npm audit (falla con altas o críticas) \\
 		Pruebas & pytest & Vitest \\
+		Evaluación & Recuperación del RAG (SC-101) con el conjunto de ajuste & -- \\
 		Coherencia & El OpenAPI versionado es el que genera la API & Los tipos versionados corresponden al OpenAPI \\
 		\bottomrule
 	\end{tabularx}
 \end{table}
 
-La auditoría de dependencias tuvo un efecto real: entre el 14 y el 23 de noviembre el pipeline estuvo en rojo por una vulnerabilidad publicada en una dependencia indirecta (\texttt{opentelemetry-api}), sin relación con los cambios de esos días, que solo afectaban a documentos. No se advirtió hasta empezar el hito H2, cuando se actualizó la dependencia (\texttt{62e619d}). El episodio muestra que una puerta automática solo es útil si alguien atiende a su resultado.
+La auditoría de dependencias tuvo un efecto real: entre el 14 y el 23 de noviembre el pipeline estuvo en rojo por una vulnerabilidad publicada en una dependencia indirecta (\texttt{opentelemetry-api}), sin relación con los cambios de esos días, que solo afectaban a documentos. No se advirtió hasta empezar el hito H2, cuando se actualizó la dependencia (\texttt{62e619d}). El episodio muestra que una puerta automática solo es útil si alguien atiende a su resultado. Volvió a ocurrir en diciembre con \texttt{cross-spawn}, por una vulnerabilidad crítica, y con \texttt{filelock}, que acumulaba 30; en ambos casos bastó con actualizar la dependencia.
+
+El pipeline también dejó de ejecutarse dos veces sin que nada fallara, en los hitos H3 y H10. GitHub no lanza el pipeline de una PR que tiene conflictos con su rama base, y los provocaron cambios que otra sesión había subido a esa rama en ficheros comunes, como el registro del proceso. Es un coste de trabajar con dos sesiones en paralelo. En el hito H8, una caída de GitHub Actions dejó sin ejecución a casi todos los \emph{commits}; se sustituyó por las comprobaciones locales hasta que el servicio se recuperó y el resultado final pasó en verde.
 
 \subsection{Pruebas}\label{subsec:Pruebas}
 
-Al cerrar el hito H2, el proyecto tiene 99 pruebas en el \emph{backend} y 60 en el \emph{frontend}, y todas pasan. La tabla~\ref{tab:ReqPrueba} relaciona los requisitos implementados con sus pruebas. Los \emph{commits} que escriben las pruebas de cada requisito (T-09, T-11 y T-13) dejaron el pipeline en rojo, y los que lo implementan (T-10, T-12 y T-14) lo devolvieron a verde, de modo que el propio historial evidencia que la prueba se escribió antes.
+La tabla~\ref{tab:EvolucionPruebas} muestra cómo ha crecido el número de pruebas. Todas pasaban al final de cada hito.
 
 \begin{table}[htbp]
 	\centering
 	\small
-	\caption{Requisitos implementados a 24 de noviembre de 2026 y pruebas que los citan. Elaboración propia.}
-	\label{tab:ReqPrueba}
-	\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}l>{\raggedright\arraybackslash}X@{}}
+	\caption{Pruebas automáticas al final de cada hito, con sus correcciones. Elaboración propia a partir del registro del proceso.}
+	\label{tab:EvolucionPruebas}
+	\begin{tabular}{@{}lrrrrrr@{}}
 		\toprule
-		\textbf{Requisito} & \textbf{Tareas} & \textbf{Ficheros de prueba} \\
+		& \textbf{H2} & \textbf{H3} & \textbf{H4} & \textbf{H8} & \textbf{H10} & \textbf{H9 (en curso)} \\
 		\midrule
-		REQ-20. Cuenta y sesión & T-09, T-10, T-17, T-19 & \texttt{test\_cuenta\_sesion.py}, \texttt{test\_contrato\_cuenta.py}, \texttt{casos-validacion.json}, \texttt{cuenta.test.tsx} \\
-		REQ-21. Recuperación de la contraseña & T-11, T-12, T-19 & \texttt{test\_recuperacion.py}, \texttt{cuenta.test.tsx} \\
-		REQ-22. Límite de intentos & T-13, T-14, T-19 & \texttt{test\_limite\_intentos.py}, \texttt{cuenta.test.tsx} \\
+		Backend (pytest) & 99 & 257 & 486 & 597 & 643 & 841 \\
+		Frontend (Vitest) & 60 & 86 & 304 & 304 & 320 & 350 \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Los \emph{commits} que escriben las pruebas dejan el pipeline en rojo, y los que implementan el requisito lo devuelven a verde, de modo que el propio historial evidencia que la prueba se escribió antes. Cada prueba cita el requisito que verifica. La tabla~\ref{tab:ReqPrueba} resume esa relación, y el detalle completo está en los ficheros de tareas de cada funcionalidad.
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\caption{Requisitos implementados a 10 de diciembre de 2026 y principales pruebas que los citan. Elaboración propia.}
+	\label{tab:ReqPrueba}
+	\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}X@{}}
+		\toprule
+		\textbf{Grupo} & \textbf{Requisitos} & \textbf{Ficheros de prueba} \\
+		\midrule
+		Cuenta, sesión y acceso & REQ-20 a 22 & \texttt{test\_cuenta\_sesion.py}, \texttt{test\_recuperacion.py}, \texttt{test\_limite\_intentos.py}, \texttt{cuenta.test.tsx} \\
+		Datos de la explotación & REQ-14 a 17 & \texttt{test\_parcelas.py}, \texttt{test\_personas\_equipos.py}, \texttt{test\_productos.py}, \texttt{test\_bajas.py}, \texttt{explotacion.test.tsx} \\
+		Registro del tratamiento & REQ-01 a 05 & \texttt{test\_registrar\_tratamiento.py}, \texttt{casos-validacion.json}, \texttt{tratamiento.test.tsx} \\
+		Uso sin conexión & REQ-06 & \texttt{test\_idempotencia\_registro.py}, \texttt{cola.test.ts}, \texttt{cuentas.test.ts} \\
+		Dosis por hectárea & REQ-23 & \texttt{test\_dosis\_tratamiento.py}, \texttt{casos-validacion.json}, \texttt{cuaderno.test.tsx} \\
+		Respuestas y citas & REQ-30 a 39 & \texttt{test\_api\_consultas.py}, \texttt{test\_generar.py}, \texttt{test\_validar\_respuesta.py}, \texttt{test\_limite\_consultas.py}, \texttt{consultas.test.tsx} \\
+		Productos autorizados & REQ-40 y 41 & \texttt{test\_importar\_productos.py}, \texttt{test\_productos\_autorizados.py}, \texttt{productos-autorizados.test.tsx} \\
+		Corpus y su evaluación & REQ-42 y 43 & \texttt{test\_fuentes.py}, \texttt{test\_carga\_corpus.py}, \texttt{test\_buscar.py}, \texttt{test\_evaluacion\_recuperacion.py} \\
 		\bottomrule
 	\end{tabularx}
 \end{table}
 
-Además, antes de aprobar el hito se comprobó su criterio sobre el entorno desplegado, por HTTPS y con el correo de pruebas, mediante un guion con 24 comprobaciones, todas correctas, y el alumno recorrió la base de datos, el correo y las pantallas.
+\subsection{Revisión de cada hito}\label{subsec:RevisionHitos}
 
-\pendiente{pruebas E2E con Playwright, rendimiento con k6 y evaluación del RAG (fidelidad y relevancia)}
+Que todas las pruebas pasen no bastó para dar un hito por bueno. Antes de pedir la aprobación del alumno, una sesión de Claude Code distinta de la que había programado revisó el código frente a la especificación y probó casos que las pruebas no cubrían. La tabla~\ref{tab:Revisiones} recoge lo que encontró con el pipeline ya en verde.
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\caption{Resultados de la revisión de cada hito. Elaboración propia a partir del registro del proceso.}
+	\label{tab:Revisiones}
+	\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+		\toprule
+		\textbf{Hito} & \textbf{Qué encontró la revisión} \\
+		\midrule
+		H2 & Ningún fallo. 24 comprobaciones correctas sobre el entorno desplegado \\
+		H3 & Tres fallos: un producto que podía duplicarse si se perdía la respuesta del servidor, y dos datos extremos que provocaban un error de la base de datos \\
+		H4 & Cinco fallos, entre ellos la pérdida de un tratamiento guardado mientras se cerraba la sesión \\
+		H8 & Ningún fallo \\
+		H10 & Un aviso que afirmaba la caducidad de un producto sin que el listado la indicara \\
+		H9 & Huecos en la primera corrección de la regla de las cantidades (apartado~\ref{subsubsec:ReglaCifras}) \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+Los fallos se corrigieron escribiendo antes una prueba que los reprodujera. La revisión tiene un límite que conviene declarar: las dos sesiones usan la misma herramienta y pueden compartir los mismos puntos ciegos, por lo que no sustituye el criterio del alumno. El hito H4 se aprobó después de una demostración de siete pasos preparada en el navegador.
+
+\subsection{Resultados parciales de las consultas}\label{subsec:ResultadosRAG}
+
+Con el conjunto de ajuste, la búsqueda recupera el artículo esperado en 11 de las 12 preguntas que tienen respuesta (91,7\,\%), por encima del 90\,\% exigido. Falla la que pregunta desde cuándo se aplica el Reglamento de Ejecución (UE) 2023/564. En las tres rondas con el modelo real, el sistema respondió a esa pregunta que no lo había encontrado y no inventó la fecha. En cuanto a los productos, los 50 usos de la muestra, la mitad con plazos no numéricos, muestran el mismo texto que el listado oficial (SC-107).
+
+Estas cifras son provisionales, porque proceden de las preguntas con las que se ajusta el sistema. El resultado válido será el del conjunto final, que se medirá una sola vez. Hay además una incidencia que declarar: durante el hito H8, el agente que programaba vio sin querer las primeras filas de ese conjunto en el documento de revisión. Quedó anotado en el registro y no se ajustó nada a partir de ellas.
+
+\pendiente{pruebas E2E con Playwright, rendimiento con k6, evaluación final de la 002 (SC-101 a SC-108) y evaluación de los avisos de la 008 (SC-801 a SC-807)}
 
 \section{Resultados del proceso}\label{sec:ResultadosProceso}
 % Métricas del registro y del repositorio: iteraciones, código corregido,
