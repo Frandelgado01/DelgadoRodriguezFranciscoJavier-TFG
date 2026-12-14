@@ -10,7 +10,8 @@ description: "Tareas de implementación de la funcionalidad 002: consultas norma
 
 > Aprobadas por el alumno el 2026-11-25. Visto bueno del tutor a la spec y al plan comunicado por el alumno ese día (principio II).
 
-**Numeración**: de T-100 a T-138, para que cada `T-xx` sea único en el proyecto (la 001 llega a T-83).
+**Numeración**: de T-100 a T-140 (T-139 y T-140, corrección tras el punto de control de H9), para que cada `T-xx` sea único en el
+proyecto (la 001 llega a T-83).
 
 **Reglas**: las de la 001. Un commit por tarea con `Intentos: n`, pruebas primero y en rojo, como mucho 3 intentos, push y CI tras cada tarea, y
 parada en el punto de control. Cada prueba cita su `REQ-xx`. **Ninguna prueba ni paso del CI llama a la API de Claude**; las llamadas reales
@@ -21,7 +22,7 @@ parada en el punto de control. Cada prueba cita su `REQ-xx`. **Ninguna prueba ni
 | Hito | Tareas | Criterio de revisión del alumno |
 | --- | --- | --- |
 | H8 Corpus y búsqueda | T-100 a T-114 | Hacer una pregunta por consola y ver los artículos encontrados; las 55 preguntas revisadas; SC-101 en el CI |
-| H9 Respuestas con citas | T-115 a T-127 | Preguntar desde el móvil, abrir una cita y compararla con el BOE; ver un «no lo sé» y el límite diario |
+| H9 Respuestas con citas | T-115 a T-127, T-139 y T-140 | Preguntar desde el móvil, abrir una cita y compararla con el BOE; ver un «no lo sé» y el límite diario |
 | H10 Productos | T-128 a T-133 | Ver los plazos literales de un producto real |
 | H11 Evaluación y cierre | T-134 a T-138 | Informe con SC-101 a SC-107 y gasto por debajo del límite |
 
@@ -117,6 +118,14 @@ reformulación de R23 antes de H9. El conjunto final no se mira hasta H11.
 
 **Punto de control H9**: historias 1 y 2 en el móvil con la API real.
 
+Corrección tras el punto de control de H9 (aprobado el 2026-12-14; R22, carga al arrancar):
+
+- [ ] T-139 Escribir las pruebas (deben fallar) de la carga del modelo de búsqueda al arrancar, con el codificador falso: mientras carga, la pregunta
+  recibe al momento un 503 con el mensaje de R22, no llama a Claude y no cuenta; al terminar se responde con normalidad; si la carga falla, se
+  responde como sin modelo y el resto de la API funciona; la carga empieza al arrancar sin bloquearlo; solo se carga una vez. (REQ-36, REQ-37; R22)
+- [ ] T-140 Implementar la carga en segundo plano al arrancar, con los estados cargando, listo y sin modelo. Pasan las pruebas de T-139.
+  (REQ-36, REQ-37; R22)
+
 ---
 
 ## H10: Productos autorizados (historia 3)
@@ -170,8 +179,8 @@ reformulación de R23 antes de H9. El conjunto final no se mira hasta H11.
 | REQ-33 | T-121, T-124, T-126 | T-122, T-125, T-127 | T-138 |
 | REQ-34 | T-115, T-117, T-121 | T-116, T-118, T-122 | T-137, T-138 |
 | REQ-35 | T-117, T-121, T-124 | T-106, T-118, T-122, T-125 | T-138 |
-| REQ-36 | T-119, T-121, T-124 | T-120, T-122, T-125 | T-138 |
-| REQ-37 | T-117, T-121, T-124 | T-118, T-122, T-125 | T-138 |
+| REQ-36 | T-119, T-121, T-124, T-139 | T-120, T-122, T-125, T-140 | T-138 |
+| REQ-37 | T-117, T-121, T-124, T-139 | T-118, T-122, T-125, T-140 | T-138 |
 | REQ-38 | T-117, T-121 | T-118, T-122 | T-138 |
 | REQ-39 | T-103, T-115, T-121, T-124 | T-104, T-116, T-122, T-125 | T-137, T-138 |
 | REQ-40 | T-128, T-130, T-132 | T-129, T-131, T-133 | H10 |

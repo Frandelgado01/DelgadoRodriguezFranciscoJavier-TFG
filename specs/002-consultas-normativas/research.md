@@ -70,6 +70,7 @@ evaluación de REQ-43**, y esas preguntas no formarán parte del conjunto final.
 - **CI**: no descarga el modelo. Las pruebas usan un codificador falso y los vectores versionados de las preguntas de referencia.
 - **Alternativas**: e5-small (peor); BGE-M3 y e5-large (más de 2 GB; Docker tiene 4 GB en el equipo); PyTorch (rueda de 514 MB frente a
   26 MB); Voyage AI (descartado por el alumno: otra cuenta y política de datos).
+- **Carga al arrancar** (corrección tras el punto de control de H9, 2026-12-14): la API empieza a cargar el modelo en segundo plano al arrancar, sin retrasar el arranque ni la comprobación de salud. Mientras carga, una pregunta recibe al momento un 503 con el mensaje «El asistente se está preparando. Vuelve a intentarlo en un minuto.» y no cuenta para el límite diario (REQ-36, REQ-37). Si la carga falla, se responde como ahora cuando no hay modelo. **Motivo**: con la carga en la primera pregunta, esta tardó entre uno y tres minutos, el móvil dejó de esperar y la consulta se contó y se cobró sin que llegara la respuesta.
 
 ## R23. Búsqueda (REQ-31; SC-101)
 
