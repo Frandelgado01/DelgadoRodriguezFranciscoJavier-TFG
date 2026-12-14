@@ -1,0 +1,101 @@
+"""Une los pasos de una consulta (T-122; REQ-30 a REQ-39; research R23 a R26).
+
+1. Reserva la consulta en el límite diario (REQ-36); sin cupo, `LimiteAlcanzado`.
+2. Busca los fragmentos (R23) y pide la respuesta al modelo (R24). Si algo falla, devuelve el cupo
+   y lanza `NoDisponible` (REQ-37).
+3. Suma los tokens al consumo y valida la respuesta (R25).
+
+No guarda ni registra la pregunta ni la respuesta (REQ-35) y no toca las tablas del cuaderno
+(REQ-38): solo escribe en `consumo_consulta`.
+"""
+
+import uuid
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import datetime
+
+from sqlalchemy import case
+from sqlmodel import Session, col, select
+
+from cuaderno.consultas import limite
+from cuaderno.consultas.buscar import Resultado, buscar
+from cuaderno.consultas.codificador import Codificador
+from cuaderno.consultas.generar import ClienteClaude, Generacion, NoDisponible, generar
+from cuaderno.consultas.validar import RespuestaValidada, validar
+from cuaderno.modelos.corpus import Norma
+
+_ORDEN_AMBITO = case(
+    {"europeo": 0, "estatal": 1, "autonomico": 2}, value=col(Norma.ambito), else_=3
+)
+
+
+@dataclass(frozen=True)
+class Consulta:
+    respuesta: RespuestaValidada
+    normas: dict[str, Norma]
+    """Normas del corpus por id, para la fecha y el organismo de cada cita."""
+    aviso: str
+    restantes: int
+
+
+def normas(s: Session) -> list[Norma]:
+    """Normas incluidas: europeas, estatales y autonómicas, y en cada grupo por título."""
+    return list(s.exec(select(Norma).order_by(_ORDEN_AMBITO, col(Norma.titulo_corto))).all())
+
+
+def aviso(fuentes: Sequence[Norma]) -> str:
+    """Carácter informativo y fuente de los textos con su última actualización (REQ-33)."""
+    texto = (
+        "Respuesta informativa: no sustituye al asesoramiento de un técnico. Los textos "
+        "consolidados son meramente informativos y no tienen valor jurídico."
+    )
+    if not fuentes:
+        return texto
+    organismos = list(dict.fromkeys(n.organismo for n in fuentes))
+    lista = (
+        organismos[0]
+        if len(organismos) == 1
+        else ", ".join(organismos[:-1]) + " y " + organismos[-1]
+    )
+    fecha = max(n.fecha_actualizacion for n in fuentes)
+    return f"{texto} Fuente de los textos: {lista} (actualizados el {fecha:%d/%m/%Y})."
+
+
+def _redactar(
+    s: Session,
+    pregunta: str,
+    codificador: Codificador | None,
+    cliente: ClienteClaude | None,
+) -> tuple[list[Resultado], Generacion]:
+    if codificador is None or cliente is None:
+        raise NoDisponible("Falta el modelo de búsqueda o la clave de la API")
+    try:
+        fragmentos = buscar(s.connection(), codificador, pregunta)
+    except Exception as error:  # cualquier fallo de la búsqueda se informa igual (REQ-37)
+        s.rollback()
+        raise NoDisponible(type(error).__name__) from error
+    return fragmentos, generar(cliente, pregunta, fragmentos)
+
+
+def responder(
+    s: Session,
+    usuario_id: uuid.UUID,
+    pregunta: str,
+    ahora: datetime,
+    codificador: Codificador | None,
+    cliente: ClienteClaude | None,
+) -> Consulta:
+    dia = limite.reservar(s, usuario_id, ahora)
+    try:
+        fragmentos, generacion = _redactar(s, pregunta, codificador, cliente)
+    except NoDisponible:
+        limite.devolver(s, usuario_id, dia)
+        raise
+    limite.anotar_tokens(s, usuario_id, dia, generacion.tokens_entrada, generacion.tokens_salida)
+    respuesta = validar(generacion.bloques, fragmentos)
+    todas = normas(s)
+    por_id = {n.id: n for n in todas}
+    citadas = {c.fragmento.norma_id for c in respuesta.citas}
+    fuentes = [n for n in todas if n.id in citadas] if citadas else todas
+    restantes = limite.MAXIMO - limite.usadas(s, usuario_id, dia)
+    return Consulta(respuesta, por_id, aviso(fuentes), max(restantes, 0))

@@ -83,36 +83,37 @@ reformulación de R23 antes de H9. El conjunto final no se mira hasta H11.
 
 **Objetivo**: preguntar desde la PWA y recibir una respuesta comprobada, con sus fuentes.
 
-- [ ] T-115 Escribir las pruebas (deben fallar) de la validación en `backend/tests/unit/test_validar_respuesta.py`: cada marcador de estado; sin
+- [X] T-115 Escribir las pruebas (deben fallar) de la validación en `backend/tests/unit/test_validar_respuesta.py`: cada marcador de estado; sin
   marcador o con uno desconocido → `sin_respaldo`; `SIN_RESPALDO` y `FUERA_DE_AMBITO` nunca muestran el texto del modelo; respuesta sin citas →
-  `sin_respaldo`; bloque sin cita con una cifra, en número o en letra, o un plazo → `sin_respaldo`; extracto que no está en el fragmento →
+  `sin_respaldo`; bloque sin cita con una cantidad (R25, regla 4) → `sin_respaldo`, también si es una frecuencia («cada mes»), y no con
+  palabras de tiempo sin cantidad («ese plazo corre…») ni con «Diario Oficial», «medio ambiente» o «por medio de»; extracto que no está en el fragmento →
   `sin_respaldo` (H2-2); la norma y la unidad salen del fragmento y no del texto. (REQ-31, REQ-32, REQ-34, REQ-39; R25)
-- [ ] T-116 Implementar `consultas/validar.py` como funciones puras. Pasan las pruebas de T-115. (REQ-31, REQ-32, REQ-34, REQ-39; R25)
-- [ ] T-117 Escribir las pruebas (deben fallar) de la generación en `backend/tests/unit/test_generar.py`, con un cliente falso: modelo, esfuerzo y
+- [X] T-116 Implementar `consultas/validar.py` como funciones puras. Pasan las pruebas de T-115. (REQ-31, REQ-32, REQ-34, REQ-39; R25)
+- [X] T-117 Escribir las pruebas (deben fallar) de la generación en `backend/tests/unit/test_generar.py`, con un cliente falso: modelo, esfuerzo y
   bloques `search_result` con citas; **la petición solo contiene la instrucción, los fragmentos y la pregunta** (H1-10); la pregunta no
   puede cerrar su delimitador; sin herramientas; `refusal`, `max_tokens`, 429, 5xx, tiempo agotado y falta de clave → no disponible (H1-7); una
   pregunta que pide ignorar las reglas no cambia la instrucción (H1-8). (REQ-34, REQ-35, REQ-37, REQ-38; R24, R26)
-- [ ] T-118 Implementar `consultas/generar.py`. Pasan las pruebas de T-117. (REQ-34, REQ-35, REQ-37, REQ-38; R24, R26)
-- [ ] T-119 Escribir las pruebas (deben fallar) del límite en `backend/tests/integration/test_limite_consultas.py`: 20 sí y la 21 no, con la hora en que
+- [X] T-118 Implementar `consultas/generar.py`. Pasan las pruebas de T-117. (REQ-34, REQ-35, REQ-37, REQ-38; R24, R26)
+- [X] T-119 Escribir las pruebas (deben fallar) del límite en `backend/tests/integration/test_limite_consultas.py`: 20 sí y la 21 no, con la hora en que
   vuelve a haber (H1-9); el día cambia a medianoche de `Europe/Madrid`; varias peticiones simultáneas no pasan de 20; una consulta que falla
   devuelve su cupo; se suman los tokens; cada cuenta tiene el suyo. (REQ-36)
-- [ ] T-120 Escribir la migración de `consumo_consulta`, su modelo y `consultas/limite.py`. Pasan las pruebas de T-119. (REQ-36)
-- [ ] T-121 Escribir las pruebas (deben fallar) de la API en `backend/tests/integration/test_api_consultas.py` y de contrato en
+- [X] T-120 Escribir la migración de `consumo_consulta`, su modelo y `consultas/limite.py`. Pasan las pruebas de T-119. (REQ-36)
+- [X] T-121 Escribir las pruebas (deben fallar) de la API en `backend/tests/integration/test_api_consultas.py` y de contrato en
   `backend/tests/contract/test_contrato_consultas.py`, con dobles: respondida, parcial, sin respaldo y fuera de ámbito (H1-1 a H1-5, H1-11);
   pregunta vacía, en blanco o de 501 caracteres → 422 (H1-12); sin sesión → 401; 429 y 503; aviso y fuente (H2-1, H2-3); `GET /normas`;
   **ni la base ni los registros contienen la pregunta** (H1-10); ninguna tabla del cuaderno cambia. (REQ-30 a REQ-39)
-- [ ] T-122 Implementar `consultas/servicio.py`, `esquemas/consulta.py` y `api/consultas.py`, y regenerar el OpenAPI y los tipos. Pasan las pruebas de
+- [X] T-122 Implementar `consultas/servicio.py`, `esquemas/consulta.py` y `api/consultas.py`, y regenerar el OpenAPI y los tipos. Pasan las pruebas de
   T-121. (REQ-30 a REQ-39)
-- [ ] T-123 **Con permiso del alumno**, probar con la API real cinco preguntas de **ajuste**, anotar el gasto y corregir solo la instrucción si el
+- [X] T-123 **Con permiso del alumno**, probar con la API real cinco preguntas de **ajuste**, anotar el gasto y corregir solo la instrucción si el
   modelo no respeta los marcadores o las citas. Máximo 1 USD. (REQ-31, REQ-32; R24)
-- [ ] T-124 Escribir las pruebas (deben fallar) de la página en `frontend/tests/paginas/consultas.test.tsx`: enviar, esperar y ver la respuesta con sus
+- [X] T-124 Escribir las pruebas (deben fallar) de la página en `frontend/tests/paginas/consultas.test.tsx`: enviar, esperar y ver la respuesta con sus
   citas; abrir una cita muestra norma, unidad, extracto dentro del texto, fecha y enlace (H2-1); aviso siempre visible (H2-3); petición de no
   escribir datos personales e información del servicio externo; cada estado; 429 con la hora; sin conexión o con 503 se conserva lo escrito
   (H1-6, H1-7); consultas que quedan; nada se guarda en IndexedDB. (REQ-30, REQ-33, REQ-35, REQ-36, REQ-37, REQ-39)
-- [ ] T-125 Implementar `frontend/src/paginas/consultas/`, su ruta y su enlace desde el cuaderno. Pasan las pruebas de T-124. (Los mismos REQ)
-- [ ] T-126 Escribir las pruebas (deben fallar) de las normas incluidas en `frontend/tests/paginas/normas.test.tsx`: lista con fecha, organismo, enlace y
+- [X] T-125 Implementar `frontend/src/paginas/consultas/`, su ruta y su enlace desde el cuaderno. Pasan las pruebas de T-124. (Los mismos REQ)
+- [X] T-126 Escribir las pruebas (deben fallar) de las normas incluidas en `frontend/tests/paginas/normas.test.tsx`: lista con fecha, organismo, enlace y
   nota de cobertura. (REQ-33, REQ-42)
-- [ ] T-127 Implementar esa lista en la página de consultas. Pasan las pruebas de T-126. (REQ-33, REQ-42)
+- [X] T-127 Implementar esa lista en la página de consultas. Pasan las pruebas de T-126. (REQ-33, REQ-42)
 
 **Punto de control H9**: historias 1 y 2 en el móvil con la API real.
 
