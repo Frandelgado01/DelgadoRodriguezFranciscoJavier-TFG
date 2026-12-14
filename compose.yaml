@@ -5,6 +5,9 @@ name: cuaderno
 services:
   web:
     build: ./frontend
+    environment:
+      # Dirección del portátil en la red local que Caddy atiende además de localhost; vacía, solo localhost.
+      DIRECCION_LAN: ${DIRECCION_LAN:-}
     ports:
       - "80:80"
       - "443:443"
