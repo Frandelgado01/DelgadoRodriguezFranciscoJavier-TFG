@@ -120,10 +120,10 @@ reformulación de R23 antes de H9. El conjunto final no se mira hasta H11.
 
 Corrección tras el punto de control de H9 (aprobado el 2026-12-14; R22, carga al arrancar):
 
-- [ ] T-139 Escribir las pruebas (deben fallar) de la carga del modelo de búsqueda al arrancar, con el codificador falso: mientras carga, la pregunta
+- [X] T-139 Escribir las pruebas (deben fallar) de la carga del modelo de búsqueda al arrancar, con el codificador falso: mientras carga, la pregunta
   recibe al momento un 503 con el mensaje de R22, no llama a Claude y no cuenta; al terminar se responde con normalidad; si la carga falla, se
   responde como sin modelo y el resto de la API funciona; la carga empieza al arrancar sin bloquearlo; solo se carga una vez. (REQ-36, REQ-37; R22)
-- [ ] T-140 Implementar la carga en segundo plano al arrancar, con los estados cargando, listo y sin modelo. Pasan las pruebas de T-139.
+- [X] T-140 Implementar la carga en segundo plano al arrancar, con los estados cargando, listo y sin modelo. Pasan las pruebas de T-139.
   (REQ-36, REQ-37; R22)
 
 ---

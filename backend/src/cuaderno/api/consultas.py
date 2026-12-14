@@ -3,11 +3,11 @@ REQ-42).
 
 La pregunta y la respuesta no se guardan ni se escriben en los registros (REQ-35). El codificador y
 el cliente de Claude son dependencias: las pruebas los sustituyen por dobles y nunca llaman a la
-API. La clave se lee de `CUADERNO_CLAVE_ANTHROPIC` (R26); sin ella, 503.
+API. La clave se lee de `CUADERNO_CLAVE_ANTHROPIC` (R26); sin ella, 503. El modelo de búsqueda se
+carga al arrancar, en segundo plano (R22, T-140); mientras carga, 503 sin contar.
 """
 
 import os
-import threading
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Any
@@ -18,7 +18,8 @@ from fastapi.responses import JSONResponse
 from cuaderno import modelos
 from cuaderno.api.comun import VALIDACION, RelojAPI, SesionBD
 from cuaderno.consultas import limite
-from cuaderno.consultas.codificador import Codificador, cargar_e5
+from cuaderno.consultas.carga import CargaCodificador, Estado
+from cuaderno.consultas.codificador import Codificador, ModeloNoValido, cargar_e5
 from cuaderno.consultas.generar import ClienteClaude, NoDisponible, crear_cliente
 from cuaderno.consultas.servicio import Consulta, normas, responder
 from cuaderno.esquemas.base import Mensaje
@@ -38,6 +39,7 @@ router = APIRouter(tags=["consultas"])
 MENSAJE_NO_DISPONIBLE = (
     "Ahora mismo no se puede preparar la respuesta. Inténtalo de nuevo dentro de un rato."
 )
+MENSAJE_PREPARANDO = "El asistente se está preparando. Vuelve a intentarlo en un minuto."
 MENSAJE_LIMITE = (
     "Has llegado al máximo de consultas de hoy. Podrás volver a preguntar a partir de la "
     "medianoche, hora peninsular."
@@ -46,23 +48,24 @@ _NO_AUTENTICADO: dict[str, Any] = {"model": Mensaje, "description": "Sin sesión
 
 UsuarioActual = Annotated[modelos.Usuario, Depends(usuario_actual)]
 
-_cerrojo = threading.Lock()
-_codificador: Codificador | None = None
+
+def cargar_modelo() -> Codificador:
+    """El codificador e5 de `CUADERNO_MODELO`, con sus huellas comprobadas (R22)."""
+    directorio = os.environ.get("CUADERNO_MODELO")
+    if not directorio:
+        raise ModeloNoValido("CUADERNO_MODELO no está definida")
+    return cargar_e5(Path(directorio))
+
+
+carga = CargaCodificador(cargar_modelo)
+"""La inicia el arranque de la aplicación (`cuaderno.main`)."""
 
 
 def obtener_codificador() -> Codificador | None:
-    """El codificador e5 de `CUADERNO_MODELO`, cargado la primera vez; None si no se puede."""
-    global _codificador
-    with _cerrojo:
-        if _codificador is None:
-            directorio = os.environ.get("CUADERNO_MODELO")
-            if not directorio:
-                return None
-            try:
-                _codificador = cargar_e5(Path(directorio))
-            except Exception:  # sin modelo, la consulta responde 503 (REQ-37)
-                return None
-        return _codificador
+    """El codificador si está listo; None sin modelo. Mientras carga, 503 sin contar (REQ-37)."""
+    if carga.estado == Estado.CARGANDO:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, MENSAJE_PREPARANDO)
+    return carga.codificador
 
 
 @lru_cache(maxsize=1)
@@ -108,7 +111,8 @@ def _respuesta(consulta: Consulta) -> Respuesta:
     "/consultas",
     response_model=Respuesta,
     summary="Preguntar una duda normativa (REQ-30 a REQ-39)",
-    description="Cuenta para el límite diario, salvo si responde 422 o 503. Las respuestas sin "
+    description="Cuenta para el límite diario, salvo si responde 422 o 503 (también mientras se "
+    "carga el modelo de búsqueda, al arrancar). Las respuestas sin "
     "cita válida, o con cifras sin cita, no se devuelven; en su lugar, estado sin_respaldo.",
     responses={
         401: _NO_AUTENTICADO,
