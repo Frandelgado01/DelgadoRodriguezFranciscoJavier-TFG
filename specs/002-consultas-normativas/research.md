@@ -159,7 +159,9 @@ evaluación de REQ-43**, y esas preguntas no formarán parte del conjunto final.
 
 - **Juez**: `claude-sonnet-5-5`, distinto del que genera, para reducir el sesgo a favor de las propias respuestas (Zheng et al., 2023). El
   alumno etiqueta a mano 10 respuestas y se informa del acuerdo con el juez. Estimación: menos de 1 USD por pasada completa.
-- **Línea base**: la misma evaluación sin reformulación y solo con vectores, para comparar en la memoria.
+- **Línea base**: la misma evaluación con la búsqueda solo por vectores (sin la búsqueda de texto ni la fusión RRF de R23), para comparar en
+  la memoria. No hay línea base «sin reformulación»: la reformulación de R23 no se añadió porque SC-101 llegó al 90 % con el ajuste (11 de 12), así
+  que el sistema evaluado ya es esa versión. Si se añade en T-136, se mide con y sin ella (aclaración aprobada por el alumno el 2026-12-15).
 - **Dónde se ejecuta**: SC-101 en cada PR, con la instantánea y los vectores de las preguntas. Lo que llama al modelo, **a mano** y con el visto
   bueno del alumno, porque cuesta dinero y varía. Los informes se versionan.
 - **Alternativas**: Ragas (dependencia grande para métricas que aquí son sencillas); juez Haiku (más barato, pero sería el mismo modelo).

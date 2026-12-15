@@ -24,7 +24,7 @@ parada en el punto de control. Cada prueba cita su `REQ-xx`. **Ninguna prueba ni
 | H8 Corpus y búsqueda | T-100 a T-114 | Hacer una pregunta por consola y ver los artículos encontrados; las 55 preguntas revisadas; SC-101 en el CI |
 | H9 Respuestas con citas | T-115 a T-127, T-139 y T-140 | Preguntar desde el móvil, abrir una cita y compararla con el BOE; ver un «no lo sé» y el límite diario |
 | H10 Productos | T-128 a T-133 | Ver los plazos literales de un producto real |
-| H11 Evaluación y cierre | T-134 a T-138 | Informe con SC-101 a SC-107 y gasto por debajo del límite |
+| H11 Evaluación y cierre | T-134 a T-138 | Informe con SC-101 a SC-106 y SC-108, y gasto por debajo del límite; SC-107 remite al punto de control H10 |
 
 Si falta tiempo se recorta H10 entero y después el Decreto 80/2025 (spec, Supuestos).
 
@@ -155,8 +155,8 @@ Corrección tras el punto de control de H9 (aprobado el 2026-12-14; R22, carga a
 - [ ] T-135 Completar `scripts/evaluar.py` con el juez de R28. Pasan las pruebas de T-134. (REQ-43; R28)
 - [ ] T-136 **Con permiso del alumno**, evaluar el conjunto de **ajuste**, decidir con él los cambios (reformulación, instrucción) y volver a medir.
   Máximo 1,50 USD. (REQ-43)
-- [ ] T-137 **Con permiso del alumno**, evaluar **una vez** el conjunto final y versionar el informe, se cumplan o no los umbrales; evaluar también las
-  líneas base. El alumno etiqueta 10 respuestas y se calcula el acuerdo con el juez. Máximo 2 USD. (REQ-43; SC-101 a SC-106, SC-108)
+- [ ] T-137 **Con permiso del alumno**, evaluar **una vez** el conjunto final y versionar el informe, se cumplan o no los umbrales; evaluar también la
+  línea base solo con vectores (R28). El alumno etiqueta 10 respuestas y se calcula el acuerdo con el juez. Máximo 2 USD. (REQ-43; SC-101 a SC-106, SC-108)
 - [ ] T-138 Escribir la E2E mínima con respuestas simuladas en `e2e/consultas.spec.ts`, recorrer el [quickstart](quickstart.md), comprobar que cada REQ tiene una
   prueba que lo cita y ejecutar `/speckit-converge`. (Principio III; REQ-30 a REQ-43)
 
