@@ -97,6 +97,11 @@ evaluación de REQ-43**, y esas preguntas no formarán parte del conjunto final.
 - **Coste estimado**: unos 9 000 tokens de entrada y 700 de salida → unos 0,0013 USD por consulta. Se mide con `usage`.
 - **Alternativas**: salida estructurada (incompatible con las citas: error 400); pedir las citas en el texto y comprobarlas (más frágil);
   LangChain o LlamaIndex (capa adicional para un flujo fijo; módulo 06, § 8).
+- **Cambio del 2026-12-15** (T-136, aprobado por el alumno): la instrucción pide además que, al explicar una obligación, un permiso o una
+  excepción, se incluyan todas sus condiciones y alternativas y, si son muchas, se diga que hay más y que se ven en la cita. **Motivo**: en la
+  primera pasada del conjunto de ajuste, el juez dio por no respaldadas 3 de 24 afirmaciones (SC-102 al 87,5 %), todas de A07 y A08, porque
+  copiaban la frase de la norma cortando una condición o una alternativa (artículos 12 y 20 del RD 1051/2022). La cita era válida, pero el
+  texto mostrado decía otra cosa. La validación de R25 no cambia.
 
 ## R25. Abstención y ámbito (REQ-32, REQ-34, REQ-38)
 
