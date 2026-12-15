@@ -515,9 +515,9 @@ def diagnosticar(
     for bloque in [primero, *bloques[1:]]:
         if not bloque.citas:
             if contiene_cifra_o_plazo(bloque.texto):
+                # Entero, sin recortar: la palabra que dispara la regla puede ir al final.
                 return estado, (
-                    "R25, regla 4: un bloque sin cita contiene una cantidad: "
-                    f"«{_recortar(bloque.texto)}»"
+                    f"R25, regla 4: un bloque sin cita contiene una cantidad: «{bloque.texto}»"
                 )
             continue
         for cita in bloque.citas:

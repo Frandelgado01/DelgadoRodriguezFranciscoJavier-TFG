@@ -932,6 +932,20 @@ def test_req43_el_descarte_por_cantidad_muestra_el_bloque_sin_cita() -> None:
     assert "regla 4" in informe
 
 
+def test_req43_el_descarte_por_cantidad_guarda_el_bloque_completo_en_el_json() -> None:
+    """REQ-43 (R25, regla 4): el bloque sin cita se guarda entero, sin recortar, para ver la
+    palabra que disparó la regla aunque esté al final de un bloque largo (T-136)."""
+    largo = "Puedes elegir cualquiera de las alternativas que da la norma. " * 8
+    bloque = f"{largo}\nY esto vale en los dos casos."
+    respuesta = _generacion([{"text": f"ESTADO: RESPONDIDA\n{bloque}"}, CITA_BUENA])
+    ev = _evaluar([_pregunta("P1")], ClienteFalso([respuesta]))
+    [r] = ev.resultados
+    assert r.descarte is not None and bloque in r.descarte
+    [guardado] = json.loads(a_json(ev))["resultados"]
+    assert bloque in guardado["descarte"]
+    assert "en los dos casos" in informe_respuestas(ev)
+
+
 def test_req43_el_estado_del_modelo_se_guarda_en_el_json_y_se_lee_el_json_anterior() -> None:
     """REQ-43: los campos nuevos van en el JSON; un JSON sin ellos (primera pasada) se sigue
     leyendo."""
