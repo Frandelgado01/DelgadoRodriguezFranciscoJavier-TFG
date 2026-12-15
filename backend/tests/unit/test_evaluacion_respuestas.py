@@ -831,3 +831,124 @@ def test_req43_etiquetas_de_una_pregunta_o_afirmacion_que_no_existe() -> None:
         calcular_acuerdo(ev, [{"id": "X9", "afirmaciones": [{"n": 1, "respaldada": True}]}])
     with pytest.raises(ValueError):
         calcular_acuerdo(ev, [{"id": "P00", "afirmaciones": [{"n": 7, "respaldada": True}]}])
+
+
+# --- Estado del modelo antes de validar y regla que lo descarta (corrección de T-135) ---
+
+
+def _generacion(contenido: list[dict[str, Any]]) -> anthropic.types.Message:
+    return _mensaje([{"type": "text", "text": contenido[0]["text"]}, *contenido[1:]])
+
+
+CITA_BUENA = {
+    "type": "text",
+    "text": "al menos tres años",
+    "citations": [_cita(0, 1, 2, "3. Se conservarán al menos tres años.")],
+}
+
+
+@pytest.mark.parametrize(
+    ("respuesta", "estado", "estado_modelo", "regla"),
+    [
+        (RESPONDIDA_ART_16, "respondida", "respondida", None),
+        (SIN_RESPALDO, "sin_respaldo", "sin_respaldo", None),
+        (FUERA_DE_AMBITO, "fuera_de_ambito", "fuera_de_ambito", None),
+        (
+            _generacion([{"text": "Hola, te cuento."}, CITA_BUENA]),
+            "sin_respaldo",
+            "sin_marcador",
+            "regla 1",
+        ),
+        (
+            _generacion([{"text": "ESTADO: QUIZA\nTe cuento "}, CITA_BUENA]),
+            "sin_respaldo",
+            "sin_marcador",
+            "regla 1",
+        ),
+        (
+            _generacion([{"text": "ESTADO: PARCIAL\nNo lo dice ninguna cita."}]),
+            "sin_respaldo",
+            "parcial",
+            "regla 3",
+        ),
+        (
+            _generacion([{"text": "ESTADO: RESPONDIDA\nLo guardas durante 5 años y "}, CITA_BUENA]),
+            "sin_respaldo",
+            "respondida",
+            "regla 4",
+        ),
+        (
+            _generacion(
+                [
+                    {"text": "ESTADO: RESPONDIDA\nTienes que guardarlos "},
+                    {
+                        "type": "text",
+                        "text": "al menos tres años",
+                        "citations": [_cita(0, 1, 2, "Se conservarán al menos diez años.")],
+                    },
+                ]
+            ),
+            "sin_respaldo",
+            "respondida",
+            "H2-2",
+        ),
+    ],
+    ids=[
+        "respondida",
+        "sin_respaldo",
+        "fuera",
+        "sin_marcador",
+        "desconocido",
+        "sin_cita",
+        "cantidad",
+        "extracto",
+    ],
+)
+def test_req43_guarda_el_estado_del_modelo_y_la_regla_que_lo_descarta(
+    respuesta: anthropic.types.Message, estado: str, estado_modelo: str, regla: str | None
+) -> None:
+    """REQ-43 (R25, R28): el estado que dio el modelo antes de validar y, si la validación lo
+    cambió, qué regla lo hizo; el estado validado es el de la API."""
+    ev = _evaluar([_pregunta("P1")], ClienteFalso([respuesta], [_juez(True)]))
+    [r] = ev.resultados
+    assert r.estado == estado
+    assert r.estado_modelo == estado_modelo
+    if regla is None:
+        assert r.descarte is None
+    else:
+        assert r.descarte is not None and regla in r.descarte
+
+
+def test_req43_el_descarte_por_cantidad_muestra_el_bloque_sin_cita() -> None:
+    """REQ-43 (R25, regla 4): para saber por qué se descartó, se guarda el bloque sin cita."""
+    respuesta = _generacion(
+        [{"text": "ESTADO: RESPONDIDA\nLo guardas durante 5 años y "}, CITA_BUENA]
+    )
+    ev = _evaluar([_pregunta("P1")], ClienteFalso([respuesta]))
+    [r] = ev.resultados
+    assert r.descarte is not None and "Lo guardas durante 5 años y" in r.descarte
+    informe = informe_respuestas(ev)
+    assert "el modelo: respondida" in informe
+    assert "regla 4" in informe
+
+
+def test_req43_el_estado_del_modelo_se_guarda_en_el_json_y_se_lee_el_json_anterior() -> None:
+    """REQ-43: los campos nuevos van en el JSON; un JSON sin ellos (primera pasada) se sigue
+    leyendo."""
+    respuesta = _generacion([{"text": "ESTADO: PARCIAL\nNo lo dice ninguna cita."}])
+    ev = _evaluar([_pregunta("P1")], ClienteFalso([respuesta]))
+    assert de_json(a_json(ev)) == ev
+    datos = json.loads(a_json(ev))
+    for r in datos["resultados"]:
+        del r["estado_modelo"], r["descarte"]
+    anterior = de_json(json.dumps(datos))
+    assert anterior.resultados[0].estado_modelo is None
+    assert anterior.resultados[0].descarte is None
+
+
+def test_req43_el_informe_lleva_las_notas_del_alumno() -> None:
+    """REQ-43 (H4-4): notas como los fallos conocidos (A11, sin reformulación por R23)."""
+    ev = _evaluar([_pregunta("P1")], ClienteFalso([SIN_RESPALDO]))
+    nota = "P1: fallo conocido de la búsqueda; no se añade la reformulación de R23."
+    assert nota in informe_respuestas(ev, notas=[nota])
+    assert "Notas" not in informe_respuestas(ev)

@@ -46,7 +46,15 @@ from cuaderno.consultas.generar import (
     NoDisponible,
     generar,
 )
-from cuaderno.consultas.validar import validar
+from cuaderno.consultas.validar import (
+    _ESTADOS,
+    _MARCADOR,
+    BloqueModelo,
+    _extracto,
+    _SinRespaldo,
+    contiene_cifra_o_plazo,
+    validar,
+)
 
 UMBRAL_SC101 = 90.0
 CONJUNTOS = ("ajuste", "final")
@@ -389,6 +397,10 @@ class ResultadoPregunta:
     segundos: float
     """Desde la búsqueda hasta la validación, sin el juez (SC-106)."""
     recuperados: list[tuple[str, str]]
+    estado_modelo: str | None = None
+    """El que marcó el modelo antes de validar, o «sin_marcador» (None en la primera pasada)."""
+    descarte: str | None = None
+    """Si la validación cambió el estado del modelo, la regla de R25 que lo hizo."""
 
 
 @dataclass
@@ -479,6 +491,46 @@ def juzgar(
     return Veredicto(datos["respaldada"], datos["motivo"])
 
 
+def _recortar(texto: str, largo: int = 300) -> str:
+    texto = " ".join(texto.split())
+    return texto if len(texto) <= largo else texto[: largo - 1] + "…"
+
+
+def diagnosticar(
+    bloques: Sequence[BloqueModelo], fragmentos: Sequence[Resultado]
+) -> tuple[str, str | None]:
+    """El estado que marcó el modelo y, si `validar` lo cambia, qué regla de R25 lo hizo.
+
+    Solo informa: repite el orden de comprobaciones de `validar` sin cambiarlo, y el estado que se
+    mide sigue siendo el de `validar`.
+    """
+    validada = validar(bloques, fragmentos)
+    marcador = _MARCADOR.match(bloques[0].texto) if bloques else None
+    estado = _ESTADOS.get(marcador.group(1)) if marcador else None
+    if estado is None or marcador is None:
+        return "sin_marcador", "R25, regla 1: sin marcador de estado o con uno desconocido"
+    if validada.estado == estado:
+        return estado, None
+    primero = BloqueModelo(bloques[0].texto[marcador.end() :].lstrip(), bloques[0].citas)
+    for bloque in [primero, *bloques[1:]]:
+        if not bloque.citas:
+            if contiene_cifra_o_plazo(bloque.texto):
+                return estado, (
+                    "R25, regla 4: un bloque sin cita contiene una cantidad: "
+                    f"«{_recortar(bloque.texto)}»"
+                )
+            continue
+        for cita in bloque.citas:
+            try:
+                _extracto(cita, fragmentos)
+            except _SinRespaldo:
+                return estado, (
+                    "H2-2: el texto citado no coincide con el fragmento: "
+                    f"«{_recortar(cita.texto_citado)}»"
+                )
+    return estado, "R25, regla 3: ninguna cita válida"
+
+
 class _Parada(Exception):
     def __init__(self, resultado: ResultadoPregunta | None) -> None:
         self.resultado = resultado
@@ -516,6 +568,7 @@ def _evaluar_pregunta(
         )
     gasto.anotar(MODELO, generacion.tokens_entrada, generacion.tokens_salida)
     respuesta = validar(generacion.bloques, fragmentos)
+    estado_modelo, descarte = diagnosticar(generacion.bloques, fragmentos)
     segundos = reloj() - inicio
     citas = [
         CitaEvaluada(
@@ -546,6 +599,8 @@ def _evaluar_pregunta(
         citas=citas,
         afirmaciones=afirmaciones,
         segundos=segundos,
+        estado_modelo=estado_modelo,
+        descarte=descarte,
     )
     if parada:
         raise _Parada(resultado)
@@ -708,7 +763,7 @@ def _fallos(r: ResultadoPregunta) -> list[str]:
     return fallos
 
 
-def informe_respuestas(evaluacion: Evaluacion) -> str:
+def informe_respuestas(evaluacion: Evaluacion, notas: Sequence[str] = ()) -> str:
     """Informe en Markdown: criterios con umbral y si se cumplen, y fallos por pregunta (H4-4)."""
     resultados = evaluacion.resultados
     sc101 = medir_sc101_resultados(resultados)
@@ -734,6 +789,8 @@ def informe_respuestas(evaluacion: Evaluacion) -> str:
         f"`{MODELO_JUEZ}` (esfuerzo {ESFUERZO_JUEZ}). Preguntas evaluadas: {len(resultados)}.",
         "",
     ]
+    if notas:
+        lineas += ["## Notas", "", *[f"- {nota}" for nota in notas], ""]
     if evaluacion.parada:
         lineas += [f"**Evaluación parcial.** {evaluacion.parada}", ""]
     lineas += [
@@ -782,6 +839,8 @@ def informe_respuestas(evaluacion: Evaluacion) -> str:
             esperado = "; ".join(r.esperado_texto) or "sin respuesta en el corpus"
             citas = "; ".join(dict.fromkeys(f"{c.titulo_corto}, {c.unidad}" for c in r.citas))
             obtenido = f"{r.estado}" + (f": {citas}" if citas else "")
+            if r.descarte is not None:
+                obtenido += f" (el modelo: {r.estado_modelo}; descartada por {r.descarte})"
             lineas.append(
                 f"| {r.id}: {_celda(r.pregunta)} | {_celda(esperado)} | {_celda(obtenido)} | "
                 f"{_celda('; '.join(fallos))} |"
@@ -817,6 +876,8 @@ def de_json(texto: str) -> Evaluacion:
             ],
             segundos=r["segundos"],
             recuperados=[(n, u) for n, u in r["recuperados"]],
+            estado_modelo=r.get("estado_modelo"),
+            descarte=r.get("descarte"),
         )
         for r in datos["resultados"]
     ]

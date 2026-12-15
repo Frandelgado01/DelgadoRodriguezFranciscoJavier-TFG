@@ -17,7 +17,7 @@ con `--conjunto final`. Sin `--tope` no se llama a ningún modelo.
     # llamada que superaría el tope (USD), guarda el informe parcial y termina con el código 2.
     # Escribe el informe (.md) y los resultados (.json, con el mismo nombre):
     CUADERNO_CLAVE_ANTHROPIC=... uv run python scripts/evaluar.py --tope 1.50 \
-        [--linea-base vectores] [--informe evaluacion/informes/fichero.md]
+        [--linea-base vectores] [--informe evaluacion/informes/fichero.md] [--nota "A11: ..."]
 
     # 10 respuestas al azar (semilla fija) para que el alumno marque cada afirmación:
     uv run python scripts/evaluar.py --exportar-etiquetado resultados.json --salida etiquetas.yaml
@@ -107,6 +107,9 @@ def _argumentos() -> argparse.Namespace:
     argumentos.add_argument("--exportar-etiquetado", type=Path, metavar="RESULTADOS_JSON")
     argumentos.add_argument("--salida", type=Path, default=None)
     argumentos.add_argument(
+        "--nota", action="append", default=[], help="nota para el informe (fallos conocidos)"
+    )
+    argumentos.add_argument(
         "--acuerdo", type=Path, nargs=2, metavar=("RESULTADOS_JSON", "ETIQUETAS")
     )
     opciones = argumentos.parse_args()
@@ -195,7 +198,7 @@ def main() -> int:
             busqueda=busqueda,
             fecha=fecha,
         )
-    informe = informe_respuestas(evaluacion)
+    informe = informe_respuestas(evaluacion, opciones.nota)
     destino = (
         opciones.informe or INFORMES / f"{fecha.isoformat()}-{opciones.conjunto}-{busqueda}.md"
     )
