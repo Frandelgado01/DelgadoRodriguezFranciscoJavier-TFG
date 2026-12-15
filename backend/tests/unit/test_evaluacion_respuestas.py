@@ -575,9 +575,8 @@ def test_req43_sc101_tambien_sale_de_los_fragmentos_de_la_evaluacion() -> None:
 
 def test_req43_sc108_precios_por_millon_de_tokens() -> None:
     """REQ-43 (SC-108): Haiku 5.5 a 0,10 y 0,50 USD (0,50 y 2,50 por encima de 100 000 tokens de
-    entrada) y
-    Sonnet 5.5 a 2 y 10 USD, según la página de precios de Anthropic."""
-    assert PRECIOS[MODELO].coste(1_000_000, 1_000_000) == pytest.approx(0.60)
+    entrada) y Sonnet 5.5 a 2 y 10 USD, según la página de precios de Anthropic."""
+    assert PRECIOS[MODELO].coste(100_000, 1_000_000) == pytest.approx(0.01 + 0.50)
     assert PRECIOS[MODELO].coste(150_000, 1_000) == pytest.approx(0.075 + 0.0025)
     assert PRECIOS[MODELO_JUEZ].coste(1_000_000, 1_000_000) == pytest.approx(12.0)
 
@@ -670,6 +669,7 @@ def test_req43_simular_desde_el_script_sin_clave_ni_base_de_datos() -> None:
         for k, v in os.environ.items()
         if k not in ("CUADERNO_CLAVE_ANTHROPIC", "URL_BASE_DATOS")
     }
+    entorno["PYTHONIOENCODING"] = "utf-8"  # en Windows la consola no escribe en UTF-8
     salida = subprocess.run(  # noqa: S603 (script del repositorio con el mismo intérprete)
         [sys.executable, str(SCRIPT), "--simular"],
         check=True,

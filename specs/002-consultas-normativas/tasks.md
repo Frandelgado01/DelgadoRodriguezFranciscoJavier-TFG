@@ -150,9 +150,9 @@ Corrección tras el punto de control de H9 (aprobado el 2026-12-14; R22, carga a
 
 ## H11: Evaluación y cierre
 
-- [ ] T-134 Escribir las pruebas (deben fallar) de la evaluación completa en `backend/tests/unit/test_evaluacion_respuestas.py`, con dobles: cálculo de SC-102 a
+- [X] T-134 Escribir las pruebas (deben fallar) de la evaluación completa en `backend/tests/unit/test_evaluacion_respuestas.py`, con dobles: cálculo de SC-102 a
   SC-106 sobre casos conocidos, informe con los fallos (H4-4) y parada si se supera el gasto indicado. (REQ-43)
-- [ ] T-135 Completar `scripts/evaluar.py` con el juez de R28. Pasan las pruebas de T-134. (REQ-43; R28)
+- [X] T-135 Completar `scripts/evaluar.py` con el juez de R28. Pasan las pruebas de T-134. (REQ-43; R28)
 - [ ] T-136 **Con permiso del alumno**, evaluar el conjunto de **ajuste**, decidir con él los cambios (reformulación, instrucción) y volver a medir.
   Máximo 1,50 USD. (REQ-43)
 - [ ] T-137 **Con permiso del alumno**, evaluar **una vez** el conjunto final y versionar el informe, se cumplan o no los umbrales; evaluar también la

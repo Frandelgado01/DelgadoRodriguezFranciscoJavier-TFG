@@ -159,6 +159,8 @@ evaluación de REQ-43**, y esas preguntas no formarán parte del conjunto final.
 
 - **Juez**: `claude-sonnet-5-5`, distinto del que genera, para reducir el sesgo a favor de las propias respuestas (Zheng et al., 2023). El
   alumno etiqueta a mano 10 respuestas y se informa del acuerdo con el juez. Estimación: menos de 1 USD por pasada completa.
+- **Precios** (SC-108): Haiku 5.5 a 0,10 USD por millón de tokens de entrada y 0,50 de salida (0,50 y 2,50 si la petición pasa de
+  100 000 tokens de entrada) y Sonnet 5.5 a 2 y 10 USD, sin caché ni lotes (Anthropic, s. f.-f, consultada de nuevo el 15 de diciembre de 2026).
 - **Línea base**: la misma evaluación con la búsqueda solo por vectores (sin la búsqueda de texto ni la fusión RRF de R23), para comparar en
   la memoria. No hay línea base «sin reformulación»: la reformulación de R23 no se añadió porque SC-101 llegó al 90 % con el ajuste (11 de 12), así
   que el sistema evaluado ya es esa versión. Si se añade en T-136, se mide con y sin ella (aclaración aprobada por el alumno el 2026-12-15).
@@ -184,6 +186,9 @@ evaluación de REQ-43**, y esas preguntas no formarán parte del conjunto final.
 
 Agencia Estatal Boletín Oficial del Estado. (s. f.-c). *DOUE-L-2023-80367* [XML]. Recuperado el 25 de noviembre de 2026, de
 https://www.boe.es/diario_boe/xml.php?id=DOUE-L-2023-80367
+
+Anthropic. (s. f.-f). *Pricing*. Claude Docs. Recuperado el 15 de diciembre de 2026, de
+https://platform.claude.com/docs/en/about-claude/pricing
 
 Anthropic. (s. f.-j). *Errors*. Claude Docs. Recuperado el 25 de noviembre de 2026, de
 https://platform.claude.com/docs/en/api/errors

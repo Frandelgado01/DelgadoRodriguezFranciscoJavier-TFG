@@ -96,13 +96,25 @@ def buscar_texto(conexion: Connection, pregunta: str, limite: int = CANDIDATOS) 
 
 
 def buscar(
-    conexion: Connection, codificador: Codificador, pregunta: str, limite: int = RESULTADOS
+    conexion: Connection,
+    codificador: Codificador,
+    pregunta: str,
+    limite: int = RESULTADOS,
+    *,
+    solo_vectores: bool = False,
 ) -> list[Resultado]:
-    """Los fragmentos para responder a la pregunta, fundiendo vectores y texto con RRF (R23)."""
+    """Los fragmentos para responder a la pregunta, fundiendo vectores y texto con RRF (R23).
+
+    Con `solo_vectores`, los primeros por vectores, sin texto ni RRF: es la línea base de la
+    evaluación (R28) y la API no lo usa.
+    """
     vector = codificador.preguntas([pregunta])[0]
-    ids = fusionar_rrf(
-        [buscar_vectores(conexion, vector), buscar_texto(conexion, pregunta)], limite=limite
-    )
+    if solo_vectores:
+        ids = buscar_vectores(conexion, vector, limite)
+    else:
+        ids = fusionar_rrf(
+            [buscar_vectores(conexion, vector), buscar_texto(conexion, pregunta)], limite=limite
+        )
     if not ids:
         return []
     consulta = (
