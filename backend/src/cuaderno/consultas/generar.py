@@ -46,9 +46,6 @@ Si respondes:
 llanas, tuteando al agricultor.
 - Apoya cada afirmación en una cita de los fragmentos. No repitas con tus palabras lo que ya dice \
 una cita.
-- Cuando expliques una obligación, un permiso o una excepción, incluye todas sus condiciones y \
-alternativas, sin cortar la frase de la norma. Si son muchas, di que hay más condiciones y que \
-se ven en la cita.
 - En el texto sin cita no escribas ningún número, ni en cifra ni en letra, ni fechas, cantidades \
 o palabras de tiempo como día, semana, mes, año o plazo: todo eso va solo dentro de las frases \
 citadas. Tampoco escribas números de artículos ni de normas: la cita ya los muestra. Mal: \

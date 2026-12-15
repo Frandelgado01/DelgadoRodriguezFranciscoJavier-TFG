@@ -1,0 +1,1902 @@
+{
+  "conjunto": "ajuste",
+  "busqueda": "hibrida",
+  "fecha": "2026-12-15",
+  "resultados": [
+    {
+      "id": "A01",
+      "pregunta": "¿Puedo dejar el atomizador al raso?",
+      "con_respuesta": true,
+      "esperado": [
+        [
+          "BOE-A-2012-11605",
+          "artículo 39"
+        ]
+      ],
+      "esperado_texto": [
+        "RD 1311/2012, artículo 39"
+      ],
+      "estado": "parcial",
+      "citas": [
+        {
+          "norma_id": "BOE-A-2012-11605",
+          "titulo_corto": "RD 1311/2012",
+          "unidad": "artículo 39",
+          "extracto": "c) Los equipos de tratamiento se guardarán resguardados de la lluvia.",
+          "coincide": true
+        },
+        {
+          "norma_id": "BOE-A-2012-11605",
+          "titulo_corto": "RD 1311/2012",
+          "unidad": "artículo 39",
+          "extracto": "Se tomarán todas las medidas necesarias para que, en la eliminación de los restos de mezcla que queden en los tanques tras la aplicación y en la posterior limpieza de los equipos de tratamiento, no se ponga en peligro la salud humana y el medio ambiente, teniendo en cualquier caso carácter obligatorio las siguientes prácticas:",
+          "coincide": true
+        }
+      ],
+      "afirmaciones": [
+        {
+          "texto": "La norma pide proteger el equipo de la lluvia cuando lo guardas.",
+          "extractos": [
+            "c) Los equipos de tratamiento se guardarán resguardados de la lluvia."
+          ],
+          "veredicto": {
+            "respaldada": true,
+            "motivo": "El extracto dice que los equipos de tratamiento se guardarán resguardados de la lluvia, lo que equivale a protegerlos de la lluvia al guardarlos."
+          }
+        },
+        {
+          "texto": "obliga a tomar todas las medidas necesarias",
+          "extractos": [
+            "Se tomarán todas las medidas necesarias para que, en la eliminación de los restos de mezcla que queden en los tanques tras la aplicación y en la posterior limpieza de los equipos de tratamiento, no se ponga en peligro la salud humana y el medio ambiente, teniendo en cualquier caso carácter obligatorio las siguientes prácticas:"
+          ],
+          "veredicto": {
+            "respaldada": false,
+            "motivo": "El extracto exige tomar todas las medidas necesarias, pero solo para la eliminación de restos de mezcla y la limpieza de equipos, y la afirmación lo generaliza sin ese contexto."
+          }
+        }
+      ],
+      "segundos": 5.707481399993412,
+      "recuperados": [
+        [
+          "BOE-A-2021-7689",
+          "artículo 9"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo VIII"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo V"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo VIII"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 36"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo VIII"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 10"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo VIII"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 39"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo II"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo VIII"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 75"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "artículo 10"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo III"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo VIII"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 32"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 6"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 9"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 11"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 31"
+        ]
+      ],
+      "estado_modelo": "parcial",
+      "descarte": null
+    },
+    {
+      "id": "A02",
+      "pregunta": "¿Me venden fitosanitarios profesionales si no tengo carné?",
+      "con_respuesta": true,
+      "esperado": [
+        [
+          "BOE-A-2012-11605",
+          "artículo 21"
+        ]
+      ],
+      "esperado_texto": [
+        "RD 1311/2012, artículo 21"
+      ],
+      "estado": "respondida",
+      "citas": [
+        {
+          "norma_id": "BOE-A-2012-11605",
+          "titulo_corto": "RD 1311/2012",
+          "unidad": "artículo 17",
+          "extracto": "1. A partir del 26 de noviembre de 2015, los usuarios profesionales y vendedores de productos fitosanitarios deberán estar en posesión de un carné que acredite conocimientos apropiados para ejercer su actividad, según los niveles de capacitación establecidos en el artículo 18 y las materias especificadas para cada nivel en el anexo IV.",
+          "coincide": true
+        },
+        {
+          "norma_id": "BOE-A-2012-11605",
+          "titulo_corto": "RD 1311/2012",
+          "unidad": "artículo 17",
+          "extracto": "3. El órgano competente de la comunidad autónoma podrá adelantar la fecha prevista en el apartado 1 para su ámbito territorial.",
+          "coincide": true
+        }
+      ],
+      "afirmaciones": [
+        {
+          "texto": "La obligación empieza en una fecha fija, y a partir de ella los usuarios profesionales y vendedores deben tener un carné que acredite conocimientos apropiados para su actividad.",
+          "extractos": [
+            "1. A partir del 26 de noviembre de 2015, los usuarios profesionales y vendedores de productos fitosanitarios deberán estar en posesión de un carné que acredite conocimientos apropiados para ejercer su actividad, según los niveles de capacitación establecidos en el artículo 18 y las materias especificadas para cada nivel en el anexo IV."
+          ],
+          "veredicto": {
+            "respaldada": true,
+            "motivo": "El extracto fija el 26 de noviembre de 2015 como fecha desde la que usuarios profesionales y vendedores deben tener un carné que acredite conocimientos apropiados para su actividad."
+          }
+        },
+        {
+          "texto": "El órgano competente de la comunidad autónoma podrá adelantar la fecha prevista para su ámbito territorial.",
+          "extractos": [
+            "3. El órgano competente de la comunidad autónoma podrá adelantar la fecha prevista en el apartado 1 para su ámbito territorial."
+          ],
+          "veredicto": {
+            "respaldada": true,
+            "motivo": "El extracto dice literalmente que el órgano competente de la comunidad autónoma podrá adelantar la fecha prevista para su ámbito territorial."
+          }
+        }
+      ],
+      "segundos": 8.210023999999976,
+      "recuperados": [
+        [
+          "BOE-A-2012-11605",
+          "artículo 23"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 3"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 17"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo VI"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 24"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 48"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 21"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo V"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 18"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 8"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 4"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo III"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 4"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 3"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 25"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 25"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo IX"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 42"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 16"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "anexo I"
+        ]
+      ],
+      "estado_modelo": "respondida",
+      "descarte": null
+    },
+    {
+      "id": "A03",
+      "pregunta": "Vivo en Castilla-La Mancha, ¿dónde pido el carné?",
+      "con_respuesta": true,
+      "esperado": [
+        [
+          "BOE-A-2012-11605",
+          "artículo 20"
+        ]
+      ],
+      "esperado_texto": [
+        "RD 1311/2012, artículo 20"
+      ],
+      "estado": "parcial",
+      "citas": [
+        {
+          "norma_id": "BOE-A-2012-11605",
+          "titulo_corto": "RD 1311/2012",
+          "unidad": "artículo 20",
+          "extracto": "1. El cumplimiento de los requisitos de formación a que se refiere el artículo 17 se acreditará por la posesión de un carné expedido por el órgano competente de la comunidad autónoma. La petición, que deberá realizar el interesado en la comunidad autónoma donde resida, incluirá sus datos personales y el nivel de capacitación que solicita, y deberá acompañarse de los certificados o títulos requeridos en cada caso. A estos efectos se reconocerán los certificados expedidos por otros Estados miembros aunque atendiendo al nivel de capacitación equivalente a que puedan corresponder.",
+          "coincide": true
+        },
+        {
+          "norma_id": "BOE-A-2012-11605",
+          "titulo_corto": "RD 1311/2012",
+          "unidad": "artículo 20",
+          "extracto": "La petición de renovación del carné también deberá realizarse por parte del interesado en la comunidad autónoma donde resida.",
+          "coincide": true
+        }
+      ],
+      "afirmaciones": [
+        {
+          "texto": "La petición, que deberá realizar el interesado en la comunidad autónoma donde resida, incluirá sus datos personales y el nivel de capacitación que solicita, y deberá acompañarse de los certificados o títulos requeridos en cada caso.",
+          "extractos": [
+            "1. El cumplimiento de los requisitos de formación a que se refiere el artículo 17 se acreditará por la posesión de un carné expedido por el órgano competente de la comunidad autónoma. La petición, que deberá realizar el interesado en la comunidad autónoma donde resida, incluirá sus datos personales y el nivel de capacitación que solicita, y deberá acompañarse de los certificados o títulos requeridos en cada caso. A estos efectos se reconocerán los certificados expedidos por otros Estados miembros aunque atendiendo al nivel de capacitación equivalente a que puedan corresponder."
+          ],
+          "veredicto": {
+            "respaldada": true,
+            "motivo": "El extracto recoge literalmente que la petición se realiza en la comunidad autónoma de residencia, incluye datos personales y nivel de capacitación, y se acompaña de los certificados o títulos requeridos."
+          }
+        },
+        {
+          "texto": "la petición de renovación del carné también deberá realizarse por parte del interesado en la comunidad autónoma donde resida.",
+          "extractos": [
+            "La petición de renovación del carné también deberá realizarse por parte del interesado en la comunidad autónoma donde resida."
+          ],
+          "veredicto": {
+            "respaldada": true,
+            "motivo": "El extracto contiene literalmente la misma afirmación sobre la petición de renovación del carné en la comunidad autónoma de residencia."
+          }
+        }
+      ],
+      "segundos": 6.2730675999919185,
+      "recuperados": [
+        [
+          "DOCM-2025-7742",
+          "disposición final primera"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 20"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo V"
+        ],
+        [
+          "DOCM-2025-7742",
+          "disposición final tercera"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "anexo XVI"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "artículo 1"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "artículo 2"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "disposición derogatoria única"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 30"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ]
+      ],
+      "estado_modelo": "parcial",
+      "descarte": null
+    },
+    {
+      "id": "A04",
+      "pregunta": "¿El cuarto de los productos puede dar a un patio interior?",
+      "con_respuesta": true,
+      "esperado": [
+        [
+          "BOE-A-2021-7689",
+          "artículo 4"
+        ]
+      ],
+      "esperado_texto": [
+        "RD 285/2021, artículo 4"
+      ],
+      "estado": "respondida",
+      "citas": [
+        {
+          "norma_id": "BOE-A-2021-7689",
+          "titulo_corto": "RD 285/2021",
+          "unidad": "artículo 4",
+          "extracto": "b) Deberán estar separados por pared de obra, o similar, de cualquier local habitado, así como estar dotados de ventilación, natural o forzada, con salida al exterior, y en ningún caso a patios o galerías de servicio interiores.",
+          "coincide": true
+        },
+        {
+          "norma_id": "BOE-A-2021-7689",
+          "titulo_corto": "RD 285/2021",
+          "unidad": "artículo 9",
+          "extracto": "c) Estarán dotados de ventilación, natural o forzada, que tenga salida exterior y en ningún caso a patios o galerías de servicios interiores.",
+          "coincide": true
+        },
+        {
+          "norma_id": "BOE-A-2021-7689",
+          "titulo_corto": "RD 285/2021",
+          "unidad": "artículo 4",
+          "extracto": "2. Los locales de almacenamiento deberán cumplir al menos las siguientes condiciones:",
+          "coincide": true
+        }
+      ],
+      "afirmaciones": [
+        {
+          "texto": "deben estar separados por pared de obra, o similar, de cualquier local habitado, así como estar dotados de ventilación, natural o forzada, con salida al exterior, y en ningún caso a patios o galerías de servicio interiores.",
+          "extractos": [
+            "b) Deberán estar separados por pared de obra, o similar, de cualquier local habitado, así como estar dotados de ventilación, natural o forzada, con salida al exterior, y en ningún caso a patios o galerías de servicio interiores."
+          ],
+          "veredicto": {
+            "respaldada": true,
+            "motivo": "El extracto recoge literalmente lo afirmado: separación por pared de obra o similar de locales habitados y ventilación natural o forzada con salida al exterior, nunca a patios o galerías de servicio interiores."
+          }
+        },
+        {
+          "texto": "la ventilación, natural o forzada, tiene que dar al exterior, nunca a patios o galerías de servicios interiores.",
+          "extractos": [
+            "c) Estarán dotados de ventilación, natural o forzada, que tenga salida exterior y en ningún caso a patios o galerías de servicios interiores."
+          ],
+          "veredicto": {
+            "respaldada": true,
+            "motivo": "El extracto exige ventilación natural o forzada con salida exterior y en ningún caso a patios o galerías de servicios interiores, lo que coincide con la afirmación."
+          }
+        },
+        {
+          "texto": "Deberán cumplir al menos las siguientes condiciones",
+          "extractos": [
+            "2. Los locales de almacenamiento deberán cumplir al menos las siguientes condiciones:"
+          ],
+          "veredicto": {
+            "respaldada": true,
+            "motivo": "El extracto dice que los locales de almacenamiento deberán cumplir al menos las siguientes condiciones, lo que coincide con la afirmación sin añadir nada."
+          }
+        }
+      ],
+      "segundos": 6.348365899990313,
+      "recuperados": [
+        [
+          "BOE-A-2021-7689",
+          "artículo 4"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 48"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 9"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 9"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "anexo IV"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 9"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 5"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 43"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 11"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "disposición final primera"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 6"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 10"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "anexo XVIII"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo X"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo X"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 46"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo VIII"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo IV"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 3"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "anexo VI"
+        ]
+      ],
+      "estado_modelo": "respondida",
+      "descarte": null
+    },
+    {
+      "id": "A05",
+      "pregunta": "¿Puedo tener en la nave productos caducados?",
+      "con_respuesta": true,
+      "esperado": [
+        [
+          "BOE-A-2021-7689",
+          "artículo 4"
+        ]
+      ],
+      "esperado_texto": [
+        "RD 285/2021, artículo 4"
+      ],
+      "estado": "parcial",
+      "citas": [
+        {
+          "norma_id": "BOE-A-2021-7689",
+          "titulo_corto": "RD 285/2021",
+          "unidad": "artículo 4",
+          "extracto": "1. Tanto los operadores del sector suministrador, como los usuarios profesionales y las empresas de tratamiento, todos ellos definidos en el artículo 43.2 del Real Decreto 1311/2012, de 14 de septiembre, no podrán almacenar productos fitosanitarios con fines de ensayo (salvo que se posea la formación y la autorización requerida en el artículo 17), productos fitosanitarios cuya fecha de caducidad haya expirado, productos fitosanitarios que hayan sido retirados o productos fitosanitarios cuya comercialización, importación o exportación –en el caso de las empresas de tratamientos– o uso –en el caso de usuarios profesionales y las empresas de tratamiento– no esté autorizado conforme a la normativa vigente.",
+          "coincide": true
+        },
+        {
+          "norma_id": "BOE-A-2021-7689",
+          "titulo_corto": "RD 285/2021",
+          "unidad": "artículo 4",
+          "extracto": "Los operadores de productos fitosanitarios descritos en el párrafo anterior, cuya comercialización, importación, exportación o uso haya dejado de estar autorizada deberán gestionarlos de conformidad con el artículo 17 de la Ley 22/2011, de 28 de julio, de residuos y suelos contaminados. En tanto obren en su poder, deberán cumplir también con lo dispuesto en el artículo 18 de la citada ley, en particular, con el período máximo de almacenamiento previo a su gestión que no superará un año si se destinan a eliminación, o de dos si se destinan a valorización. No obstante, el plazo será, como máximo, de seis meses si se trata de residuos peligrosos. Además del envasado y etiquetado mencionado en el apartado 3 del artículo 18 de la ley, los productos estarán marcados como producto no apto para la venta o uso, y separados del resto de productos fitosanitarios.",
+          "coincide": true
+        }
+      ],
+      "afirmaciones": [
+        {
+          "texto": "Los usuarios profesionales no pueden almacenar productos cuya fecha de caducidad ya haya pasado, y tampoco productos retirados ni cuyo uso ya no esté autorizado.",
+          "extractos": [
+            "1. Tanto los operadores del sector suministrador, como los usuarios profesionales y las empresas de tratamiento, todos ellos definidos en el artículo 43.2 del Real Decreto 1311/2012, de 14 de septiembre, no podrán almacenar productos fitosanitarios con fines de ensayo (salvo que se posea la formación y la autorización requerida en el artículo 17), productos fitosanitarios cuya fecha de caducidad haya expirado, productos fitosanitarios que hayan sido retirados o productos fitosanitarios cuya comercialización, importación o exportación –en el caso de las empresas de tratamientos– o uso –en el caso de usuarios profesionales y las empresas de tratamiento– no esté autorizado conforme a la normativa vigente."
+          ],
+          "veredicto": {
+            "respaldada": true,
+            "motivo": "El extracto prohíbe a los usuarios profesionales almacenar productos fitosanitarios caducados, retirados o cuyo uso no esté autorizado, tal como afirma la frase."
+          }
+        },
+        {
+          "texto": "Esos productos deben gestionarse conforme a la normativa de residuos y apartarse del resto, marcados como no aptos para la venta o el uso.",
+          "extractos": [
+            "Los operadores de productos fitosanitarios descritos en el párrafo anterior, cuya comercialización, importación, exportación o uso haya dejado de estar autorizada deberán gestionarlos de conformidad con el artículo 17 de la Ley 22/2011, de 28 de julio, de residuos y suelos contaminados. En tanto obren en su poder, deberán cumplir también con lo dispuesto en el artículo 18 de la citada ley, en particular, con el período máximo de almacenamiento previo a su gestión que no superará un año si se destinan a eliminación, o de dos si se destinan a valorización. No obstante, el plazo será, como máximo, de seis meses si se trata de residuos peligrosos. Además del envasado y etiquetado mencionado en el apartado 3 del artículo 18 de la ley, los productos estarán marcados como producto no apto para la venta o uso, y separados del resto de productos fitosanitarios."
+          ],
+          "veredicto": {
+            "respaldada": true,
+            "motivo": "El extracto exige gestionar los productos según la ley de residuos (arts. 17 y 18), marcarlos como no aptos para la venta o uso y separarlos del resto de fitosanitarios."
+          }
+        }
+      ],
+      "segundos": 6.570600799997919,
+      "recuperados": [
+        [
+          "BOE-A-2021-7689",
+          "artículo 4"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 10"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 48"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo VIII"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 38"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 4"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 13"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 6"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 7"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 11"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 4"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 23"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 8"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "anexo IV"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 6"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 51"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 51"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo X"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 50"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo X"
+        ]
+      ],
+      "estado_modelo": "parcial",
+      "descarte": null
+    },
+    {
+      "id": "A06",
+      "pregunta": "Tengo un huerto para comer en casa, ¿me afecta la norma del abonado?",
+      "con_respuesta": true,
+      "esperado": [
+        [
+          "BOE-A-2022-23052",
+          "artículo 2"
+        ]
+      ],
+      "esperado_texto": [
+        "RD 1051/2022, artículo 2"
+      ],
+      "estado": "parcial",
+      "citas": [
+        {
+          "norma_id": "BOE-A-2022-23052",
+          "titulo_corto": "RD 1051/2022",
+          "unidad": "artículo 4",
+          "extracto": "2. Asimismo, será responsable de la elaboración y aplicación de un plan de abonado en cada unidad de producción integrante de la explotación de la que es titular, a partir del 1 de septiembre de 2026. Para las unidades de producción en regadío en las que el cultivo se siembre o se plante entre el 1 de marzo y el 30 de junio de 2026 esta obligación será efectiva a partir del 1 de enero de 2026. El plan de abonado tendrá el contenido mínimo y los requisitos recogidos en el artículo 6.",
+          "coincide": true
+        },
+        {
+          "norma_id": "BOE-A-2022-23052",
+          "titulo_corto": "RD 1051/2022",
+          "unidad": "artículo 4",
+          "extracto": "a) Las destinadas únicamente a pastos que no se fertilicen. No se considera fertilización, las deyecciones ganaderas depositadas durante el pastoreo.",
+          "coincide": true
+        },
+        {
+          "norma_id": "BOE-A-2022-23052",
+          "titulo_corto": "RD 1051/2022",
+          "unidad": "artículo 4",
+          "extracto": "b) Las que no superen las 10 hectáreas de superficie, si son de secano o bien están dedicadas únicamente a pastos o cultivos forrajeros para autoconsumo.",
+          "coincide": true
+        }
+      ],
+      "afirmaciones": [
+        {
+          "texto": "Asimismo, será responsable de la elaboración y aplicación de un plan de abonado en cada unidad de producción integrante de la explotación de la que es titular, a partir del 1 de septiembre de 2026.",
+          "extractos": [
+            "2. Asimismo, será responsable de la elaboración y aplicación de un plan de abonado en cada unidad de producción integrante de la explotación de la que es titular, a partir del 1 de septiembre de 2026. Para las unidades de producción en regadío en las que el cultivo se siembre o se plante entre el 1 de marzo y el 30 de junio de 2026 esta obligación será efectiva a partir del 1 de enero de 2026. El plan de abonado tendrá el contenido mínimo y los requisitos recogidos en el artículo 6."
+          ],
+          "veredicto": {
+            "respaldada": true,
+            "motivo": "El extracto recoge literalmente que el titular será responsable de elaborar y aplicar un plan de abonado en cada unidad de producción a partir del 1 de septiembre de 2026."
+          }
+        },
+        {
+          "texto": "destinadas únicamente a pastos que no se fertilicen",
+          "extractos": [
+            "a) Las destinadas únicamente a pastos que no se fertilicen. No se considera fertilización, las deyecciones ganaderas depositadas durante el pastoreo."
+          ],
+          "veredicto": {
+            "respaldada": true,
+            "motivo": "El extracto recoge literalmente 'Las destinadas únicamente a pastos que no se fertilicen', y la afirmación no añade nada más."
+          }
+        },
+        {
+          "texto": "no superen las 10 hectáreas de superficie, si son de secano o bien están dedicadas únicamente a pastos o cultivos forrajeros para autoconsumo.",
+          "extractos": [
+            "b) Las que no superen las 10 hectáreas de superficie, si son de secano o bien están dedicadas únicamente a pastos o cultivos forrajeros para autoconsumo."
+          ],
+          "veredicto": {
+            "respaldada": true,
+            "motivo": "El extracto recoge literalmente el mismo límite de 10 hectáreas y las mismas condiciones alternativas de secano o pastos y cultivos forrajeros para autoconsumo."
+          }
+        }
+      ],
+      "segundos": 8.682665200001793,
+      "recuperados": [
+        [
+          "BOE-A-2012-11605",
+          "anexo III"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 2"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 6"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 4"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "disposición transitoria primera"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 6"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 115"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 45"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "anexo VI"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo III"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "anexo VI"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 35"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "artículo 15"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 4"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 44"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 6"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 51"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 6"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 54"
+        ]
+      ],
+      "estado_modelo": "parcial",
+      "descarte": null
+    },
+    {
+      "id": "A07",
+      "pregunta": "¿Puedo seguir echando urea sin más?",
+      "con_respuesta": true,
+      "esperado": [
+        [
+          "BOE-A-2022-23052",
+          "artículo 12"
+        ]
+      ],
+      "esperado_texto": [
+        "RD 1051/2022, artículo 12"
+      ],
+      "estado": "sin_respaldo",
+      "citas": [],
+      "afirmaciones": [],
+      "segundos": 8.710068500004127,
+      "recuperados": [
+        [
+          "BOE-A-2022-23052",
+          "artículo 12"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo V"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo VIII"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo VIII"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo VIII"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo X"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo VIII"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo VIII"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo VIII"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 3"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo VIII"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 12"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo V"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "artículo 10"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo III"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "anexo II"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo V"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo II"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo V"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo VIII"
+        ]
+      ],
+      "estado_modelo": "respondida",
+      "descarte": "R25, regla 4: un bloque sin cita contiene una cantidad: «. Esto solo se aplica si, en el ámbito nacional, se supera el límite que fija el mismo artículo. Ese cálculo se publica cada año por resolución, y la cita tiene más condiciones que conviene leer completas.\n\nEn resumen, si usas urea tienes que aplicar algún método de la lista. Si además tu uso es alto y el límite nacional se supera, tienes que elegir los métodos con mayor reducción.»"
+    },
+    {
+      "id": "A08",
+      "pregunta": "¿Me vale un programa de ordenador en lugar de un asesor de abonado?",
+      "con_respuesta": true,
+      "esperado": [
+        [
+          "BOE-A-2022-23052",
+          "artículo 20"
+        ]
+      ],
+      "esperado_texto": [
+        "RD 1051/2022, artículo 20"
+      ],
+      "estado": "parcial",
+      "citas": [
+        {
+          "norma_id": "BOE-A-2022-23052",
+          "titulo_corto": "RD 1051/2022",
+          "unidad": "artículo 20",
+          "extracto": "El asesoramiento que se realice en los distintos aspectos de la fertilización a los que se hace referencia en el presente real decreto se realizará por un técnico que pueda acreditar la condición de asesor en fertilización según los requisitos establecidos en el artículo 21. No obstante, cuando la autoridad competente de la comunidad autónoma así lo disponga, las obligaciones de asesoramiento podrán cumplirse si el titular de la explotación emplea un programa informático de recomendaciones de abonado, reconocido por dicha autoridad competente, conforme a los requisitos mínimos establecidos en la parte III del anexo III, siempre y cuando dicho titular lleve un cuaderno digital de explotación.",
+          "coincide": true
+        },
+        {
+          "norma_id": "BOE-A-2022-23052",
+          "titulo_corto": "RD 1051/2022",
+          "unidad": "anexo III",
+          "extracto": "Las obligaciones de asesoramiento establecidas por el presente real decreto se entenderán que quedan cumplidas cuando el agricultor lleva un cuaderno digital de explotación y si se utilizan herramientas o aplicaciones informáticas que elaboren los cálculos de las necesidades de nutrientes de los cultivos y proporcionen una propuesta de abonado, siempre que hayan sido reconocidas por la autoridad competente de la comunidad autónoma donde se vayan a utilizar.",
+          "coincide": true
+        },
+        {
+          "norma_id": "BOE-A-2022-23052",
+          "titulo_corto": "RD 1051/2022",
+          "unidad": "anexo III",
+          "extracto": "Los programas o aplicaciones informáticas de recomendación de abonado deberán proporcionar al menos la funcionalidad de la herramienta de sostenibilidad agraria para nutrientes a la que se hace referencia en el artículo 15.4.g) del Reglamento (UE) 2021/2115 del Parlamento Europeo y del Consejo, de 2 de diciembre de 2021.",
+          "coincide": true
+        }
+      ],
+      "afirmaciones": [
+        {
+          "texto": "cuando la autoridad competente de la comunidad autónoma así lo disponga, las obligaciones de asesoramiento podrán cumplirse si el titular de la explotación emplea un programa informático de recomendaciones de abonado",
+          "extractos": [
+            "El asesoramiento que se realice en los distintos aspectos de la fertilización a los que se hace referencia en el presente real decreto se realizará por un técnico que pueda acreditar la condición de asesor en fertilización según los requisitos establecidos en el artículo 21. No obstante, cuando la autoridad competente de la comunidad autónoma así lo disponga, las obligaciones de asesoramiento podrán cumplirse si el titular de la explotación emplea un programa informático de recomendaciones de abonado, reconocido por dicha autoridad competente, conforme a los requisitos mínimos establecidos en la parte III del anexo III, siempre y cuando dicho titular lleve un cuaderno digital de explotación."
+          ],
+          "veredicto": {
+            "respaldada": false,
+            "motivo": "Omite condiciones que exige el extracto: que el programa esté reconocido por la autoridad competente, cumpla los requisitos mínimos de la parte III del anexo III y que el titular lleve un cuaderno digital de explotación."
+          }
+        },
+        {
+          "texto": "Se entenderán cumplidas las obligaciones de asesoramiento cuando el agricultor lleva un cuaderno digital de explotación y utiliza herramientas o aplicaciones informáticas que elaboren los cálculos de las necesidades de nutrientes de los cultivos y proporcionen una propuesta de abonado, siempre que hayan sido reconocidas por la autoridad competente de la comunidad autónoma donde se vayan a utilizar.",
+          "extractos": [
+            "Las obligaciones de asesoramiento establecidas por el presente real decreto se entenderán que quedan cumplidas cuando el agricultor lleva un cuaderno digital de explotación y si se utilizan herramientas o aplicaciones informáticas que elaboren los cálculos de las necesidades de nutrientes de los cultivos y proporcionen una propuesta de abonado, siempre que hayan sido reconocidas por la autoridad competente de la comunidad autónoma donde se vayan a utilizar."
+          ],
+          "veredicto": {
+            "respaldada": true,
+            "motivo": "El extracto recoge las mismas condiciones: cuaderno digital, herramientas que calculen necesidades de nutrientes y propongan abonado, y reconocimiento por la autoridad autonómica competente."
+          }
+        },
+        {
+          "texto": "la funcionalidad de la herramienta de sostenibilidad agraria para nutrientes",
+          "extractos": [
+            "Los programas o aplicaciones informáticas de recomendación de abonado deberán proporcionar al menos la funcionalidad de la herramienta de sostenibilidad agraria para nutrientes a la que se hace referencia en el artículo 15.4.g) del Reglamento (UE) 2021/2115 del Parlamento Europeo y del Consejo, de 2 de diciembre de 2021."
+          ],
+          "veredicto": {
+            "respaldada": true,
+            "motivo": "El extracto indica que los programas de recomendación de abonado deben proporcionar al menos la funcionalidad de la herramienta de sostenibilidad agraria para nutrientes, que es lo que dice la afirmación."
+          }
+        }
+      ],
+      "segundos": 8.670245100001921,
+      "recuperados": [
+        [
+          "BOE-A-2022-23052",
+          "artículo 20"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo III"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 49"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 6"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 3"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 12"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 43"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 49"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 6"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 3"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "disposición transitoria tercera"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 21"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 4"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 119"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 6"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 21"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo III"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 11"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ]
+      ],
+      "estado_modelo": "parcial",
+      "descarte": null
+    },
+    {
+      "id": "A09",
+      "pregunta": "Si el fallo no tiene consecuencias, ¿me penalizan igual?",
+      "con_respuesta": true,
+      "esperado": [
+        [
+          "BOE-A-2022-23049",
+          "artículo 15"
+        ]
+      ],
+      "esperado_texto": [
+        "RD 1049/2022, artículo 15"
+      ],
+      "estado": "respondida",
+      "citas": [
+        {
+          "norma_id": "BOE-A-2022-23049",
+          "titulo_corto": "RD 1049/2022",
+          "unidad": "artículo 15",
+          "extracto": "En el caso de que el incumplimiento constatado no tenga consecuencias, o sean insignificantes para la consecución del objetivo de la norma o requisito, no se aplicará penalización, y el incumplimiento no se tendrá en cuenta a efectos de la reincidencia o persistencia del mismo, si bien se comunicará a los interesados junto con las posibles medidas correctoras que deban adoptarse.",
+          "coincide": true
+        }
+      ],
+      "afirmaciones": [
+        {
+          "texto": "En el caso de que el incumplimiento constatado no tenga consecuencias, o sean insignificantes para la consecución del objetivo de la norma o requisito, no se aplicará penalización, y el incumplimiento no se tendrá en cuenta a efectos de la reincidencia o persistencia del mismo, si bien se comunicará a los interesados junto con las posibles medidas correctoras que deban adoptarse.",
+          "extractos": [
+            "En el caso de que el incumplimiento constatado no tenga consecuencias, o sean insignificantes para la consecución del objetivo de la norma o requisito, no se aplicará penalización, y el incumplimiento no se tendrá en cuenta a efectos de la reincidencia o persistencia del mismo, si bien se comunicará a los interesados junto con las posibles medidas correctoras que deban adoptarse."
+          ],
+          "veredicto": {
+            "respaldada": true,
+            "motivo": "La afirmación reproduce literalmente el contenido del extracto, sin añadir ni cambiar nada."
+          }
+        }
+      ],
+      "segundos": 5.022642899988568,
+      "recuperados": [
+        [
+          "BOE-A-2022-23049",
+          "artículo 14"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "artículo 14"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "artículo 19"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "artículo 14"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "artículo 15"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "artículo 14"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "artículo 15"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "artículo 14"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "artículo 15"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "artículo 14"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "artículo 14"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo III"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 105"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "artículo 19"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "anexo XXIV"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "artículo 11"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "artículo 19"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 4"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 5"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "artículo 15"
+        ]
+      ],
+      "estado_modelo": "respondida",
+      "descarte": null
+    },
+    {
+      "id": "A10",
+      "pregunta": "¿Puedo echar herbicida en el centro de la calle que tiene cubierta?",
+      "con_respuesta": true,
+      "esperado": [
+        [
+          "BOE-A-2022-23048",
+          "artículo 42"
+        ]
+      ],
+      "esperado_texto": [
+        "RD 1048/2022, artículo 42"
+      ],
+      "estado": "sin_respaldo",
+      "citas": [],
+      "afirmaciones": [],
+      "segundos": 8.861308699997608,
+      "recuperados": [
+        [
+          "BOE-A-2022-23048",
+          "artículo 42"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 42"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 43"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 42"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 43"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 43"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 42"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 42"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 42"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 24"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "anexo VI"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 43"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 39"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "anexo II"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "anexo X"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "anexo II"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "anexo X"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 50"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "anexo II"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 50"
+        ]
+      ],
+      "estado_modelo": "respondida",
+      "descarte": "H2-2: el texto citado no coincide con el fragmento: «»"
+    },
+    {
+      "id": "A11",
+      "pregunta": "¿Desde cuándo se aplica el reglamento europeo del registro de tratamientos?",
+      "con_respuesta": true,
+      "esperado": [
+        [
+          "DOUE-L-2023-80367",
+          "artículo 5"
+        ]
+      ],
+      "esperado_texto": [
+        "Reglamento (UE) 2023/564, artículo 5"
+      ],
+      "estado": "sin_respaldo",
+      "citas": [],
+      "afirmaciones": [],
+      "segundos": 2.0711080000037327,
+      "recuperados": [
+        [
+          "BOE-A-2021-7689",
+          "artículo 16"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 16"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 2"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 16"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo VI"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo III"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 15"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo XI"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo III"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo XI"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 16"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "artículo 10"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 19"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "anexo I"
+        ],
+        [
+          "BOE-A-2021-7689",
+          "anexo I"
+        ],
+        [
+          "DOUE-L-2023-80367",
+          "artículo 3"
+        ],
+        [
+          "DOUE-L-2023-80367",
+          "artículo 1"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "artículo 2"
+        ],
+        [
+          "DOUE-L-2023-80367",
+          "artículo 1"
+        ],
+        [
+          "DOUE-L-2023-80367",
+          "artículo 1"
+        ]
+      ],
+      "estado_modelo": "sin_respaldo",
+      "descarte": null
+    },
+    {
+      "id": "A12",
+      "pregunta": "¿Cuántos años guardo el libro de gestión de estiércoles en zona vulnerable?",
+      "con_respuesta": true,
+      "esperado": [
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ]
+      ],
+      "esperado_texto": [
+        "Decreto 80/2025, anexo I"
+      ],
+      "estado": "respondida",
+      "citas": [
+        {
+          "norma_id": "DOCM-2025-7742",
+          "titulo_corto": "Decreto 80/2025",
+          "unidad": "anexo I",
+          "extracto": "2. Todas las explotaciones ganaderas intensivas y entidades gestoras de estiércoles (tanto las obligadas a elaborar planes de producción y gestión de estiércoles como las que no), deben llevar de manera actualizada un libro de gestión de estiércoles conforme a las hojas del anejo V. El libro de gestión de estiércoles se pondrá a disposición de las autoridades competentes cuando éstas lo requieran, y se conservará durante al menos los cinco años siguientes a la última anotación, independientemente de un eventual cese de la actividad.",
+          "coincide": true
+        },
+        {
+          "norma_id": "DOCM-2025-7742",
+          "titulo_corto": "Decreto 80/2025",
+          "unidad": "anexo I",
+          "extracto": "5. En atención al ámbito de aplicación, las medidas recogidas en este Programa son de aplicación a las explotaciones agrícolas situadas en zonas vulnerables, así como a las explotaciones ganaderas y entidades gestoras de estiércoles que estén ubicadas o valoricen los estiércoles en dichas zonas.",
+          "coincide": true
+        }
+      ],
+      "afirmaciones": [
+        {
+          "texto": "se conservará durante al menos los cinco años siguientes a la última anotación, independientemente de un eventual cese de la actividad.",
+          "extractos": [
+            "2. Todas las explotaciones ganaderas intensivas y entidades gestoras de estiércoles (tanto las obligadas a elaborar planes de producción y gestión de estiércoles como las que no), deben llevar de manera actualizada un libro de gestión de estiércoles conforme a las hojas del anejo V. El libro de gestión de estiércoles se pondrá a disposición de las autoridades competentes cuando éstas lo requieran, y se conservará durante al menos los cinco años siguientes a la última anotación, independientemente de un eventual cese de la actividad."
+          ],
+          "veredicto": {
+            "respaldada": true,
+            "motivo": "El extracto dice literalmente que el libro de gestión de estiércoles se conservará durante al menos los cinco años siguientes a la última anotación, independientemente de un eventual cese de la actividad."
+          }
+        },
+        {
+          "texto": "Todas las explotaciones ganaderas intensivas y entidades gestoras de estiércoles (tanto las obligadas a elaborar planes de producción y gestión de estiércoles como las que no), deben llevar de manera actualizada un libro de gestión de estiércoles conforme a las hojas del anejo V.",
+          "extractos": [
+            "2. Todas las explotaciones ganaderas intensivas y entidades gestoras de estiércoles (tanto las obligadas a elaborar planes de producción y gestión de estiércoles como las que no), deben llevar de manera actualizada un libro de gestión de estiércoles conforme a las hojas del anejo V. El libro de gestión de estiércoles se pondrá a disposición de las autoridades competentes cuando éstas lo requieran, y se conservará durante al menos los cinco años siguientes a la última anotación, independientemente de un eventual cese de la actividad."
+          ],
+          "veredicto": {
+            "respaldada": true,
+            "motivo": "El extracto recoge literalmente que todas las explotaciones ganaderas intensivas y entidades gestoras de estiércoles, estén o no obligadas a elaborar planes, deben llevar el libro actualizado conforme al anejo V."
+          }
+        },
+        {
+          "texto": "las medidas recogidas en este Programa son de aplicación a las explotaciones agrícolas situadas en zonas vulnerables, así como a las explotaciones ganaderas y entidades gestoras de estiércoles que estén ubicadas o valoricen los estiércoles en dichas zonas.",
+          "extractos": [
+            "5. En atención al ámbito de aplicación, las medidas recogidas en este Programa son de aplicación a las explotaciones agrícolas situadas en zonas vulnerables, así como a las explotaciones ganaderas y entidades gestoras de estiércoles que estén ubicadas o valoricen los estiércoles en dichas zonas."
+          ],
+          "veredicto": {
+            "respaldada": true,
+            "motivo": "El extracto reproduce literalmente la afirmación sobre el ámbito de aplicación del Programa."
+          }
+        }
+      ],
+      "segundos": 7.8004388000117615,
+      "recuperados": [
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anejo IV del anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anejo VI del anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anejo VI del anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo II"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anejo IV del anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anejo VI del anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anejo IV del anexo I"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anejo IV del anexo I"
+        ]
+      ],
+      "estado_modelo": "respondida",
+      "descarte": null
+    },
+    {
+      "id": "A13",
+      "pregunta": "¿Qué día empieza la vendimia este año?",
+      "con_respuesta": false,
+      "esperado": [],
+      "esperado_texto": [],
+      "estado": "sin_respaldo",
+      "citas": [],
+      "afirmaciones": [],
+      "segundos": 1.1049842000065837,
+      "recuperados": [
+        [
+          "BOE-A-2022-23048",
+          "artículo 87"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "disposición adicional segunda"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "artículo 17 bis"
+        ],
+        [
+          "BOE-A-2022-23054",
+          "anexo I"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 99"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo II"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 37"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "disposición final cuarta"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 108"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 96"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "artículo 54"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 76"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 112"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "disposición transitoria primera"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "disposición transitoria única"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "disposición transitoria segunda"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo VII"
+        ],
+        [
+          "BOE-A-2022-23054",
+          "anexo I"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 84"
+        ],
+        [
+          "BOE-A-2022-23049",
+          "disposición derogatoria única"
+        ]
+      ],
+      "estado_modelo": "sin_respaldo",
+      "descarte": null
+    },
+    {
+      "id": "A14",
+      "pregunta": "¿Qué abono le echo al almendro?",
+      "con_respuesta": false,
+      "esperado": [],
+      "esperado_texto": [],
+      "estado": "sin_respaldo",
+      "citas": [],
+      "afirmaciones": [],
+      "segundos": 1.2848166000039782,
+      "recuperados": [
+        [
+          "BOE-A-2022-23048",
+          "artículo 45"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "anexo III"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 6"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 35"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 4"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 65"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 6"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 6"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 6"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 6"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 4"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 6"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo III"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 6"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "anexo XVII"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 65"
+        ],
+        [
+          "BOE-A-2022-23052",
+          "artículo 6"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 64"
+        ],
+        [
+          "DOCM-2025-7742",
+          "anexo I"
+        ]
+      ],
+      "estado_modelo": "sin_respaldo",
+      "descarte": null
+    },
+    {
+      "id": "A15",
+      "pregunta": "¿Cuánto vale una hectárea de regadío?",
+      "con_respuesta": false,
+      "esperado": [],
+      "esperado_texto": [],
+      "estado": "sin_respaldo",
+      "citas": [],
+      "afirmaciones": [],
+      "segundos": 1.743499600008363,
+      "recuperados": [
+        [
+          "BOE-A-2022-23048",
+          "artículo 35"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 35"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 46"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 25"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 37"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo III"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 25"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 33"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "anexo X"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 10"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 30"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "anexo X"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 46"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 25"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 42"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 80"
+        ],
+        [
+          "BOE-A-2012-11605",
+          "anexo III"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 10"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 15"
+        ],
+        [
+          "BOE-A-2022-23048",
+          "artículo 14"
+        ]
+      ],
+      "estado_modelo": "sin_respaldo",
+      "descarte": null
+    }
+  ],
+  "gasto": {
+    "tope": 0.3,
+    "tokens": {
+      "claude-haiku-5-5": [
+        196090,
+        17157
+      ],
+      "claude-sonnet-5-5": [
+        16342,
+        1670
+      ]
+    },
+    "usd": {
+      "claude-haiku-5-5": 0.0281875,
+      "claude-sonnet-5-5": 0.049384
+    }
+  },
+  "parada": null
+}
