@@ -102,6 +102,13 @@ evaluación de REQ-43**, y esas preguntas no formarán parte del conjunto final.
   primera pasada del conjunto de ajuste, el juez dio por no respaldadas 3 de 24 afirmaciones (SC-102 al 87,5 %), todas de A07 y A08, porque
   copiaban la frase de la norma cortando una condición o una alternativa (artículos 12 y 20 del RD 1051/2022). La cita era válida, pero el
   texto mostrado decía otra cosa. La validación de R25 no cambia.
+- **Vuelta atrás del 2026-12-15** (T-136, por la regla de decisión que el alumno fijó antes de la tercera pasada): se vuelve a la
+  instrucción anterior, sin el cambio de arriba. **Motivo**: sumando la segunda y la tercera pasada del conjunto de ajuste, con la
+  instrucción cambiada, el juez dio por respaldadas 37 de 44 afirmaciones (84,1 %, por debajo del 87,5 % que pedía la regla) y hubo
+  6 abstenciones en preguntas con respuesta (la regla admitía como mucho 5). Las afirmaciones de A07 y A08 que cortan condiciones o
+  alternativas quedan como **limitación conocida**. Los falsos positivos de la regla 4 de R25 (por ejemplo, «dos» en «en los dos
+  casos» o «cada año» en un texto sin cita) también quedan como limitación, para la memoria y para Próximos pasos: R25 no se toca
+  en esta funcionalidad.
 
 ## R25. Abstención y ámbito (REQ-32, REQ-34, REQ-38)
 
