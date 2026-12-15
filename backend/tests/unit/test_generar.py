@@ -210,6 +210,17 @@ def test_req38_la_instruccion_exige_los_marcadores_las_citas_y_no_obedecer_a_la_
     assert "instrucciones" in texto
 
 
+def test_req31_la_instruccion_pide_todas_las_condiciones_y_alternativas() -> None:
+    """REQ-31 (R24, cambio de T-136): una obligación, un permiso o una excepción se explica con
+    todas sus condiciones y alternativas; si son muchas, se dice que hay más y que están en la
+    cita (A07 y A08 del ajuste las cortaban)."""
+    texto = INSTRUCCION.lower()
+    assert "obligación, un permiso o una excepción" in texto
+    assert "todas sus condiciones y alternativas" in texto
+    assert "hay más condiciones" in texto
+    assert "se ven en la cita" in texto
+
+
 # --- La respuesta ---
 
 
