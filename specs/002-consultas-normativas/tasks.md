@@ -190,3 +190,15 @@ Corrección tras el punto de control de H9 (aprobado el 2026-12-14; R22, carga a
 
 Criterios de éxito: SC-101 → T-114 y T-137; SC-102 a SC-106 → T-137; SC-107 → punto de control H10; SC-108 → T-123, T-136 y T-137 (4,50 USD
 como máximo entre las tres, de los 5 comprados; la demo usa el resto).
+
+## Phase 12: Convergence
+
+Añadida por `/speckit-converge` el 2026-12-16 (T-138). Propuestas pendientes de la aprobación del alumno: no se implementan sin su permiso.
+
+- [ ] T-141 Arreglar la entrada desde la página de inicio: quien abre la PWA en «/» sin sesión ve Entrar y, al entrar, `navegar("/")` no
+  cambia la ruta, `App` no vuelve a leer la sesión y se queda en Entrar hasta recargar (`frontend/src/App.tsx`, carcasa de la 001, T-19).
+  Prueba primero en Vitest; la E2E de T-138 (`e2e/consultas.spec.ts`) tiene que pasar en el CI per REQ-30 (contradicts)
+- [ ] T-142 **Con permiso del alumno (gasta)**, recorrer en el entorno de Compose los escenarios de validación manual 1 a 11 del
+  [quickstart](quickstart.md) y anotar el resultado y el gasto per T-138 y SC-108 (partial)
+- [ ] T-143 **Con aprobación del alumno**, proponer la enmienda de la constitución que cierre TODO(METRICAS_RAG) con los criterios SC-101 a
+  SC-106 y SC-108 que fija la 002 per Constitution, Restricciones técnicas (partial)
