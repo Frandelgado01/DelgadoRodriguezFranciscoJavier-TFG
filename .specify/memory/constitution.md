@@ -1,23 +1,21 @@
 <!--
 Informe de impacto de sincronización
-- Versión: 1.1.1 → 2.0.0 (MAJOR: se redefinen los principios II y IV). Acuerdos de la tutoría anotada el
-  2026-11-09; enmienda aplicada por decisión del alumno.
-- Principios modificados:
-  - II. Humano en el bucle: el tutor da el visto bueno a la especificación y al plan de cada funcionalidad
-    antes de implementar (pendientes-tutor #16).
-  - IV. Conformidad normativa con fuente: el producto implementa solo el registro de tratamientos
-    fitosanitarios; fertilización, labores, cosechas y la exportación compatible con el SIEX pasan a "Próximos
-    pasos" (pendientes-tutor #18). El ámbito normativo incluye la normativa europea directamente aplicable,
-    como ya decía CLAUDE.md.
-- Secciones modificadas: Restricciones técnicas, "IA del producto" (resuelve TODO(PRESUPUESTO_RAG):
-  pendientes-tutor #14).
-- TODO pendientes: TODO(METRICAS_RAG) (plan de la 002).
-- Plantillas: .specify/templates/*.md ✅ sin cambios (la comprobación de constitución es genérica).
-- Documentos que la citan: specs/001-registro-tratamientos/plan.md ⚠ sigue citando v1.1.1; se revisará en la
-  próxima comprobación de constitución (antes de H2). La spec 001 ya trata la exportación SIEX como funcionalidad
-  posterior.
+- Versión: 2.0.0 → 2.1.0 (MINOR: se amplía de forma material la sección Restricciones técnicas). Enmienda
+  propuesta en T-143 de la 002 y aprobada por el alumno el 2026-12-16; no cambia ningún principio, así que según la
+  Gobernanza basta con su aprobación. Se informa al tutor en la petición de integración #2.
+- Principios modificados: ninguno.
+- Secciones modificadas: Restricciones técnicas, "Métricas del RAG" (resuelve TODO(METRICAS_RAG) con los criterios
+  SC-101 a SC-106 y SC-108 de la spec de la 002 y research R28; SC-107, de los plazos del listado de productos,
+  no es del RAG y queda fuera).
+- TODO pendientes: ninguno.
+- Enmiendas pendientes: la del principio IV para la 008 (MAJOR, necesita al tutor) parte de esta versión y será
+  2.1.0 → 3.0.0. El plan de la 008 se corregirá en su rama cuando se trabaje en ella.
+- Plantillas: .specify/templates/*.md ✅ sin cambios.
+- Documentos que la citan: specs/002-consultas-normativas/plan.md ⚠ cita v2.0.0; su comprobación de constitución
+  no cambia, porque la enmienda recoge lo que ya fija la 002.
 - Historial: 1.0.0 → 1.1.0 (2026-10-27, MINOR): umbrales de k6 y TODO(METRICAS_RAG). 1.1.0 → 1.1.1 (2026-10-27,
-  PATCH): límite de 3 intentos de corrección por tarea en el bucle de implementación.
+  PATCH): límite de 3 intentos de corrección por tarea en el bucle de implementación. 1.1.1 → 2.0.0 (2026-11-09,
+  MAJOR): principios II y IV y "IA del producto", acuerdos de la tutoría anotada el 2026-11-09.
 -->
 
 # Constitución del Cuaderno de Campo
@@ -115,8 +113,27 @@ Informe de impacto de sincronización
   menos del 1 % de peticiones fallidas (`http_req_failed: rate<0.01`); p95 < 500 ms al registrar un tratamiento;
   p95 < 300 ms en consultas y resto de peticiones. Son **umbrales iniciales** (plan 001, research R12) y se
   revisarán con las mediciones de la fase 7.
-- **Métricas del RAG:** TODO(METRICAS_RAG): las métricas mínimas de fidelidad y relevancia se fijan en el plan de
-  la funcionalidad 002 y se incorporan aquí por enmienda.
+- **Métricas del RAG:** las fija la funcionalidad 002 (criterios de éxito de su spec; research R28) y se miden
+  con un conjunto de preguntas de referencia versionado y revisado por el alumno, con un conjunto de ajuste y
+  otro final distintos (REQ-43). Umbrales iniciales:
+  - **Recuperación (SC-101):** en al menos el 90 % de las preguntas con respuesta, el artículo esperado está
+    entre los fragmentos recuperados.
+  - **Fidelidad (SC-102):** al menos el 90 % de las afirmaciones están respaldadas por el extracto citado, según
+    un modelo juez distinto del que genera; junto al resultado se informa del acuerdo del juez con el
+    etiquetado a mano del alumno.
+  - **Cita correcta (SC-103):** en al menos el 85 % de las preguntas con respuesta, se cita el artículo esperado.
+  - **Abstención (SC-104):** dice que no lo sabe en al menos 9 de cada 10 preguntas sin respuesta y en no más
+    del 10 % de las que la tienen.
+  - **Citas (SC-105):** el 100 % de las respuestas mostradas tiene al menos una cita, y el 100 % de los
+    fragmentos citados coincide con el corpus.
+  - **Tiempo (SC-106):** el 95 % de las respuestas llega en menos de 15 s con conexión.
+  - **Gasto (SC-108):** la evaluación y la demo caben en el límite de gasto de "IA del producto".
+
+  Son umbrales orientativos: con 40 preguntas, cada pregunta con respuesta pesa más de 3 puntos. El pipeline
+  mide SC-101 con el conjunto de ajuste en cada PR, sin llamar al modelo, y solo informa del resultado; lo que
+  llama al modelo se ejecuta a mano, con el visto bueno del alumno. El conjunto final se evalúa una sola vez y no
+  se usa para ajustar el sistema: un umbral no alcanzado se informa en la memoria y no se corrige a la vista de
+  ese resultado.
 - **CI/CD:** GitHub Actions; contenedores Docker.
 - **Despliegue:** local con Docker Compose y demo; sin despliegue público.
 - **Idioma:** artefactos, interfaz, commits y documentación en español.
@@ -150,4 +167,4 @@ Informe de impacto de sincronización
 - **Cumplimiento:** cada `plan.md` MUST superar la comprobación de constitución antes de generar tareas, y cada
   PR se revisa contra estos principios.
 
-**Versión**: 2.0.0 | **Ratificada**: 2026-10-23 | **Última enmienda**: 2026-11-09
+**Versión**: 2.1.0 | **Ratificada**: 2026-10-23 | **Última enmienda**: 2026-12-16

@@ -201,5 +201,5 @@ Añadida por `/speckit-converge` el 2026-12-16 (T-138). Propuestas pendientes de
 - [ ] T-142 **Con permiso del alumno (gasta)**, recorrer en el entorno de Compose los escenarios de validación manual 1 a 11 del
   [quickstart](quickstart.md) y anotar el resultado y el gasto per T-138 y SC-108 (partial). Los hace el alumno a mano con la guía del agente, con 0,10 USD como
   máximo; el escenario 7b (quitar la clave y reiniciar la API) se omite: lo cubren las pruebas automáticas (decisión del alumno, 2026-12-16)
-- [ ] T-143 **Con aprobación del alumno**, proponer la enmienda de la constitución que cierre TODO(METRICAS_RAG) con los criterios SC-101 a
+- [X] T-143 **Con aprobación del alumno**, proponer la enmienda de la constitución que cierre TODO(METRICAS_RAG) con los criterios SC-101 a
   SC-106 y SC-108 que fija la 002 per Constitution, Restricciones técnicas (partial)
