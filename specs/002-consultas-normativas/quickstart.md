@@ -1,25 +1,32 @@
 # Guía de validación: Consultas normativas con citas
 
-Parte del entorno de la 001 ([quickstart](../001-registro-tratamientos/quickstart.md)). Las órdenes exactas se confirman al implementar.
+Parte del entorno de la 001 ([quickstart](../001-registro-tratamientos/quickstart.md)). Órdenes revisadas en T-138 (2026-12-16) contra el código;
+los scripts se ejecutan desde `backend/` y leen `URL_BASE_DATOS` de `.env` con `--env-file`.
 
 ## Preparación
 
 1. En `.env`, `CUADERNO_CLAVE_ANTHROPIC` con la clave propia. Sin ella todo funciona salvo preguntar (503).
-2. `docker compose up -d --build`. La primera vez descarga el modelo (algo más de 1 GB) y comprueba su huella.
-3. Cargar el corpus: `uv run python scripts/cargar_corpus.py`.
+2. `docker compose up -d --build`. La primera vez, la construcción de la imagen de la API descarga el modelo (algo más de 1 GB) y
+   comprueba su huella SHA-256. Al arrancar, la API carga el modelo en segundo plano (T-139 y T-140): mientras carga, preguntar responde
+   503 («El asistente se está preparando. Vuelve a intentarlo en un minuto.») y no cuenta para el límite. Está listo cuando
+   `docker compose logs api` muestra «Modelo de búsqueda cargado en … s»; si no se puede cargar, muestra «Sin modelo de búsqueda: …».
+3. Cargar el corpus, desde `backend/`: `uv run --env-file ../.env python scripts/cargar_corpus.py`.
 4. Descargar del MAPA («Resúmenes» → «Listado completo de Productos Autorizados para el Cuaderno de Explotaciones Agrarias») e importarlo:
-   `uv run python scripts/importar_productos.py <fichero> --fecha AAAA-MM-DD`, con la fecha del listado, que el fichero no trae.
+   `uv run --env-file ../.env python scripts/importar_productos.py <fichero.json> --fecha AAAA-MM-DD`, desde `backend/`, con la fecha
+   del listado, que el fichero no trae.
+5. Entrar en https://localhost/entrar. **Fallo conocido (T-138, pendiente de decidir)**: si se entra desde la página de inicio
+   (https://localhost/, sin sesión), tras entrar se sigue viendo Entrar hasta recargar la página.
 
 ## Pruebas automáticas
 
 | Qué | Dónde | ¿Gasta? |
 | --- | --- | --- |
-| Fuentes, fragmentación, búsqueda, validación y límite | `backend/tests` (pytest) | No |
+| Fuentes, fragmentación, búsqueda, validación, límite y carga del modelo | `backend/tests` (pytest; `uv run pytest`) | No |
 | Contrato | `backend/tests/contract` | No |
-| SC-101 con la instantánea | pytest, en cada PR | No |
-| Páginas | `frontend/tests` (Vitest) | No |
-| E2E mínima con respuestas simuladas | `e2e/` (Playwright) | No |
-| Evaluación completa (SC-101 a SC-106) | `uv run python scripts/evaluar.py` | **Sí: pedir permiso al alumno** |
+| SC-101 con la instantánea y el conjunto de ajuste | `uv run python scripts/evaluar.py --conjunto ajuste` (paso del CI en cada PR) | No |
+| Páginas | `frontend/tests` (Vitest; `npm test`) | No |
+| E2E mínima con respuestas simuladas | `e2e/consultas.spec.ts` (Playwright sobre la PWA compilada, con `/api` simulada; desde `e2e/`: `npm ci`, `npx playwright install chromium` y `npm test`; sin Compose) | No |
+| Evaluación completa (SC-101 a SC-106 y SC-108) | `uv run --env-file ../.env python scripts/evaluar.py --conjunto ajuste\|final --tope <USD>`; antes, `--simular` para estimar el gasto | **Sí: pedir permiso al alumno** |
 
 ## Escenarios de validación manual (demo)
 
@@ -39,4 +46,6 @@ Parte del entorno de la 001 ([quickstart](../001-registro-tratamientos/quickstar
 
 ## Resultado esperado para cerrar la fase 7
 
-Pruebas en verde, informe de evaluación versionado con SC-101 a SC-107 (aunque alguno no se cumpla) y gasto registrado.
+Pruebas en verde, informe de evaluación versionado con SC-101 a SC-106 y SC-108 (aunque alguno no se cumpla; SC-107 se midió en el punto
+de control de H10) y gasto registrado. Informes de H11 en `evaluacion/informes/` (conjunto final: `2026-12-15-final-hibrida.md` y
+`2026-12-15-final-vectores.md`).
