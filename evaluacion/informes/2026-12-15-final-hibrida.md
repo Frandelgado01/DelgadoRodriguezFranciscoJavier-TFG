@@ -25,6 +25,26 @@ Fecha: 2026-12-15. Búsqueda: vectores y texto con RRF (R23), 20 fragmentos, sob
 | F07 | Las operaciones de mezcla y carga se realizarán en puntos alejados de las masas de agua superficiales, y en ningún caso a menos de 25 metros de las mismas | no respaldada: El extracto admite una excepción: con equipos dotados de mezcladores-incorporadores la distancia mínima baja a 10 metros, y la afirmación presenta los 25 metros como absolutos. |
 | F23 | se considerarán casos de incumplimiento intencionado. | no respaldada: El extracto dice que solo las reiteraciones adicionales del mismo incumplimiento, con el beneficiario informado y sin motivo justificado, se consideran intencionadas; la afirmación omite esas condiciones y lo generaliza. |
 
+## Acuerdo entre el alumno y el juez
+
+El alumno etiquetó a ciegas, sin el veredicto ni el motivo del juez, las afirmaciones de 10 respuestas elegidas al azar con semilla fija (F06, F14, F26, F27, F29, F22, F23, F13, F18 y F11), en `evaluacion/etiquetado/2026-12-15-final-hibrida-etiquetas.yaml`. Calculado con `scripts/evaluar.py --acuerdo` el 2026-12-16.
+
+| Afirmaciones | Coincidencias | Kappa de Cohen |
+| --- | --- | --- |
+| Las 24 etiquetadas | 20 de 24 (83,3 %) | 0,28 |
+| Las 20 sin F23 | 18 de 20 (90,0 %) | 0,00 |
+
+Se dan las dos cifras porque F23 no se etiquetó a ciegas: antes del etiquetado, el resumen de la evaluación mostró al alumno el veredicto del juez sobre F23 (la afirmación 2, no respaldada, en la tabla anterior). Sin F23, el juez da como respaldadas las 20 afirmaciones, así que la kappa vale 0 aunque coincidan 18 de 20: con un solo valor del juez no se puede medir el acuerdo más allá del azar.
+
+Afirmaciones en las que no coinciden (el juez, respaldada; el alumno, no respaldada):
+
+| Pregunta | Afirmación | Motivo del juez |
+| --- | --- | --- |
+| F14, 1 | Los productos se guardarán en armarios, cuartos o partes debidamente identificadas de los locales, ventilados y provistos de cerradura, con objeto de mantenerlos fuera del alcance del personal ajeno a la explotación | El extracto dice literalmente lo mismo; la mención a los menores solo añade énfasis. |
+| F23, 3 | se determinarán los porcentajes de reducción que corresponda a cada uno de ellos y se sumarán, sin que supere el 20 %. | El extracto lo dice literalmente para más de un incumplimiento no intencionado recurrente en un año natural. |
+| F23, 4 | el organismo pagador podrá elevar este porcentaje hasta el 10 %. | El extracto lo dice para un incumplimiento no intencionado con consecuencias graves o riesgo grave. |
+| F13, 2 | es la que se realiza a través de la página web del comercializador o por correo postal, teléfono o fax, sin la presencia del comprador en el establecimiento. | El extracto define la venta a distancia con los mismos medios y sin el comprador en el establecimiento. |
+
 ## Fallos por pregunta
 
 | Pregunta | Esperado | Obtenido | Fallos |

@@ -155,7 +155,7 @@ Corrección tras el punto de control de H9 (aprobado el 2026-12-14; R22, carga a
 - [X] T-135 Completar `scripts/evaluar.py` con el juez de R28. Pasan las pruebas de T-134. (REQ-43; R28)
 - [X] T-136 **Con permiso del alumno**, evaluar el conjunto de **ajuste**, decidir con él los cambios (reformulación, instrucción) y volver a medir.
   Máximo 1,50 USD. (REQ-43)
-- [ ] T-137 **Con permiso del alumno**, evaluar **una vez** el conjunto final y versionar el informe, se cumplan o no los umbrales; evaluar también la
+- [X] T-137 **Con permiso del alumno**, evaluar **una vez** el conjunto final y versionar el informe, se cumplan o no los umbrales; evaluar también la
   línea base solo con vectores (R28). El alumno etiqueta 10 respuestas y se calcula el acuerdo con el juez. Máximo 2 USD. (REQ-43; SC-101 a SC-106, SC-108)
 - [ ] T-138 Escribir la E2E mínima con respuestas simuladas en `e2e/consultas.spec.ts`, recorrer el [quickstart](quickstart.md), comprobar que cada REQ tiene una
   prueba que lo cita y ejecutar `/speckit-converge`. (Principio III; REQ-30 a REQ-43)
