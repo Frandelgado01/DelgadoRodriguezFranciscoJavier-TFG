@@ -13,7 +13,7 @@
       para la salud y el medio ambiente y las instrucciones para mitigar dichos riesgos. El nivel cualificado
       no otorga capacitación para realizar tratamientos que requieran los niveles de fumigador o de piloto
       aplicador, especificados en las letras c) y d).'
-    respaldada: null
+    respaldada: true
   - n: 2
     texto: El nivel básico se expide para el personal auxiliar de tratamientos terrestres y aéreos, incluyendo
       los no agrícolas, y para los agricultores que los realizan en la propia explotación sin emplear
@@ -24,7 +24,7 @@
       y los agricultores que los realizan en la propia explotación sin emplear personal auxiliar y utilizando
       productos fitosanitarios que no sean ni generen gases tóxicos, muy tóxicos o mortales. También se
       expedirán para el personal auxiliar de la distribución que manipule productos fitosanitarios.'
-    respaldada: null
+    respaldada: true
   - n: 3
     texto: El nivel cualificado no otorga capacitación para realizar tratamientos que requieran los niveles
       de fumigador o de piloto aplicador
@@ -36,7 +36,7 @@
       para la salud y el medio ambiente y las instrucciones para mitigar dichos riesgos. El nivel cualificado
       no otorga capacitación para realizar tratamientos que requieran los niveles de fumigador o de piloto
       aplicador, especificados en las letras c) y d).'
-    respaldada: null
+    respaldada: true
 - id: F14
   pregunta: ¿Tiene que tener cerradura el armario donde guardo los fitosanitarios?
   afirmaciones:
@@ -50,14 +50,14 @@
       a la explotación, en especial de los menores de edad. Su ubicación garantizará la separación de
       los productos fitosanitarios del resto de enseres del almacén, especialmente del material vegetal
       y los productos de consumo humano o animal.
-    respaldada: null
+    respaldada: false
   - n: 2
     texto: los usuarios no profesionales deberán guardar los productos fitosanitarios en un armario fuera
       del alcance de los niños, preferentemente en un local donde estos no tengan acceso.
     extractos:
     - 3. Los usuarios no profesionales deberán guardar los productos fitosanitarios en un armario fuera
       del alcance de los niños, preferentemente en un local donde estos no tengan acceso.
-    respaldada: null
+    respaldada: true
 - id: F26
   pregunta: Si voy a siembra directa, ¿qué parte de la tierra tengo que hacer así?
   afirmaciones:
@@ -68,12 +68,12 @@
     - '1. Para dar cumplimiento a la práctica de siembra directa, el agricultor deberá cumplir, en al
       menos un 40 % de la tierra de cultivo correspondiente a cada tipología de superficie por la que
       se solicita dicha práctica, los siguientes requisitos:'
-    respaldada: null
+    respaldada: true
   - n: 2
     texto: Estos requisitos deberán ser realizados, conjuntamente, sobre la misma superficie.
     extractos:
     - Estos requisitos deberán ser realizados, conjuntamente, sobre la misma superficie.
-    respaldada: null
+    respaldada: true
 - id: F27
   pregunta: ¿Cuánto pasto hay que dejar sin segar para las islas de biodiversidad?
   afirmaciones:
@@ -85,7 +85,7 @@
     - '3. Para percibir la ayuda relativa al establecimiento de islas de biodiversidad, se deberá establecer
       una superficie sin segar en la explotación del 4 % del conjunto de la superficie de pastos permanentes
       y pastos temporales objeto de siega de tal modo que:'
-    respaldada: null
+    respaldada: true
 - id: F29
   pregunta: En zona vulnerable, ¿cuántas horas puedo tener el estiércol amontonado junto a la parcela?
   afirmaciones:
@@ -101,7 +101,7 @@
       el acopio de cantidades no superiores a las necesidades propias de los cultivos receptores y manteniéndose
       durante el tiempo que sea estrictamente necesario para su aplicación, que en ningún caso superarán
       las 72 horas.
-    respaldada: null
+    respaldada: true
   - n: 2
     texto: Los apilamientos temporales por periodos de tiempo superiores al plazo previstos en este apartado,
       tendrán la consideración de almacenamiento de estiércoles, debiendo cumplir las condiciones recogidas
@@ -110,7 +110,7 @@
     - c) Los apilamientos temporales por periodos de tiempo superiores al plazo previstos en este apartado,
       tendrán la consideración de almacenamiento de estiércoles, debiendo cumplir las condiciones recogidas
       en el apartado 5.3 y los requisitos técnicos del anejo VI para el almacenamiento de estiércoles.
-    respaldada: null
+    respaldada: true
   - n: 3
     texto: No se podrán realizar acopios de estiércoles en las condiciones climáticas establecidas en
       el apartado 4.3.1., a distancias inferiores a las previstas en el Real Decreto 1051/2022 y demás
@@ -119,7 +119,7 @@
     - b) No se podrán realizar acopios de estiércoles en las condiciones climáticas establecidas en el
       apartado 4.3.1., a distancias inferiores a las previstas en el Real Decreto 1051/2022 y demás legislación
       aplicable a la que hace referencia el apartado 4.3.3. de este programa de actuación.
-    respaldada: null
+    respaldada: true
   - n: 4
     texto: Este Programa de Actuación será aplicable en las zonas designadas como vulnerables a la contaminación
       por nitratos de origen agrario en Castilla-La Mancha.
@@ -127,7 +127,7 @@
     - 4. Este Programa de Actuación será aplicable en las zonas designadas como vulnerables a la contaminación
       por nitratos de origen agrario en Castilla-La Mancha. Las zonas vulnerables designadas como tal
       se pueden consultar en el portal de transparencia de Castilla-La Mancha.
-    respaldada: null
+    respaldada: true
 - id: F22
   pregunta: Solo tengo 9 hectáreas, ¿me pueden bajar la ayuda por la condicionalidad?
   afirmaciones:
@@ -137,7 +137,7 @@
     extractos:
     - No obstante lo dispuesto en el párrafo anterior, no se aplicarán penalizaciones a las personas beneficiarias
       cuya explotación sea igual o inferior a las 10 hectáreas de superficie agraria subvencionables.
-    respaldada: null
+    respaldada: true
 - id: F23
   pregunta: Si repito el mismo fallo sin querer, ¿cuánto me quitan de la PAC?
   afirmaciones:
@@ -153,7 +153,7 @@
       constatado anterior. Las reiteraciones adicionales del mismo incumplimiento, cuando el beneficiario
       ha sido informado del incumplimiento, sin motivo justificado se considerarán casos de incumplimiento
       intencionado.
-    respaldada: null
+    respaldada: true
   - n: 2
     texto: se considerarán casos de incumplimiento intencionado.
     extractos:
@@ -163,7 +163,7 @@
       constatado anterior. Las reiteraciones adicionales del mismo incumplimiento, cuando el beneficiario
       ha sido informado del incumplimiento, sin motivo justificado se considerarán casos de incumplimiento
       intencionado.
-    respaldada: null
+    respaldada: false
   - n: 3
     texto: se determinarán los porcentajes de reducción que corresponda a cada uno de ellos y se sumarán,
       sin que supere el 20 %.
@@ -171,14 +171,14 @@
     - 8. Cuando se haya producido más de un incumplimiento no intencionado recurrente constatado en un
       mismo año natural, se determinarán los porcentajes de reducción que corresponda a cada uno de ellos
       y se sumarán, sin que supere el 20 %.
-    respaldada: null
+    respaldada: false
   - n: 4
     texto: el organismo pagador podrá elevar este porcentaje hasta el 10 %.
     extractos:
     - 4. En el caso de que el incumplimiento no intencionado constatado tenga consecuencias graves para
       la consecución del objetivo de la norma o requisito, o un riesgo grave para la salud pública o animal,
       el organismo pagador podrá elevar este porcentaje hasta el 10 %.
-    respaldada: null
+    respaldada: false
 - id: F13
   pregunta: ¿Puedo comprar por internet un herbicida de uso profesional?
   afirmaciones:
@@ -186,7 +186,7 @@
     texto: La venta a distancia solo podrá realizarse para productos de uso no profesional.
     extractos:
     - 1. La venta a distancia solo podrá realizarse para productos de uso no profesional.
-    respaldada: null
+    respaldada: true
   - n: 2
     texto: es la que se realiza a través de la página web del comercializador o por correo postal, teléfono
       o fax, sin la presencia del comprador en el establecimiento.
@@ -195,7 +195,7 @@
       web del comercializador o por correo postal, teléfono o fax, de acuerdo con el artículo 92 del texto
       refundido de la Ley General para la Defensa de los Consumidores y Usuarios, sin la presencia del
       comprador en el establecimiento. Quedan excluidas las ventas entre suministradores.'
-    respaldada: null
+    respaldada: false
 - id: F18
   pregunta: He echado estiércol en el pasto, ¿cuántos días espero para meter las ovejas?
   afirmaciones:
@@ -213,7 +213,7 @@
       se aplique cuando el fruto está lejos del suelo y el riesgo de contaminación sea bajo, no será necesario
       realizar la aplicación durante la parada invernal. En caso de que se apliquen sobre pastos, se dejará
       pasar un mínimo de 21 días antes de que el ganado pueda entrar a pastar o se siegue la hierba.
-    respaldada: null
+    respaldada: true
 - id: F11
   pregunta: ¿Tengo que guardar las facturas de los productos que compro?
   afirmaciones:
@@ -230,7 +230,7 @@
       su caso, los resultados de los análisis de residuos de productos fitosanitarios que hayan sido realizados
       sobre sus cultivos y producciones. Los registros y documentos se conservarán al menos durante los
       3 años siguientes a su fecha de emisión.
-    respaldada: null
+    respaldada: true
   - n: 2
     texto: Los registros y documentos se conservarán al menos durante los 3 años siguientes a su fecha
       de emisión.
@@ -242,7 +242,7 @@
       su caso, los resultados de los análisis de residuos de productos fitosanitarios que hayan sido realizados
       sobre sus cultivos y producciones. Los registros y documentos se conservarán al menos durante los
       3 años siguientes a su fecha de emisión.
-    respaldada: null
+    respaldada: true
   - n: 3
     texto: Las entidades y los usuarios profesionales cuyas actividades comprendan la prestación de servicios
       de tratamientos fitosanitarios llevarán un registro de las operaciones realizadas, tanto de adquisición
@@ -252,9 +252,9 @@
       de servicios de tratamientos fitosanitarios llevarán un registro de las operaciones realizadas,
       tanto de adquisición como de aplicación conforme a los contratos especificados en el artículo 41.2.c)
       de la Ley, en el que anotarán los siguientes datos:'
-    respaldada: null
+    respaldada: true
   - n: 4
     texto: Los datos registrados se mantendrán a disposición del órgano competente durante 5 años.
     extractos:
     - 3. Los datos registrados se mantendrán a disposición del órgano competente durante 5 años.
-    respaldada: null
+    respaldada: true
