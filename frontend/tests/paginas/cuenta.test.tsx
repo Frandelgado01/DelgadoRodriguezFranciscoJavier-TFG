@@ -344,6 +344,28 @@ describe("acceso a las páginas (REQ-20)", () => {
     expect(screen.getByRole("button", { name: "Cerrar sesión" })).toBeTruthy();
   });
 
+  // T-141: lo detectó la E2E de T-138 de la 002. Sin sesión, «/» muestra Entrar en la misma ruta; al entrar, navegar("/")
+  // no cambia la ruta y la app tiene que volver a leer la sesión igualmente.
+  it("REQ-20: al entrar desde «/» sin sesión se abre el cuaderno sin recargar", async () => {
+    simularApi({
+      "POST /api/sesion": vacia(204),
+      "GET /api/cuenta/yo": json(200, CUENTA),
+      "GET /api/parcelas": json(200, []),
+      "GET /api/personas": json(200, []),
+      "GET /api/equipos": json(200, []),
+      "GET /api/productos": json(200, []),
+      "GET /api/tratamientos?pagina=1&tamano=200": json(200, []),
+    });
+    irA("/");
+    render(<App />);
+    await userEvent.type(await screen.findByLabelText("Correo electrónico"), CUENTA.correo);
+    await userEvent.type(screen.getByLabelText("Contraseña"), FRASE);
+    await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
+
+    expect(await screen.findByRole("heading", { name: "Cuaderno" })).toBeTruthy();
+    expect(window.location.pathname).toBe("/");
+  });
+
   it("las páginas de cuenta se abren sin sesión", async () => {
     irA("/crear-cuenta");
     render(<App />);
