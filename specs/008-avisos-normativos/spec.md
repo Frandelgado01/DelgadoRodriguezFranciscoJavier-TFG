@@ -4,10 +4,17 @@
 
 **Creada**: 2026-12-01
 
-**Estado**: Aprobada por el alumno (2026-12-01, «Sí, la apruebo»); pendiente del visto bueno del tutor
+**Estado**: Aprobada por el alumno (2026-12-01, «Sí, la apruebo»); visto bueno del tutor con comentarios (correo del 2026-12-16),
+aplicados el 2026-12-16 y pendientes de la revisión del alumno
 
 **Modificación tras la aprobación** (2026-12-01, decisión del alumno durante el plan): se añade REQ-93, completar la eficacia de un
 tratamiento guardado, para que el aviso de REQ-81 se pueda resolver desde la aplicación.
+
+**Modificación tras el visto bueno del tutor** (correo del 2026-12-16): el alcance se acota a las comprobaciones deterministas contra
+el listado del MAPA (producto autorizado, cultivo y plaga, dosis máxima, intervalo entre aplicaciones), y la IA solo explica un aviso
+cuando el agricultor pregunta (REQ-88). La historia 3 (revisión con IA de las condiciones de texto libre, REQ-89 y REQ-90) y su
+criterio SC-802 pasan a próximos pasos. Se añaden la versión del listado y cómo se actualiza (Supuestos), que cada aviso es
+informativo y no es asesoramiento vinculante (REQ-87) y una evaluación determinista en el CI (REQ-92).
 
 **Entrada**: revisión del tutor comunicada por el alumno el 2026-12-01: el registro de tratamientos (001) y las consultas
 normativas (002) son «dos aplicaciones distintas» y no bastan para un buen TFG; el valor está en unirlas. El alumno aprueba
@@ -17,7 +24,7 @@ cultivo, plaga y producto elegidos del listado del MAPA, y **una muestra de cada
 pasos.
 
 **Numeración**: requisitos REQ-80 a REQ-93 y criterios SC-801 a SC-807, para no confundirlos con los de la 001 (REQ-01 a
-REQ-23) ni con los de la 002 (REQ-30 a REQ-43).
+REQ-23) ni con los de la 002 (REQ-30 a REQ-43). REQ-89, REQ-90 y SC-802 quedan retirados (2026-12-16) y sus números no se reutilizan.
 
 **Datos de partida** (listado del MAPA «Productos Autorizados para el Cuaderno de Explotaciones Agrarias», del 23/11/2026,
 medido el 2026-12-01): 2 099 productos y 64 065 usos. Cada uso trae el cultivo y la plaga con su código (452 cultivos y 714
@@ -38,9 +45,10 @@ Dos principios la guían:
 
 - **Avisar, nunca bloquear.** El cuaderno tiene que reflejar lo que se hizo en el campo (RD 1311/2012, art. 16). Impedir
   guardar un tratamiento incorrecto haría que el registro dejara de ser fiel.
-- **Lo comprobable lo decide el sistema; la IA explica.** Las reglas con datos estructurados (cultivo, plaga, dosis,
-  fechas) dan siempre el mismo resultado y se pueden probar. La IA solo interviene donde la condición es texto libre, y
-  entonces el aviso dice «a revisar», nunca «incumple».
+- **Lo comprobable lo decide el sistema; la IA explica.** Los avisos salen solo de reglas con datos estructurados (producto,
+  cultivo, plaga, dosis, fechas), que dan siempre el mismo resultado y se pueden probar. La IA no genera ni cambia avisos:
+  solo explica uno cuando el agricultor le pregunta. Las condiciones de texto libre no se revisan; su literal se ve en la
+  fuente del aviso.
 
 ## Clarifications
 
@@ -53,9 +61,9 @@ Dos principios la guían:
   comprueba al enviarlo (REQ-80).
 - Q: ¿Cuándo revisa la IA las condiciones de texto libre? → A: Sola, una vez, justo después de guardar o sincronizar, sin
   hacer esperar; el resultado aparece en el cuaderno y cuenta en el límite diario; al llegar al límite se dice y se puede
-  pedir más tarde (REQ-89, REQ-90).
+  pedir más tarde (REQ-89, REQ-90). *Sin efecto desde el 2026-12-16: la historia 3 pasa a próximos pasos.*
 - Q: ¿Puede el agricultor marcar un aviso como «ya revisado» para que deje de salirle? → A: No; ningún aviso se puede marcar:
-  todos desaparecen solo cuando se corrigen los datos que los causan (REQ-80, REQ-89).
+  todos desaparecen solo cuando se corrigen los datos que los causan (REQ-80).
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -128,34 +136,18 @@ desde un aviso y comprobar que la respuesta cita y no recibe datos personales.
    sabe y el aviso y su fuente se siguen viendo.
 6. **Dado** que no hay conexión o falla el asistente, **cuando** el agricultor pulsa «Preguntar al asistente», **entonces**
    se le explica en lenguaje llano y el aviso se sigue viendo.
+7. **Dado** cualquier aviso, antes de guardar o en el cuaderno, **cuando** se muestra, **entonces** indica que es informativo,
+   que no es asesoramiento vinculante y que, ante cualquier duda, prevalecen la etiqueta del producto y el listado oficial.
 
 ---
 
-### Historia de usuario 3 — Revisar las condiciones de texto libre (Prioridad: P2)
+### Historia de usuario 3 — Revisar las condiciones de texto libre: pasa a próximos pasos
 
-Algunas condiciones de uso solo están escritas en texto («no aplicar en cultivos cuyos frutos se destinen a conserva»,
-«dosis máxima por aplicación: 8 kg/ha»). La IA las lee junto con el tratamiento y marca las que pueden afectarle.
-
-**Por qué esta prioridad**: muestra el papel de la IA dentro del registro, con sus límites medidos. Va después porque los
-avisos de la historia 1 no dependen de ella.
-
-**Prueba independiente**: pasar un conjunto de tratamientos de referencia con condiciones de texto libre cuyo resultado se
-conoce y medir aciertos, avisos de más y avisos que se escapan.
-
-**Escenarios de aceptación**:
-
-1. **Dado** un uso con una condición de texto libre que afecta al tratamiento, **cuando** se revisa, **entonces** se muestra un
-   aviso «a revisar» con la condición literal y una frase que explica por qué puede afectarle.
-2. **Dado** un uso con condiciones que no afectan al tratamiento, **cuando** se revisa, **entonces** no se muestra ningún aviso.
-3. **Dado** cualquier aviso «a revisar», **cuando** se muestra, **entonces** dice que lo ha generado la IA, que puede
-   equivocarse y que el agricultor debe comprobar la condición literal, que siempre aparece completa.
-4. **Dado** que falla la IA, no hay conexión o se ha llegado al límite diario de consultas, **cuando** se revisa, **entonces**
-   los avisos de la historia 1 se muestran igual, se informa de que las condiciones de texto libre no se han podido revisar y
-   se puede pedir la revisión más tarde.
-5. **Dado** un tratamiento recién guardado, **cuando** la IA aún está revisando, **entonces** el agricultor ya ve los avisos de
-   la historia 1 y una indicación de que la revisión está en curso, sin tener que esperar.
-6. **Dado** un tratamiento que ya se revisó y no ha cambiado, **cuando** se vuelve a consultar, **entonces** no se repite la
-   revisión.
+Algunas condiciones de uso solo están escritas en texto («no aplicar en cultivos cuyos frutos se destinen a conserva»). La historia
+proponía que la IA las leyera junto con el tratamiento y marcara «a revisar» las que pudieran afectarle (REQ-89 y REQ-90, SC-802).
+Con el visto bueno del tutor (2026-12-16), pasa a próximos pasos: la 008 se limita a comprobaciones deterministas, y la IA solo
+explica un aviso cuando el agricultor pregunta (REQ-88). Las condiciones siguen visibles, literales, en la fuente de cada aviso
+(historia 2, escenario 1).
 
 ---
 
@@ -193,20 +185,18 @@ listas del listado oficial, en lugar de escribirlos.
 - **Producto sin usos en el listado** (hay 3): se trata como no autorizado para ese cultivo y se dice que no tiene usos.
 - **Varias parcelas en un tratamiento**: la dosis es una sola para todo el tratamiento (REQ-23 de la 001); el intervalo se
   comprueba en cada parcela.
-- **Dosis en «ver nota», «ver condicionado específico» o concentración**: no se compara la dosis; si la nota tiene un máximo
-  por hectárea, lo trata la historia 3.
+- **Dosis en «ver nota», «ver condicionado específico» o concentración**: no se compara la dosis; la nota se ve literal en la
+  fuente. Leer la nota con la IA queda en próximos pasos (historia 3).
 - **Intervalo o aplicaciones no numéricos** («según etiqueta»): no se compara.
-- **El listado cambia** (un producto se cancela o cambia un uso): los avisos se recalculan con el listado vigente, pero un
-  producto cancelado después de la fecha del tratamiento no genera aviso, porque estaba autorizado cuando se aplicó.
+- **El listado cambia** (un producto se cancela o cambia un uso): los avisos se recalculan con el listado vigente y dicen su
+  fecha (Supuestos, «Versión del listado»), pero un producto cancelado después de la fecha del tratamiento no genera aviso,
+  porque estaba autorizado cuando se aplicó.
 - **Tratamiento anterior a esta funcionalidad, sin cultivo ni plaga del listado**: se avisa de que faltan esos datos para
   comprobarlo, y no se calcula ningún otro aviso del listado.
 - **Producto con unidad distinta de la del uso** (cantidad en L y dosis máxima en kg/ha): no se compara y se dice por qué.
 - **Plaga escrita a mano («otra»)**: no se compara la plaga; el resto de comprobaciones sigue.
 - **Aviso resuelto**: si el agricultor completa la eficacia o la corrección cambia los datos, el aviso desaparece porque se
   recalcula; no hay que cerrarlo a mano, y tampoco se puede.
-- **Aviso «a revisar» equivocado**: si la IA marca una condición que no afecta, el aviso sigue visible mientras no cambien los
-  datos o el listado, con la indicación de que puede ser un error de la IA. Es un límite que se mide en SC-802 y se declara en la
-  memoria.
 
 ## Requisitos *(obligatorio)*
 
@@ -217,7 +207,8 @@ derivan de la constitución, de la usabilidad o de las decisiones del alumno del
 
 **Comprobaciones con reglas** (historia 1)
 
-- **REQ-80**: El sistema MUST comprobar cada tratamiento con el listado del MAPA y con las obligaciones del cuaderno. Con
+- **REQ-80**: El sistema MUST comprobar cada tratamiento con el listado del MAPA y con las obligaciones del cuaderno, solo con
+  las reglas de REQ-81 a REQ-86; la IA MUST NOT generar ni cambiar avisos (solo explica uno si se le pregunta, REQ-88). Con
   conexión, MUST comprobar el borrador al pulsar «Guardar» y, si tiene avisos, mostrarlos antes de guardarlo con las opciones
   «Corregir» y «Guardar igualmente»; sin conexión, al enviarlo. Los avisos MUST verse además en el detalle del tratamiento y
   en una lista de los avisos abiertos de la explotación. La comprobación del borrador MUST servir igual para un borrador que no
@@ -253,24 +244,18 @@ derivan de la constitución, de la usabilidad o de las decisiones del alumno del
 
 - **REQ-87**: Cada aviso MUST mostrar en lenguaje llano qué ocurre y qué puede hacer el agricultor, y permitir abrir su fuente:
   la fila del uso autorizado tal como figura en el listado, con su fecha, o el fragmento literal de la norma del corpus con su
-  fecha y su enlace (REQ-39 de la 002). *Fuente: constitución, principios IV y V.*
+  fecha y su enlace (REQ-39 de la 002). Cada aviso MUST indicar además que es informativo, que no es asesoramiento vinculante y
+  que, ante cualquier duda, prevalecen la etiqueta del producto y el listado oficial. *Fuente: constitución, principios IV y V.*
 - **REQ-88**: Desde cada aviso, el agricultor MUST poder preguntar al asistente de la 002 sobre ese aviso. La pregunta MUST
   llevar solo el producto, el cultivo, la plaga, la fecha, la dosis y el aviso, y la respuesta MUST cumplir REQ-31 a REQ-38 de
-  la 002. MUST NOT salir del servidor el nombre de la explotación, de las parcelas o de las personas, ni el correo. *Apoyo:
+  la 002. Es el único uso de la IA en esta funcionalidad. MUST NOT salir del servidor el nombre de la explotación, de las
+  parcelas o de las personas, ni el correo. *Apoyo:
   constitución, principio VI (datos mínimos); modifica REQ-35 de la 002, que no permitía enviar datos del tratamiento.*
 
 **Condiciones de texto libre** (historia 3)
 
-- **REQ-89**: El sistema MUST pedir a la IA que revise las condiciones de texto libre de los usos aplicables al tratamiento y
-  mostrar como «a revisar» las que puedan afectarle, con la condición literal completa, una explicación breve y la indicación
-  de que la ha generado la IA y puede equivocarse. A la IA MUST enviarse solo el producto, el cultivo, la plaga, la fecha, la
-  dosis y las condiciones del listado, como en REQ-88. La IA MUST NOT generar avisos de incumplimiento ni cambiar los de
-  REQ-81 a REQ-85. *Apoyo: constitución, principios IV y VI.*
-- **REQ-90**: La revisión de REQ-89 MUST empezar sola justo después de guardar o sincronizar el tratamiento, sin retrasar el
-  guardado ni los avisos de REQ-81 a REQ-85, y su resultado MUST aparecer en el cuaderno al terminar. MUST hacerse una sola vez
-  por cada combinación de datos del tratamiento y versión del listado y contar dentro del límite de consultas de la 002
-  (REQ-36). Si se ha llegado al límite o falla, MUST mostrarse el resto de avisos, informar de que no se han podido revisar las
-  condiciones y permitir pedir la revisión más tarde. *Apoyo: constitución (límite de gasto).*
+- **REQ-89** y **REQ-90** (revisión con IA de las condiciones de texto libre): retirados el 2026-12-16; pasan a próximos pasos con
+  la historia 3.
 
 **Registro con el listado** (historia 4)
 
@@ -290,9 +275,11 @@ derivan de la constitución, de la usabilidad o de las decisiones del alumno del
 
 **Evaluación** (transversal)
 
-- **REQ-92**: MUST existir un conjunto versionado de tratamientos de referencia, revisado por el alumno, con los avisos esperados
-  de cada uno (al menos dos por cada tipo de REQ-81 a REQ-85 y diez con condiciones de texto libre, cinco que afectan y cinco
-  que no), y un procedimiento repetible que mida SC-801 a SC-804. *Apoyo: constitución, principio III; objetivo 3.*
+- **REQ-92**: MUST existir un conjunto versionado de tratamientos de referencia, revisado por el alumno, con el aviso o los
+  avisos esperados de cada uno: al menos dos por cada tipo de REQ-81 a REQ-85 y algunos correctos, sin avisos. La evaluación
+  MUST ser determinista y no llamar a Claude, MUST ejecutarse en el CI y MUST producir una tabla con el resultado esperado frente
+  al obtenido de cada tratamiento, para el capítulo de resultados. Mide SC-801. *Apoyo: constitución, principio III; objetivo
+  3.*
 
 ### Correspondencia entre requisitos y escenarios
 
@@ -305,36 +292,32 @@ derivan de la constitución, de la usabilidad o de las decisiones del alumno del
 | REQ-84 | H1: 6, 7 |
 | REQ-85 | H1: 8 |
 | REQ-86 | H1: 1 a 8 |
-| REQ-87 | H2: 1, 2 |
+| REQ-87 | H2: 1, 2, 7 |
 | REQ-88 | H2: 3 a 6 |
-| REQ-89 | H3: 1 a 3 |
-| REQ-90 | H3: 4 a 6 |
 | REQ-91 | H4: 1 a 5 |
-| REQ-92 | H1: 1 a 8; H3: 1, 2 |
+| REQ-92 | H1: 1 a 8 |
 | REQ-93 | H1: 12, 13 |
 
 ### Entidades clave
 
-- **Aviso** (se calcula, no se guarda como dato del cuaderno): tratamiento, tipo (falta, autorización, dosis, intervalo, «a
-  revisar»), mensaje llano y fuente.
+- **Aviso** (se calcula, no se guarda como dato del cuaderno): tratamiento, tipo (falta, autorización, dosis, intervalo),
+  mensaje llano, fuente y fecha del listado con que se calculó.
 - **Fuente del aviso**: uso autorizado del listado con su fecha, o fragmento de una norma del corpus.
-- **Revisión de condiciones**: resultado de la IA para un tratamiento y una versión del listado, para no repetirla.
 - **Cultivo y plaga del listado**: código y nombre; se guardan en cada parcela tratada y en el tratamiento.
-- **Tratamiento de referencia**: datos de un tratamiento, usos del listado que le aplican y avisos esperados.
+- **Tratamiento de referencia**: datos de un tratamiento, datos y usos del producto en el listado y avisos esperados.
 
 ## Criterios de éxito *(obligatorio)*
 
-Umbrales iniciales, propuestos por el agente y pendientes de aprobación, sin fuente normativa. Se miden con el conjunto de
-REQ-92.
+Umbrales iniciales, propuestos por el agente y pendientes de aprobación, sin fuente normativa. SC-801 se mide con el conjunto
+de REQ-92.
 
 - **SC-801**: el 100 % de los avisos de REQ-81 a REQ-85 coincide con los esperados en los tratamientos de referencia: ninguno
-  de más y ninguno que falte.
-- **SC-802**: la revisión de condiciones de texto libre marca al menos 4 de cada 5 condiciones que afectan, y no más de 1 de cada
-  5 que no afectan.
+  de más y ninguno que falte. Se mide en el CI, sin llamar a Claude.
+- **SC-802**: retirado el 2026-12-16 con la historia 3 (medía la revisión con IA de las condiciones de texto libre).
 - **SC-803**: el 100 % de los avisos muestra su fuente, y el 100 % de las fuentes coincide con el listado o con el corpus.
 - **SC-804**: en las preguntas al asistente desde un aviso, ninguna petición enviada fuera del servidor contiene el nombre de la
   explotación, de una parcela o de una persona, ni el correo.
-- **SC-805**: con conexión, los avisos de reglas se ven en menos de 2 segundos tras pulsar «Guardar», y los «a revisar» en menos de 15.
+- **SC-805**: con conexión, los avisos se ven en menos de 2 segundos tras pulsar «Guardar».
 - **SC-806**: registrar eligiendo de las listas no lleva más tiempo que en la 001: comprobado en la demo con el escenario 1 de la
   historia 1 de la 001.
 - **SC-807**: la evaluación y la demo de esta funcionalidad caben, junto con las de la 002, en el límite de gasto de la
@@ -346,12 +329,21 @@ REQ-92.
   listado del MAPA de su historia 4) y de la regla del plazo de un mes de REQ-07 de la 001, que se implementa aquí solo para el
   aviso.
 - **Muestra de cada tipo de aviso** (decisión del alumno del 2026-12-01): falta de un dato (eficacia y plazo de un mes),
-  autorización (producto, cultivo y plaga), dosis, historial (intervalo) y texto libre, más completar la eficacia (REQ-93) para
-  poder resolver el primero. Pasan a próximos pasos: el correo y los demás avisos de plazo de la 001 (REQ-08 y REQ-09), el resto
+  autorización (producto, cultivo y plaga), dosis e historial (intervalo), más completar la eficacia (REQ-93) para poder resolver
+  el primero. Pasan a próximos pasos: la revisión con IA de las condiciones de texto libre (historia 3, visto bueno del tutor del
+  2026-12-16), el correo y los demás avisos de plazo de la 001 (REQ-08 y REQ-09), el resto
   de correcciones y los conflictos (REQ-11 y R5 de la 001), el número máximo de aplicaciones, el plazo de seguridad hasta la cosecha (la
   003), los equipos y los carnés, y los avisos por correo o notificación del móvil.
 - **Base legal de respetar las condiciones de uso**: los avisos del listado citan la fila del uso. El artículo del corpus que
   obliga a respetar lo autorizado se identifica y contrasta en el plan; si no está en el corpus, se dice y no se inventa.
+- **Versión del listado y actualización**: los avisos se calculan con el listado del MAPA «Productos Autorizados para el Cuaderno
+  de Explotaciones Agrarias» del 23/11/2026, el que se usa en la demo. Se actualiza a mano: cuando el MAPA publica uno nuevo, quien
+  administra el servicio (en el TFG, el alumno) lo descarga y lo importa con el script de la 002 que amplía esta funcionalidad
+  (`backend/scripts/importar_productos.py`, con la fecha del listado, que el fichero no trae). No hay descarga automática. La
+  importación sustituye la anterior de una vez: si falla, se conserva la anterior. Los avisos no se guardan, así que los ya
+  calculados no se corrigen uno a uno: la siguiente vez que se consultan (antes de guardar, en el detalle o en la lista) se
+  calculan con el listado nuevo, y los que el móvil guarda para verlos sin conexión se renuevan al sincronizar. Cada aviso y su
+  fuente dicen la fecha del listado con que se calcularon.
 - **Plazo de seguridad**: no se avisa de la fecha de cosecha (decisión de la 002, REQ-40); queda para la 003.
 - **Avisos calculados al vuelo**: se recalculan con los datos y el listado vigentes, así que un aviso desaparece cuando se corrige
   su causa. El historial de avisos queda fuera.
