@@ -4,7 +4,7 @@
 ese día; plan aprobado por el alumno el 2026-12-01; pendiente del visto bueno del tutor a los dos)
 
 **Entrada**: spec de la 008, planes de la 001 (arquitectura, sesión, cola sin conexión, dosis) y de la 002 (corpus, búsqueda, asistente y
-listado del MAPA), y constitución v2.0.0.
+listado del MAPA), y constitución v3.0.0.
 
 **Artefactos de esta fase**: [research.md](research.md) (R80–R90) · [data-model.md](data-model.md) ·
 [contracts/openapi.yaml](contracts/openapi.yaml) · [quickstart.md](quickstart.md)
@@ -30,21 +30,21 @@ de la IA no, porque llama a un servicio externo.
 **Restricciones**: el gasto de la 008 se suma al de la 002 dentro del mismo límite; sin clave en el CI.
 **Escala**: 64 065 usos; un tratamiento tiene pocos productos y parcelas, así que cada comprobación lee unas decenas de usos.
 
-## Comprobación de la constitución (v2.0.0)
+## Comprobación de la constitución (v3.0.0)
 
 | Principio | Cómo se cumple | Antes | Después |
 | --- | --- | --- | --- |
 | I. Spec anclada | Plan derivado de la spec aprobada; los cambios en la 001 y la 002 se hicieron antes en sus specs (2026-12-01) | ✅ | ✅ |
 | II. Humano en el bucle | Aprobación del alumno de este plan y de las tareas; **falta el visto bueno del tutor a spec y plan** antes de implementar; el alumno revisa los tratamientos de referencia (R88) | ⚠ | ⚠ hasta el visto bueno |
 | III. Pruebas primero | Cada REQ tiene escenarios (tabla de la spec); las reglas son funciones puras probadas sin base de datos; SC-801 en cada PR | ✅ | ✅ |
-| IV. Conformidad con fuente | Cada aviso con fuente literal y fecha; base legal contrastada en el corpus (R80); sin cálculos con datos no interpretables (R81). **El principio todavía no menciona la 008** entre lo que implementa el producto | ⚠ | ⚠ hasta la enmienda (MAJOR, necesita al tutor) |
+| IV. Conformidad con fuente | Cada aviso con fuente literal y fecha; base legal contrastada en el corpus (R80); sin cálculos con datos no interpretables (R81). Desde la v3.0.0 el principio incluye la 008 (reglas deterministas, avisos que nunca bloquean, la IA solo explica) y la 006 mínima | ✅ | ✅ (enmienda 2.1.0 → 3.0.0, aprobada por el tutor el 2026-12-16) |
 | V. Centrado en el agricultor | Avisos en lenguaje llano con qué hacer; nunca bloquean; el registro sigue funcionando sin conexión con los catálogos en el móvil | ✅ | ✅ |
 | VI. Seguridad y privacidad | Al modelo solo van producto, cultivo, plaga, fecha, dosis y condiciones literales (REQ-88, REQ-89); SC-804 lo prueba; nada se guarda salvo el resultado de la revisión, sin datos personales. Es «lo imprescindible para el RAG» | ✅ | ✅ |
 | VII. Simplicidad | Reglas como funciones puras en un solo sitio; revisión en la propia petición, sin *worker*; enlace de productos calculado, sin FK nueva | ✅ | ✅ |
 | Restricciones técnicas | Haiku para la revisión y el asistente; PostgreSQL; sin dependencias nuevas | ✅ | ✅ |
 
 **Resultado**: se supera la puerta de diseño. La de implementación necesita el visto bueno del tutor a la spec y a este plan, y la enmienda
-del principio IV (propuesta redactada el 2026-12-01).
+del principio IV (propuesta redactada el 2026-12-01; aplicada el 2026-12-16 como 2.1.0 → 3.0.0).
 
 ## Estructura del proyecto
 
@@ -94,7 +94,7 @@ Orden con la 002 (hoja de ruta): H8 → H10 → H12 → H9 → H13 → H14 → H
 
 1. ~~Completar la eficacia de un tratamiento guardado~~: el alumno decide añadirlo (REQ-93, R90).
 2. Visto bueno del tutor a la spec y al plan.
-3. Enmienda del principio IV de la constitución (incluye la 008 y la versión mínima de la 006).
+3. ~~Enmienda del principio IV de la constitución (incluye la 008 y la versión mínima de la 006)~~: aplicada el 2026-12-16 (v3.0.0).
 4. Revisión por el alumno de los tratamientos de referencia (R88).
 
 ## Complejidad justificada

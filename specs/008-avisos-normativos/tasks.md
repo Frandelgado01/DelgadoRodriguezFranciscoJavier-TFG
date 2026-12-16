@@ -6,7 +6,7 @@ description: "Tareas de implementación de la funcionalidad 008: avisos normativ
 
 **Entrada**: `specs/008-avisos-normativos/`: [spec.md](spec.md) (aprobada el 2026-12-01, con REQ-93), [plan.md](plan.md) (aprobado el
 2026-12-01), [research.md](research.md) (R80–R90), [data-model.md](data-model.md), [contracts/openapi.yaml](contracts/openapi.yaml),
-[quickstart.md](quickstart.md) y constitución v2.0.0.
+[quickstart.md](quickstart.md) y constitución v3.0.0.
 
 > Aprobadas por el alumno el 2026-12-01. Antes de implementar hacen falta el visto bueno del tutor a la spec y al plan y la enmienda del
 > principio IV de la constitución (principio II).
