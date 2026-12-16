@@ -14,8 +14,7 @@ los scripts se ejecutan desde `backend/` y leen `URL_BASE_DATOS` de `.env` con `
 4. Descargar del MAPA («Resúmenes» → «Listado completo de Productos Autorizados para el Cuaderno de Explotaciones Agrarias») e importarlo:
    `uv run --env-file ../.env python scripts/importar_productos.py <fichero.json> --fecha AAAA-MM-DD`, desde `backend/`, con la fecha
    del listado, que el fichero no trae.
-5. Entrar en https://localhost/entrar. **Fallo conocido (T-138, pendiente de decidir)**: si se entra desde la página de inicio
-   (https://localhost/, sin sesión), tras entrar se sigue viendo Entrar hasta recargar la página.
+5. Entrar en https://localhost/ con la cuenta de la demo.
 
 ## Pruebas automáticas
 

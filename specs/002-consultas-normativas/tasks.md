@@ -157,7 +157,7 @@ Corrección tras el punto de control de H9 (aprobado el 2026-12-14; R22, carga a
   Máximo 1,50 USD. (REQ-43)
 - [X] T-137 **Con permiso del alumno**, evaluar **una vez** el conjunto final y versionar el informe, se cumplan o no los umbrales; evaluar también la
   línea base solo con vectores (R28). El alumno etiqueta 10 respuestas y se calcula el acuerdo con el juez. Máximo 2 USD. (REQ-43; SC-101 a SC-106, SC-108)
-- [ ] T-138 Escribir la E2E mínima con respuestas simuladas en `e2e/consultas.spec.ts`, recorrer el [quickstart](quickstart.md), comprobar que cada REQ tiene una
+- [X] T-138 Escribir la E2E mínima con respuestas simuladas en `e2e/consultas.spec.ts`, recorrer el [quickstart](quickstart.md), comprobar que cada REQ tiene una
   prueba que lo cita y ejecutar `/speckit-converge`. (Principio III; REQ-30 a REQ-43)
 
 ---
@@ -195,7 +195,7 @@ como máximo entre las tres, de los 5 comprados; la demo usa el resto).
 
 Añadida por `/speckit-converge` el 2026-12-16 (T-138). Propuestas pendientes de la aprobación del alumno: no se implementan sin su permiso.
 
-- [ ] T-141 Arreglar la entrada desde la página de inicio: quien abre la PWA en «/» sin sesión ve Entrar y, al entrar, `navegar("/")` no
+- [X] T-141 Arreglar la entrada desde la página de inicio: quien abre la PWA en «/» sin sesión ve Entrar y, al entrar, `navegar("/")` no
   cambia la ruta, `App` no vuelve a leer la sesión y se queda en Entrar hasta recargar (`frontend/src/App.tsx`, carcasa de la 001, T-19).
   Prueba primero en Vitest; la E2E de T-138 (`e2e/consultas.spec.ts`) tiene que pasar en el CI per REQ-30 (contradicts)
 - [ ] T-142 **Con permiso del alumno (gasta)**, recorrer en el entorno de Compose los escenarios de validación manual 1 a 11 del
