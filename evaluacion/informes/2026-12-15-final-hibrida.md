@@ -45,6 +45,8 @@ Afirmaciones en las que no coinciden (el juez, respaldada; el alumno, no respald
 | F23, 4 | el organismo pagador podrá elevar este porcentaje hasta el 10 %. | El extracto lo dice para un incumplimiento no intencionado con consecuencias graves o riesgo grave. |
 | F13, 2 | es la que se realiza a través de la página web del comercializador o por correo postal, teléfono o fax, sin la presencia del comprador en el establecimiento. | El extracto define la venta a distancia con los mismos medios y sin el comprador en el establecimiento. |
 
+Lectura del acuerdo: el juez es más indulgente que el alumno. Las 4 afirmaciones en las que no coinciden son respaldadas para el juez y no respaldadas para el alumno, y ninguna al revés. Por eso SC-102 (46 de 48, 95,8 %) probablemente sobrestima la fidelidad de las respuestas. La muestra es pequeña: 10 respuestas y 24 afirmaciones. El juez no se cambia después de ver el conjunto final (decisión del alumno, 2026-12-16): hacerlo más estricto y volver a evaluar este conjunto ya no sería una medición independiente. Una instrucción más estricta del juez, comprobada con un conjunto etiquetado nuevo, queda para Próximos pasos.
+
 ## Fallos por pregunta
 
 | Pregunta | Esperado | Obtenido | Fallos |
