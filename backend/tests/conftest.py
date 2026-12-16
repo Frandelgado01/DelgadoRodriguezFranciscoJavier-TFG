@@ -127,11 +127,14 @@ def reloj() -> RelojFijo:
 
 
 @pytest.fixture
-def cliente(bd: Engine, reloj: RelojFijo) -> Iterator[TestClient]:
+def cliente(bd: Engine, reloj: RelojFijo, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     """Cliente de la API con la base de datos de pruebas y el reloj fijo.
 
-    Usa https para que el cliente envíe las cookies `Secure` (`__Host-sesion`).
+    Usa https para que el cliente envíe las cookies `Secure` (`__Host-sesion`). Al arrancar, la
+    API empieza a cargar el modelo de `CUADERNO_MODELO` (R22); se quita para que ninguna prueba
+    cargue el modelo real.
     """
+    monkeypatch.delenv("CUADERNO_MODELO", raising=False)
 
     def sesion_pruebas() -> Iterator[Session]:
         with Session(bd) as s:

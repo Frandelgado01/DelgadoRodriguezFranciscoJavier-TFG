@@ -114,3 +114,34 @@ jobs:
         run: |
           npm run api:tipos
           git diff --exit-code -- src/api/tipos.ts
+
+  # T-138: E2E mínima de las consultas sobre la PWA compilada, con /api simulada por Playwright (sin Compose y sin
+  # llamar a la API de Claude).
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: e2e
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            e2e/package-lock.json
+      - name: Instalar dependencias de la PWA desde package-lock.json
+        run: npm ci
+        working-directory: frontend
+      - name: Instalar dependencias de las E2E desde package-lock.json
+        run: npm ci
+      - name: Tipos (tsc estricto)
+        run: npm run typecheck
+      - name: Dependencias (npm audit, falla con altas o críticas)
+        run: npm audit --audit-level=high
+      - name: Instalar Chromium para Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Pruebas E2E
+        run: npm test

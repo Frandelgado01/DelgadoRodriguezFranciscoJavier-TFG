@@ -10,7 +10,8 @@ description: "Tareas de implementación de la funcionalidad 002: consultas norma
 
 > Aprobadas por el alumno el 2026-11-25. Visto bueno del tutor a la spec y al plan comunicado por el alumno ese día (principio II).
 
-**Numeración**: de T-100 a T-138, para que cada `T-xx` sea único en el proyecto (la 001 llega a T-83).
+**Numeración**: de T-100 a T-140 (T-139 y T-140, corrección tras el punto de control de H9), para que cada `T-xx` sea único en el
+proyecto (la 001 llega a T-83).
 
 **Reglas**: las de la 001. Un commit por tarea con `Intentos: n`, pruebas primero y en rojo, como mucho 3 intentos, push y CI tras cada tarea, y
 parada en el punto de control. Cada prueba cita su `REQ-xx`. **Ninguna prueba ni paso del CI llama a la API de Claude**; las llamadas reales
@@ -21,9 +22,9 @@ parada en el punto de control. Cada prueba cita su `REQ-xx`. **Ninguna prueba ni
 | Hito | Tareas | Criterio de revisión del alumno |
 | --- | --- | --- |
 | H8 Corpus y búsqueda | T-100 a T-114 | Hacer una pregunta por consola y ver los artículos encontrados; las 55 preguntas revisadas; SC-101 en el CI |
-| H9 Respuestas con citas | T-115 a T-127 | Preguntar desde el móvil, abrir una cita y compararla con el BOE; ver un «no lo sé» y el límite diario |
+| H9 Respuestas con citas | T-115 a T-127, T-139 y T-140 | Preguntar desde el móvil, abrir una cita y compararla con el BOE; ver un «no lo sé» y el límite diario |
 | H10 Productos | T-128 a T-133 | Ver los plazos literales de un producto real |
-| H11 Evaluación y cierre | T-134 a T-138 | Informe con SC-101 a SC-107 y gasto por debajo del límite |
+| H11 Evaluación y cierre | T-134 a T-138 | Informe con SC-101 a SC-106 y SC-108, y gasto por debajo del límite; SC-107 remite al punto de control H10 |
 
 Si falta tiempo se recorta H10 entero y después el Decreto 80/2025 (spec, Supuestos).
 
@@ -117,6 +118,14 @@ reformulación de R23 antes de H9. El conjunto final no se mira hasta H11.
 
 **Punto de control H9**: historias 1 y 2 en el móvil con la API real.
 
+Corrección tras el punto de control de H9 (aprobado el 2026-12-14; R22, carga al arrancar):
+
+- [X] T-139 Escribir las pruebas (deben fallar) de la carga del modelo de búsqueda al arrancar, con el codificador falso: mientras carga, la pregunta
+  recibe al momento un 503 con el mensaje de R22, no llama a Claude y no cuenta; al terminar se responde con normalidad; si la carga falla, se
+  responde como sin modelo y el resto de la API funciona; la carga empieza al arrancar sin bloquearlo; solo se carga una vez. (REQ-36, REQ-37; R22)
+- [X] T-140 Implementar la carga en segundo plano al arrancar, con los estados cargando, listo y sin modelo. Pasan las pruebas de T-139.
+  (REQ-36, REQ-37; R22)
+
 ---
 
 ## H10: Productos autorizados (historia 3)
@@ -141,14 +150,14 @@ reformulación de R23 antes de H9. El conjunto final no se mira hasta H11.
 
 ## H11: Evaluación y cierre
 
-- [ ] T-134 Escribir las pruebas (deben fallar) de la evaluación completa en `backend/tests/unit/test_evaluacion_respuestas.py`, con dobles: cálculo de SC-102 a
+- [X] T-134 Escribir las pruebas (deben fallar) de la evaluación completa en `backend/tests/unit/test_evaluacion_respuestas.py`, con dobles: cálculo de SC-102 a
   SC-106 sobre casos conocidos, informe con los fallos (H4-4) y parada si se supera el gasto indicado. (REQ-43)
-- [ ] T-135 Completar `scripts/evaluar.py` con el juez de R28. Pasan las pruebas de T-134. (REQ-43; R28)
-- [ ] T-136 **Con permiso del alumno**, evaluar el conjunto de **ajuste**, decidir con él los cambios (reformulación, instrucción) y volver a medir.
+- [X] T-135 Completar `scripts/evaluar.py` con el juez de R28. Pasan las pruebas de T-134. (REQ-43; R28)
+- [X] T-136 **Con permiso del alumno**, evaluar el conjunto de **ajuste**, decidir con él los cambios (reformulación, instrucción) y volver a medir.
   Máximo 1,50 USD. (REQ-43)
-- [ ] T-137 **Con permiso del alumno**, evaluar **una vez** el conjunto final y versionar el informe, se cumplan o no los umbrales; evaluar también las
-  líneas base. El alumno etiqueta 10 respuestas y se calcula el acuerdo con el juez. Máximo 2 USD. (REQ-43; SC-101 a SC-106, SC-108)
-- [ ] T-138 Escribir la E2E mínima con respuestas simuladas en `e2e/consultas.spec.ts`, recorrer el [quickstart](quickstart.md), comprobar que cada REQ tiene una
+- [X] T-137 **Con permiso del alumno**, evaluar **una vez** el conjunto final y versionar el informe, se cumplan o no los umbrales; evaluar también la
+  línea base solo con vectores (R28). El alumno etiqueta 10 respuestas y se calcula el acuerdo con el juez. Máximo 2 USD. (REQ-43; SC-101 a SC-106, SC-108)
+- [X] T-138 Escribir la E2E mínima con respuestas simuladas en `e2e/consultas.spec.ts`, recorrer el [quickstart](quickstart.md), comprobar que cada REQ tiene una
   prueba que lo cita y ejecutar `/speckit-converge`. (Principio III; REQ-30 a REQ-43)
 
 ---
@@ -170,8 +179,8 @@ reformulación de R23 antes de H9. El conjunto final no se mira hasta H11.
 | REQ-33 | T-121, T-124, T-126 | T-122, T-125, T-127 | T-138 |
 | REQ-34 | T-115, T-117, T-121 | T-116, T-118, T-122 | T-137, T-138 |
 | REQ-35 | T-117, T-121, T-124 | T-106, T-118, T-122, T-125 | T-138 |
-| REQ-36 | T-119, T-121, T-124 | T-120, T-122, T-125 | T-138 |
-| REQ-37 | T-117, T-121, T-124 | T-118, T-122, T-125 | T-138 |
+| REQ-36 | T-119, T-121, T-124, T-139 | T-120, T-122, T-125, T-140 | T-138 |
+| REQ-37 | T-117, T-121, T-124, T-139 | T-118, T-122, T-125, T-140 | T-138 |
 | REQ-38 | T-117, T-121 | T-118, T-122 | T-138 |
 | REQ-39 | T-103, T-115, T-121, T-124 | T-104, T-116, T-122, T-125 | T-137, T-138 |
 | REQ-40 | T-128, T-130, T-132 | T-129, T-131, T-133 | H10 |
@@ -181,3 +190,19 @@ reformulación de R23 antes de H9. El conjunto final no se mira hasta H11.
 
 Criterios de éxito: SC-101 → T-114 y T-137; SC-102 a SC-106 → T-137; SC-107 → punto de control H10; SC-108 → T-123, T-136 y T-137 (4,50 USD
 como máximo entre las tres, de los 5 comprados; la demo usa el resto).
+
+## Phase 12: Convergence
+
+Añadida por `/speckit-converge` el 2026-12-16 (T-138). Propuestas pendientes de la aprobación del alumno: no se implementan sin su permiso.
+
+- [X] T-141 Arreglar la entrada desde la página de inicio: quien abre la PWA en «/» sin sesión ve Entrar y, al entrar, `navegar("/")` no
+  cambia la ruta, `App` no vuelve a leer la sesión y se queda en Entrar hasta recargar (`frontend/src/App.tsx`, carcasa de la 001, T-19).
+  Prueba primero en Vitest; la E2E de T-138 (`e2e/consultas.spec.ts`) tiene que pasar en el CI per REQ-30 (contradicts)
+- [X] T-142 **Con permiso del alumno (gasta)**, recorrer en el entorno de Compose los escenarios de validación manual 1 a 11 del
+  [quickstart](quickstart.md) y anotar el resultado y el gasto per T-138 y SC-108 (partial). Los hace el alumno a mano con la guía del agente, con 0,10 USD como
+  máximo; el escenario 7b (quitar la clave y reiniciar la API) se omite: lo cubren las pruebas automáticas (decisión del alumno, 2026-12-16)
+  Resultado (2026-12-16): 10 de 11 escenarios correctos y el 7b omitido; el 4 sale parcial (no cita el artículo 40 suprimido, pero
+  se abstiene teniendo la respuesta en el RD 285/2021, el mismo fallo que SC-104; no se cambia el sistema). Carga del modelo: 100,9 s.
+  Gasto: 0,0122 USD (7 consultas) según `consumo_consulta`. Detalle en el registro
+- [X] T-143 **Con aprobación del alumno**, proponer la enmienda de la constitución que cierre TODO(METRICAS_RAG) con los criterios SC-101 a
+  SC-106 y SC-108 que fija la 002 per Constitution, Restricciones técnicas (partial)

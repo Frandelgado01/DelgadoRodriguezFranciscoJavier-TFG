@@ -70,6 +70,7 @@ evaluación de REQ-43**, y esas preguntas no formarán parte del conjunto final.
 - **CI**: no descarga el modelo. Las pruebas usan un codificador falso y los vectores versionados de las preguntas de referencia.
 - **Alternativas**: e5-small (peor); BGE-M3 y e5-large (más de 2 GB; Docker tiene 4 GB en el equipo); PyTorch (rueda de 514 MB frente a
   26 MB); Voyage AI (descartado por el alumno: otra cuenta y política de datos).
+- **Carga al arrancar** (corrección tras el punto de control de H9, 2026-12-14): la API empieza a cargar el modelo en segundo plano al arrancar, sin retrasar el arranque ni la comprobación de salud. Mientras carga, una pregunta recibe al momento un 503 con el mensaje «El asistente se está preparando. Vuelve a intentarlo en un minuto.» y no cuenta para el límite diario (REQ-36, REQ-37). Si la carga falla, se responde como ahora cuando no hay modelo. **Motivo**: con la carga en la primera pregunta, esta tardó entre uno y tres minutos, el móvil dejó de esperar y la consulta se contó y se cobró sin que llegara la respuesta.
 
 ## R23. Búsqueda (REQ-31; SC-101)
 
@@ -96,6 +97,18 @@ evaluación de REQ-43**, y esas preguntas no formarán parte del conjunto final.
 - **Coste estimado**: unos 9 000 tokens de entrada y 700 de salida → unos 0,0013 USD por consulta. Se mide con `usage`.
 - **Alternativas**: salida estructurada (incompatible con las citas: error 400); pedir las citas en el texto y comprobarlas (más frágil);
   LangChain o LlamaIndex (capa adicional para un flujo fijo; módulo 06, § 8).
+- **Cambio del 2026-12-15** (T-136, aprobado por el alumno): la instrucción pide además que, al explicar una obligación, un permiso o una
+  excepción, se incluyan todas sus condiciones y alternativas y, si son muchas, se diga que hay más y que se ven en la cita. **Motivo**: en la
+  primera pasada del conjunto de ajuste, el juez dio por no respaldadas 3 de 24 afirmaciones (SC-102 al 87,5 %), todas de A07 y A08, porque
+  copiaban la frase de la norma cortando una condición o una alternativa (artículos 12 y 20 del RD 1051/2022). La cita era válida, pero el
+  texto mostrado decía otra cosa. La validación de R25 no cambia.
+- **Vuelta atrás del 2026-12-15** (T-136, por la regla de decisión que el alumno fijó antes de la tercera pasada): se vuelve a la
+  instrucción anterior, sin el cambio de arriba. **Motivo**: sumando la segunda y la tercera pasada del conjunto de ajuste, con la
+  instrucción cambiada, el juez dio por respaldadas 37 de 44 afirmaciones (84,1 %, por debajo del 87,5 % que pedía la regla) y hubo
+  6 abstenciones en preguntas con respuesta (la regla admitía como mucho 5). Las afirmaciones de A07 y A08 que cortan condiciones o
+  alternativas quedan como **limitación conocida**. Los falsos positivos de la regla 4 de R25 (por ejemplo, «dos» en «en los dos
+  casos» o «cada año» en un texto sin cita) también quedan como limitación, para la memoria y para Próximos pasos: R25 no se toca
+  en esta funcionalidad.
 
 ## R25. Abstención y ámbito (REQ-32, REQ-34, REQ-38)
 
@@ -158,7 +171,11 @@ evaluación de REQ-43**, y esas preguntas no formarán parte del conjunto final.
 
 - **Juez**: `claude-sonnet-5-5`, distinto del que genera, para reducir el sesgo a favor de las propias respuestas (Zheng et al., 2023). El
   alumno etiqueta a mano 10 respuestas y se informa del acuerdo con el juez. Estimación: menos de 1 USD por pasada completa.
-- **Línea base**: la misma evaluación sin reformulación y solo con vectores, para comparar en la memoria.
+- **Precios** (SC-108): Haiku 5.5 a 0,10 USD por millón de tokens de entrada y 0,50 de salida (0,50 y 2,50 si la petición pasa de
+  100 000 tokens de entrada) y Sonnet 5.5 a 2 y 10 USD, sin caché ni lotes (Anthropic, s. f.-f, consultada de nuevo el 15 de diciembre de 2026).
+- **Línea base**: la misma evaluación con la búsqueda solo por vectores (sin la búsqueda de texto ni la fusión RRF de R23), para comparar en
+  la memoria. No hay línea base «sin reformulación»: la reformulación de R23 no se añadió porque SC-101 llegó al 90 % con el ajuste (11 de 12), así
+  que el sistema evaluado ya es esa versión. Si se añade en T-136, se mide con y sin ella (aclaración aprobada por el alumno el 2026-12-15).
 - **Dónde se ejecuta**: SC-101 en cada PR, con la instantánea y los vectores de las preguntas. Lo que llama al modelo, **a mano** y con el visto
   bueno del alumno, porque cuesta dinero y varía. Los informes se versionan.
 - **Alternativas**: Ragas (dependencia grande para métricas que aquí son sencillas); juez Haiku (más barato, pero sería el mismo modelo).
@@ -181,6 +198,9 @@ evaluación de REQ-43**, y esas preguntas no formarán parte del conjunto final.
 
 Agencia Estatal Boletín Oficial del Estado. (s. f.-c). *DOUE-L-2023-80367* [XML]. Recuperado el 25 de noviembre de 2026, de
 https://www.boe.es/diario_boe/xml.php?id=DOUE-L-2023-80367
+
+Anthropic. (s. f.-f). *Pricing*. Claude Docs. Recuperado el 15 de diciembre de 2026, de
+https://platform.claude.com/docs/en/about-claude/pricing
 
 Anthropic. (s. f.-j). *Errors*. Claude Docs. Recuperado el 25 de noviembre de 2026, de
 https://platform.claude.com/docs/en/api/errors

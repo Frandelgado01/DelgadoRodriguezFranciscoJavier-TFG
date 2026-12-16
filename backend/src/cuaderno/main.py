@@ -4,6 +4,9 @@ La API se monta como subaplicación en /api: así su OpenAPI declara `servers: /
 `/cuenta`, igual que contracts/openapi.yaml, y la documentación interactiva queda en /api/docs.
 """
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 from cuaderno.api import (
@@ -35,5 +38,13 @@ api.include_router(tratamientos.router)
 api.include_router(productos_autorizados.router)
 api.include_router(consultas.router)
 
-app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+@asynccontextmanager
+async def arranque(_app: FastAPI) -> AsyncIterator[None]:
+    """Empieza a cargar el modelo de búsqueda en segundo plano, sin esperar (R22, T-140)."""
+    consultas.carga.iniciar()
+    yield
+
+
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=arranque)
 app.mount("/api", api)

@@ -57,18 +57,26 @@ function PaginaPrivada({ pagina, id }: Destino) {
 export function App() {
   const camino = useSyncExternalStore(suscribir, caminoActual, () => "/");
   const destino = resolverRuta(camino);
+  // Cuenta cada navegación, también la que no cambia la ruta: sin sesión, «/» muestra Entrar y, al entrar,
+  // navegar("/") vuelve a la misma ruta; la sesión se tiene que leer otra vez (T-141; E2E de T-138 de la 002).
+  const [navegacion, setNavegacion] = useState(0);
+  useEffect(() => {
+    const aviso = () => setNavegacion((n) => n + 1);
+    window.addEventListener("popstate", aviso);
+    return () => window.removeEventListener("popstate", aviso);
+  }, []);
   // undefined mientras se lee la sesión del dispositivo.
-  const [sesion, setSesion] = useState<{ camino: string; valor: SesionLocal | null }>();
+  const [sesion, setSesion] = useState<{ navegacion: number; valor: SesionLocal | null }>();
 
   useEffect(() => {
     let vigente = true;
     void leerSesion().then((valor) => {
-      if (vigente) setSesion({ camino, valor });
+      if (vigente) setSesion({ navegacion, valor });
     });
     return () => {
       vigente = false;
     };
-  }, [camino]);
+  }, [navegacion]);
 
   // Se mantiene al cambiar entre páginas privadas y se detiene en las de cuenta (salir o entrar con otra).
   const explotacionId = esPublica(destino.pagina) ? undefined : sesion?.valor?.explotacionId;
@@ -77,7 +85,7 @@ export function App() {
   }, [explotacionId]);
 
   if (esPublica(destino.pagina)) return <PaginaPublica pagina={destino.pagina} />;
-  if (sesion === undefined || sesion.camino !== camino) return null;
+  if (sesion === undefined || sesion.navegacion !== navegacion) return null;
   if (sesion.valor === null) return <Entrar />;
   return (
     <>

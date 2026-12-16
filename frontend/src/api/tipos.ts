@@ -396,7 +396,7 @@ export interface paths {
         put?: never;
         /**
          * Preguntar una duda normativa (REQ-30 a REQ-39)
-         * @description Cuenta para el límite diario, salvo si responde 422 o 503. Las respuestas sin cita válida, o con cifras sin cita, no se devuelven; en su lugar, estado sin_respaldo.
+         * @description Cuenta para el límite diario, salvo si responde 422 o 503 (también mientras se carga el modelo de búsqueda, al arrancar). Las respuestas sin cita válida, o con cifras sin cita, no se devuelven; en su lugar, estado sin_respaldo.
          */
         post: operations["preguntar_consultas_post"];
         delete?: never;

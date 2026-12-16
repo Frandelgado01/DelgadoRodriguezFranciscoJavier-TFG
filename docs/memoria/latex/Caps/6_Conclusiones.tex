@@ -46,6 +46,13 @@ Para centrar el trabajo en el RAG, su parte principal y la de mayor incertidumbr
 	\item \textbf{Validación con agricultores reales}, más amplia que la sesión prevista en la primera funcionalidad. \pendiente{actualizar cuando se haya realizado esa sesión (T-71)}
 \end{itemize}
 
+\subsection{Mejoras de la evaluación del RAG}\label{subsec:MejorasEvaluacionRAG}
+% BORRADOR del agente (2026-12-16): el alumno lo revisa y lo reescribe con su voz. Base: constitución v2.1.0
+% (Métricas del RAG) y decisión del alumno del 2026-12-16 en el registro.
+\begin{itemize}
+	\item \textbf{Exigir la recuperación en el pipeline.} El pipeline mide en cada petición de integración la recuperación (SC-101) con el conjunto de ajuste, sin llamar al modelo, pero solo informa del resultado. El script de evaluación ya permite que el pipeline falle si baja del 90~\% (opción \texttt{--exigir}); activarlo convertiría ese criterio en una puerta de calidad.
+\end{itemize}
+
 \subsection{Datos pendientes del Reglamento de Ejecución (UE) 2023/564}\label{subsec:PendientesReglamento2023564}
 % Borrador del agente (2026-11-14), pendiente de revisión y reescritura del
 % alumno. Acuerdo con el tutor (pendientes-tutor #21); base: spec 001, REQ-23 y

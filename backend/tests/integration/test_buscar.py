@@ -176,6 +176,24 @@ def test_sin_palabras_en_comun_devuelve_los_de_los_vectores(bd: Engine) -> None:
     assert [r.fragmento_id for r in resultados] == por_vectores[:RESULTADOS]
 
 
+def test_req43_linea_base_solo_vectores_sin_texto_ni_rrf(bd: Engine) -> None:
+    """REQ-43 (R28, línea base): con `solo_vectores`, los 20 primeros por vectores; el fragmento que
+    solo
+    encuentra el texto no entra por la fusión."""
+    textos = [f"Texto {i}" for i in range(40)]
+    textos[39] = "Los equipos de tratamiento se inspeccionan."
+    _cargar(bd, textos, _aleatorios(40))
+    codificador = CodificadorFalso()
+    pregunta = "equipos de tratamiento"
+    with bd.connect() as conexion:
+        solo = buscar(conexion, codificador, pregunta, solo_vectores=True)
+        por_vectores = buscar_vectores(conexion, codificador.preguntas([pregunta])[0])
+        por_texto = buscar_texto(conexion, pregunta)
+        hibrida = buscar(conexion, codificador, pregunta)
+    assert [r.fragmento_id for r in solo] == por_vectores[:RESULTADOS]
+    assert por_texto[0] in [r.fragmento_id for r in hibrida]
+
+
 def test_el_articulo_40_suprimido_no_aparece_nunca(bd: Engine) -> None:
     """REQ-31, REQ-42 (H1-13): con las muestras reales del BOE, una pregunta sobre el almacenamiento
     nunca devuelve el artículo 40 del RD 1311/2012, ni su redacción anterior."""

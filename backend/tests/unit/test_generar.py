@@ -210,6 +210,14 @@ def test_req38_la_instruccion_exige_los_marcadores_las_citas_y_no_obedecer_a_la_
     assert "instrucciones" in texto
 
 
+def test_req31_la_instruccion_vuelve_a_la_anterior_sin_condiciones_y_alternativas() -> None:
+    """REQ-31 (R24, vuelta atrás de T-136): la regla de decisión fijada antes de la tercera
+    pasada del ajuste no se cumplió, y la instrucción vuelve a la anterior."""
+    texto = INSTRUCCION.lower()
+    assert "todas sus condiciones y alternativas" not in texto
+    assert "hay más condiciones" not in texto
+
+
 # --- La respuesta ---
 
 
