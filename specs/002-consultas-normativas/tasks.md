@@ -198,8 +198,11 @@ Añadida por `/speckit-converge` el 2026-12-16 (T-138). Propuestas pendientes de
 - [X] T-141 Arreglar la entrada desde la página de inicio: quien abre la PWA en «/» sin sesión ve Entrar y, al entrar, `navegar("/")` no
   cambia la ruta, `App` no vuelve a leer la sesión y se queda en Entrar hasta recargar (`frontend/src/App.tsx`, carcasa de la 001, T-19).
   Prueba primero en Vitest; la E2E de T-138 (`e2e/consultas.spec.ts`) tiene que pasar en el CI per REQ-30 (contradicts)
-- [ ] T-142 **Con permiso del alumno (gasta)**, recorrer en el entorno de Compose los escenarios de validación manual 1 a 11 del
+- [X] T-142 **Con permiso del alumno (gasta)**, recorrer en el entorno de Compose los escenarios de validación manual 1 a 11 del
   [quickstart](quickstart.md) y anotar el resultado y el gasto per T-138 y SC-108 (partial). Los hace el alumno a mano con la guía del agente, con 0,10 USD como
   máximo; el escenario 7b (quitar la clave y reiniciar la API) se omite: lo cubren las pruebas automáticas (decisión del alumno, 2026-12-16)
+  Resultado (2026-12-16): 10 de 11 escenarios correctos y el 7b omitido; el 4 sale parcial (no cita el artículo 40 suprimido, pero
+  se abstiene teniendo la respuesta en el RD 285/2021, el mismo fallo que SC-104; no se cambia el sistema). Carga del modelo: 100,9 s.
+  Gasto: 0,0122 USD (7 consultas) según `consumo_consulta`. Detalle en el registro
 - [X] T-143 **Con aprobación del alumno**, proponer la enmienda de la constitución que cierre TODO(METRICAS_RAG) con los criterios SC-101 a
   SC-106 y SC-108 que fija la 002 per Constitution, Restricciones técnicas (partial)
