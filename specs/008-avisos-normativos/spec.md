@@ -342,8 +342,8 @@ de REQ-92.
   (`backend/scripts/importar_productos.py`, con la fecha del listado, que el fichero no trae). No hay descarga automática. La
   importación sustituye la anterior de una vez: si falla, se conserva la anterior. Los avisos no se guardan, así que los ya
   calculados no se corrigen uno a uno: la siguiente vez que se consultan (antes de guardar, en el detalle o en la lista) se
-  calculan con el listado nuevo, y los que el móvil guarda para verlos sin conexión se renuevan al sincronizar. Cada aviso y su
-  fuente dicen la fecha del listado con que se calcularon.
+  calculan con el listado nuevo, y los que el móvil guarda para verlos sin conexión se renuevan al sincronizar. Los avisos
+  calculados con el listado dicen, como su fuente, la fecha del listado con que se calcularon.
 - **Plazo de seguridad**: no se avisa de la fecha de cosecha (decisión de la 002, REQ-40); queda para la 003.
 - **Avisos calculados al vuelo**: se recalculan con los datos y el listado vigentes, así que un aviso desaparece cuando se corrige
   su causa. El historial de avisos queda fuera.

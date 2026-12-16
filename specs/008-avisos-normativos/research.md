@@ -1,6 +1,7 @@
 # Investigación: Avisos normativos del cuaderno
 
-Decisiones del plan de la 008 (R80 a R89), con su motivo y las alternativas descartadas. Los recuentos del listado del MAPA son del
+Decisiones del plan de la 008 (R80 a R91), con su motivo y las alternativas descartadas. R85 queda retirada el 2026-12-16 (comentarios del
+tutor). Los recuentos del listado del MAPA son del
 fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han leído en las fuentes de la instantánea de la 002.
 
 ## R80. Base legal de cada aviso
@@ -14,7 +15,6 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
   | Cultivo o plaga no autorizados (REQ-83) | Usos del producto | RD 1049/2022, anexo I, RLG 7 |
   | Dosis superior a la máxima (REQ-84) | Uso aplicado (dosis máxima) | RD 1049/2022, anexo I, RLG 7 |
   | Intervalo menor (REQ-85) | Uso aplicado (intervalo) | RD 1049/2022, anexo I, RLG 7 |
-  | Condición «a revisar» (REQ-89) | Condición literal del uso o del producto | — |
 
   El **RLG 7** del anexo I del RD 1049/2022 (requisitos legales de gestión de la condicionalidad) recoge el artículo 55, frases primera y
   segunda, del Reglamento (CE) 1107/2009, «relativo a la correcta utilización de productos fitosanitarios, que incluirá la aplicación de los
@@ -39,7 +39,7 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
   | `Dosis_Min` | `dosis_min` | Se muestra en la fuente; no genera avisos | — |
   | `IntervaloAplicaciones` | `intervalo` (literal) y `intervalo_min_dias` | «7», «7 días», «7-14», «7-14 días»: se toma el número menor (REQ-85) | 33 133 (52 %) |
   | `Aplicaciones` | `aplicaciones` (literal) | Solo se muestra; el máximo de aplicaciones queda para próximos pasos | 53 115 (83 %) serían interpretables |
-  | `CondicionamientoEspecifico` | `condicionamiento` (ya estaba) | Revisión de la IA (REQ-89) | 57 958 con texto, 183 caracteres de media |
+  | `CondicionamientoEspecifico` | `condicionamiento` (ya estaba) | Solo se muestra en la fuente (su revisión con IA pasa a próximos pasos) | 57 958 con texto, 183 caracteres de media |
   | `Fecha_Cancelacion` | `fecha_cancelacion` | Producto cancelado en la fecha del tratamiento (REQ-82) | 99 productos cancelados |
 
   El intervalo y la dosis se interpretan una sola vez, en la importación, con una función pura probada con los valores reales más frecuentes;
@@ -75,6 +75,9 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
   - **Producto**: se busca en el listado por su número de registro normalizado (R87). Cancelado si `fecha_cancelacion` ≤ fecha del
     tratamiento; fecha de caducidad pasada si `fecha_caducidad` < fecha del tratamiento. El texto del aviso da el estado o la fecha
     y remite a la etiqueta o al asesor, sin afirmar que el producto esté caducado (REQ-82).
+  - **Aviso informativo** (REQ-87): la PWA muestra junto a cada aviso, antes de guardar y en el cuaderno, un texto fijo: es informativo, no es
+    asesoramiento vinculante y, ante cualquier duda, prevalecen la etiqueta del producto y el listado oficial. Es el mismo texto en todos, así
+    que va en un solo componente y no en cada plantilla.
 - **Motivo**: funciones puras = resultados iguales para los mismos datos, pruebas sin base de datos y una sola implementación (en la API).
 - **Alternativas**: reglas también en la PWA para avisar sin conexión (duplica la lógica y necesita 64 065 usos en el móvil; descartado en la
   spec); un motor de reglas genérico (más piezas de las que piden cinco reglas, principio VII).
@@ -89,25 +92,13 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
 - **Alternativas**: guardar y luego comprobar (descartado en la clarificación); comprobar en cada cambio de campo (más peticiones y avisos a
   medio escribir).
 
-## R85. Revisión de las condiciones con la IA
+## R85. Revisión de las condiciones con la IA (retirada el 2026-12-16)
 
-- **Decisión**:
-  1. **Cuándo**: la PWA llama a `POST /api/tratamientos/{id}/revision` justo después de guardar con conexión o de sincronizar, sin esperar la
-     respuesta para seguir; el cuaderno muestra «revisando» hasta que llega. La API la ejecuta en esa petición (hasta 25 s) y guarda el
-     resultado. Si se repite con los mismos datos y el mismo listado, devuelve el guardado sin llamar al modelo (huella, REQ-90). Sin tareas en
-     segundo plano ni *worker*.
-  2. **Qué se envía**: el nombre del producto, el cultivo, la plaga, la fecha, la dosis y la lista numerada de condiciones literales de los usos
-     aplicables y del producto. Nada identificativo (REQ-89, como REQ-88).
-  3. **Qué devuelve**: salida estructurada con una herramienta de esquema fijo: por cada condición, su número, `afecta` (sí o no) y una
-     explicación de una o dos frases. El código descarta números que no estén en la lista y **muestra siempre la condición desde la base de
-     datos**, nunca el texto del modelo.
-  4. **Modelo**: Claude Haiku 5.5, como la 002, con el mismo cliente, tiempo máximo y reintento (R24 de la 002).
-  5. **Límite**: cada revisión cuenta como una consulta en `consumo_consulta` (REQ-36 de la 002). Con el límite alcanzado, devuelve 429 con el
-     momento en que se puede volver a pedir, y los avisos de reglas siguen.
-- **Motivo**: sin esperar al guardar y sin infraestructura nueva (principio VII); el resultado se puede comprobar porque la condición es
-  siempre el literal.
-- **Alternativas**: `BackgroundTasks` de FastAPI o un *worker* (estado en curso más difícil de mostrar y de probar); texto libre del modelo
-  (no se puede validar).
+- **Decisión anterior**: justo después de guardar, la IA revisaba las condiciones de texto libre de los usos aplicables con una salida
+  estructurada (por condición, si afecta y por qué), mostraba como «a revisar» las que afectaban y guardaba el resultado con una huella para no
+  repetirlo.
+- **Retirada**: el tutor pide (2026-12-16) acotar la 008 a comprobaciones deterministas y dejar a la IA solo la explicación del aviso. La historia
+  3, REQ-89, REQ-90, SC-802 y la tabla `revision_condiciones` pasan a próximos pasos. Las condiciones siguen visibles, literales, en la fuente.
 
 ## R86. Preguntar al asistente desde un aviso
 
@@ -133,15 +124,19 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
 
 ## R88. Evaluación de los avisos
 
-- **Decisión**: `evaluacion/tratamientos.yaml` con tratamientos de referencia construidos por el agente a partir de usos reales del listado y
-  **revisados por el alumno**: dos o más por cada aviso de REQ-81 a REQ-85, varios correctos sin avisos, y diez con condiciones de texto libre
-  (cinco que afectan y cinco que no). Cada uno lleva los avisos esperados.
-  - **SC-801** (reglas): prueba de pytest en cada PR, sin coste: los avisos calculados son exactamente los esperados.
-  - **SC-802** (IA): una sola medición final con coste, pidiendo permiso al alumno. No hace falta un juez: la respuesta esperada es sí o no por
-    condición, así que se cuentan aciertos, avisos de más y avisos que se escapan.
-  - **SC-804** (privacidad): prueba que inspecciona la petición que se enviaría al modelo con un cliente falso.
-- **Motivo**: lo determinista se prueba siempre; lo que depende del modelo se mide una vez, como en la 002.
-- **Alternativas**: medir con tratamientos reales del alumno (pocos y sin todos los tipos de aviso).
+- **Decisión** (2026-12-16, comentarios del tutor): `evaluacion/tratamientos.yaml` con tratamientos de referencia construidos por el agente a
+  partir de usos reales del listado del 23/11/2026 y **revisados por el alumno**: al menos dos por cada tipo de REQ-81 a REQ-85 y algunos
+  correctos, sin avisos. Cada uno lleva sus datos, los datos y los usos de su producto copiados del listado y los avisos esperados (tipo y, si
+  es de una parcela, cuál).
+  - **SC-801**: `backend/scripts/evaluar_avisos.py` lee el fichero, calcula los avisos con las funciones puras de R83, **sin base de datos, sin
+    red y sin llamar a Claude**, y escribe una tabla en Markdown con cada tratamiento, los avisos esperados, los obtenidos y si coinciden. Termina
+    con código 1 si alguno no coincide o si hay tratamientos sin revisar. El CI lo ejecuta en cada PR, en el trabajo del backend, y falla por
+    debajo del 100 %. La tabla del cierre se versiona en `evaluacion/informes/` para el capítulo de resultados.
+  - **SC-804** (privacidad): prueba que inspecciona la petición que se enviaría al modelo al preguntar desde un aviso, con un cliente falso.
+- **Motivo**: sin la historia 3, ningún aviso depende del modelo; la evaluación es repetible, gratuita y se puede ejecutar en cada PR. Llevar
+  los usos en el fichero evita depender del listado (unos 50 MB, sin versionar) en el CI.
+- **Alternativas**: medir con la API (innecesario sin avisos de la IA, y con gasto); leer los usos de la base de datos con el listado importado
+  (el CI no tiene el listado); medir con tratamientos reales del alumno (pocos y sin todos los tipos de aviso).
 
 ## R90. Completar la eficacia (REQ-93)
 
@@ -163,3 +158,14 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
   los correos de H5 siguen en próximos pasos.
 - **Motivo**: el aviso de REQ-81 necesita el vencimiento y H5 no está implementado.
 - **Alternativas**: implementar ya H5 completo (fuera del alcance acordado el 2026-12-01).
+
+## R91. Versión del listado y actualización
+
+- **Decisión**: los avisos usan el listado del MAPA del 23/11/2026. Se actualiza a mano: quien administra el servicio (en el TFG, el alumno)
+  descarga el listado nuevo y lo importa desde `backend/` con `uv run --env-file ../.env python scripts/importar_productos.py <fichero.json>
+  --fecha AAAA-MM-DD` (el script de la 002, ampliado en T-202). La importación sustituye la anterior en una transacción y guarda la fecha en
+  `producto_autorizado.fecha_listado`. Como los avisos no se guardan (R83), la siguiente comprobación, detalle o lista ya usa el listado nuevo;
+  el almacén `avisos` de la PWA se renueva en la siguiente sincronización. Cada aviso calculado con el listado lleva `fechaListado`.
+- **Motivo**: es lo que ya hace la 002 y basta para la demo; con avisos calculados al vuelo no hay nada que migrar al cambiar de listado.
+- **Alternativas**: descarga automática periódica (más piezas de las que pide la demo, principio VII); guardar los avisos con la versión del
+  listado (el historial de avisos queda fuera del alcance, spec, Supuestos).

@@ -63,7 +63,7 @@ paths:
   /tratamientos/{id}/avisos:
     get:
       tags: [avisos]
-      summary: Avisos de un tratamiento guardado y estado de su revisión (REQ-80, REQ-87, REQ-90)
+      summary: Avisos de un tratamiento guardado (REQ-80, REQ-87)
       parameters: [{ $ref: '#/components/parameters/IdTratamiento' }]
       responses:
         '200':
@@ -71,23 +71,6 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/AvisosTratamiento' }
         '404': { description: No existe o es de otra explotación }
-
-  /tratamientos/{id}/revision:
-    post:
-      tags: [avisos]
-      summary: Revisar con la IA las condiciones de texto libre (REQ-89, REQ-90; R85)
-      description: >-
-        Si ya hay una revisión con la huella actual, la devuelve sin llamar al modelo ni contar para el límite.
-        Si no, llama al modelo (hasta 25 s), guarda el resultado y cuenta una consulta.
-      parameters: [{ $ref: '#/components/parameters/IdTratamiento' }]
-      responses:
-        '200':
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/AvisosTratamiento' }
-        '404': { description: No existe o es de otra explotación }
-        '429': { description: Límite diario alcanzado (LimiteAlcanzado de la 002) }
-        '503': { description: El modelo no responde o falta la clave; los avisos de reglas siguen en GET /tratamientos/{id}/avisos }
 
   /avisos:
     get:
@@ -212,17 +195,17 @@ components:
     TipoAviso:
       type: string
       enum: [falta_eficacia, eficacia_vencida, producto_no_figura, producto_cancelado, producto_caducado, faltan_datos_listado,
-             cultivo_no_autorizado, plaga_no_autorizada, dosis_superior, intervalo_menor, condicion_a_revisar]
+             cultivo_no_autorizado, plaga_no_autorizada, dosis_superior, intervalo_menor]
     Aviso:
       type: object
       required: [tipo, gravedad, mensaje, queHacer, fuentes]
       properties:
         tipo: { $ref: '#/components/schemas/TipoAviso' }
-        gravedad: { type: string, enum: [falta, posible_incumplimiento, a_revisar] }
+        gravedad: { type: string, enum: [falta, posible_incumplimiento] }
         parcelaId: { type: [string, 'null'], format: uuid }
         mensaje: { type: string }
         queHacer: { type: string }
-        generadoPorIa: { type: boolean, description: 'Solo en condicion_a_revisar (REQ-89)' }
+        fechaListado: { type: [string, 'null'], format: date, description: 'Fecha del listado con que se calculó; null en los de la eficacia' }
         fuentes: { type: array, items: { $ref: '#/components/schemas/FuenteAviso' } }
     FuenteAviso:
       oneOf:
@@ -254,14 +237,10 @@ components:
         avisos: { type: array, items: { $ref: '#/components/schemas/Aviso' } }
     AvisosTratamiento:
       type: object
-      required: [tratamientoId, avisos, revision]
+      required: [tratamientoId, avisos]
       properties:
         tratamientoId: { type: string, format: uuid }
-        avisos: { type: array, items: { $ref: '#/components/schemas/Aviso' }, description: 'De reglas y, si hay revisión hecha, «a revisar»' }
-        revision:
-          type: string
-          enum: [sin_condiciones, pendiente, hecha, fallida]
-          description: 'pendiente: aún no se ha revisado con la huella actual; la PWA la pide'
+        avisos: { type: array, items: { $ref: '#/components/schemas/Aviso' }, description: 'Solo de reglas (REQ-80)' }
     Codigo:
       type: object
       required: [codigo, nombre]

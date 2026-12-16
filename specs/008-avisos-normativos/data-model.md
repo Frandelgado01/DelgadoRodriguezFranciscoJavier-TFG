@@ -64,27 +64,15 @@ Sin cambios. El enlace con el listado se calcula por el número de registro norm
 Se rellenan en la importación con los códigos que aparecen en los usos (452 cultivos y 714 plagas en el listado del 23/11/2026) y se sustituyen
 en la misma transacción que los usos. Un código que deje de aparecer y esté en un tratamiento se conserva, para no romper la FK.
 
-### `revision_condiciones` (REQ-89, REQ-90)
-
-| Columna | Tipo | Restricciones |
-| --- | --- | --- |
-| `tratamiento_id` | UUID | FK → `tratamiento`, PK compuesta |
-| `huella` | TEXT | PK compuesta; SHA-256 de los datos enviados al modelo y de la fecha del listado |
-| `estado` | TEXT | NOT NULL, CHECK IN (`hecha`, `fallida`) |
-| `resultado` | JSONB | NULL; por condición: número, `afecta` y explicación |
-| `creada_en` | TIMESTAMPTZ | NOT NULL |
-
-Solo se consulta la fila con la huella actual: si cambian los datos o el listado, la revisión anterior deja de valer y la PWA pide otra. Las
-`fallida` no impiden reintentar. No guarda nada identificativo; las explicaciones son del modelo y se muestran marcadas como tales.
-
 ## Aviso (calculado, no se guarda)
 
 | Campo | Contenido |
 | --- | --- |
-| `tipo` | `falta_eficacia`, `eficacia_vencida`, `producto_no_figura`, `producto_cancelado`, `producto_caducado`, `faltan_datos_listado`, `cultivo_no_autorizado`, `plaga_no_autorizada`, `dosis_superior`, `intervalo_menor`, `condicion_a_revisar` |
-| `gravedad` | `falta`, `posible_incumplimiento` o `a_revisar` |
+| `tipo` | `falta_eficacia`, `eficacia_vencida`, `producto_no_figura`, `producto_cancelado`, `producto_caducado`, `faltan_datos_listado`, `cultivo_no_autorizado`, `plaga_no_autorizada`, `dosis_superior`, `intervalo_menor` |
+| `gravedad` | `falta` o `posible_incumplimiento` |
 | `parcelaId` | Si es de una parcela concreta (cultivo, intervalo) |
-| `mensaje` y `queHacer` | Texto llano generado por el código con plantillas (salvo la explicación de `condicion_a_revisar`, que es de la IA) |
+| `mensaje` y `queHacer` | Texto llano generado por el código con plantillas; la IA no interviene (REQ-80) |
+| `fechaListado` | Fecha del listado con que se calculó (`producto_autorizado.fecha_listado`); vacía en los de la eficacia |
 | `fuentes` | Usos o datos del producto (literales y fecha del listado) y fragmentos del corpus (R80) |
 
 Orden fijo: por gravedad y, dentro, por tipo y parcela, para que el resultado sea siempre el mismo (REQ-86).
@@ -108,6 +96,6 @@ En la base de la explotación (R16 de la 001), almacenes nuevos de solo lectura,
 | REQ-84 | `uso_autorizado.dosis_max` y `unidad_dosis`; dosis de la 001 |
 | REQ-85 | `uso_autorizado.intervalo_min_dias`; tratamientos anteriores de la parcela |
 | REQ-87 | Literales de `uso_autorizado` y `producto_autorizado`; `fragmento` de la 002 |
-| REQ-89, REQ-90 | `revision_condiciones`; `consumo_consulta` de la 002 |
+| REQ-88 | `consumo_consulta` de la 002 (cada pregunta cuenta para el límite) |
 | REQ-91 | `cultivo_listado`, `plaga_listado`; almacenes de la PWA |
 | REQ-93 | `tratamiento.eficacia` y `version`; `cambio` (`correccion`); operación `corregir_tratamiento` de la cola |
