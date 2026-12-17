@@ -10,7 +10,10 @@
 //   - meta: última sincronización.
 //   - cultivosListado, plagasListado, productosListado y usosExplotacion (versión 2; T-210 de la 008): copia de solo
 //     lectura de los catálogos del listado del MAPA, para elegir el cultivo y la plaga sin conexión (REQ-91, R87).
+//   - avisos (versión 3; T-222 de la 008): la última respuesta de GET /avisos, por tratamiento, para ver los avisos
+//     sin conexión (REQ-80).
 import { Dexie, type EntityTable, type Table } from "dexie";
+import type { Esquemas } from "../api/cliente";
 
 export type EstadoMaestro = "activa" | "baja";
 export type EstadoSincronizacion = "sincronizado" | "pendiente" | "conflicto" | "rechazado";
@@ -71,6 +74,9 @@ export interface ProductoListado {
   estado: string;
 }
 
+/** Avisos de un tratamiento, tal como los devuelve GET /avisos. */
+export type AvisosLocal = Esquemas["AvisosTratamiento"];
+
 /** Par cultivo–plaga autorizado de un producto del listado que usa la explotación. */
 export interface UsoExplotacion {
   numeroRegistro: string;
@@ -128,6 +134,7 @@ export class BaseLocal extends Dexie {
   plagasListado!: EntityTable<CodigoListado, "codigo">;
   productosListado!: EntityTable<ProductoListado, "numeroRegistro">;
   usosExplotacion!: Table<UsoExplotacion, [string, string, string]>;
+  avisos!: EntityTable<AvisosLocal, "tratamientoId">;
 
   constructor(nombre: string) {
     super(nombre);
@@ -147,5 +154,7 @@ export class BaseLocal extends Dexie {
       productosListado: "numeroRegistro",
       usosExplotacion: "[numeroRegistro+codigoCultivo+codigoPlaga]",
     });
+    // Avisos de los tratamientos (REQ-80): almacén nuevo; los demás se conservan.
+    this.version(3).stores({ avisos: "tratamientoId" });
   }
 }

@@ -8,6 +8,7 @@ import { llamar, type Esquemas, type Resultado } from "../api/cliente";
 import { baseAbierta, explotacionAbierta } from "../db/base";
 import type { BaseLocal, ErrorOperacion, OperacionCola } from "../db/esquema";
 import { aLocal } from "./cola";
+import { descargarAvisos } from "./avisos";
 import { descargarCatalogos } from "./catalogo";
 import { descargarMaestros } from "./maestros";
 import { peticion, siguiente } from "./pendientes";
@@ -182,6 +183,7 @@ export async function descargarDatos(): Promise<void> {
   await descargarMaestros();
   if (explotacionAbierta() === explotacionId) await descargarCatalogos();
   if (explotacionAbierta() === explotacionId) await descargarTratamientos();
+  if (explotacionAbierta() === explotacionId) await descargarAvisos();
 }
 
 let descargas: Promise<void> = Promise.resolve();

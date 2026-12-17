@@ -6,6 +6,7 @@ import "fake-indexeddb/auto";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Esquemas } from "../../src/api/cliente";
 import { App } from "../../src/App";
 import { abrirBase } from "../../src/db/base";
 import type { BaseLocal, EstadoSincronizacion, OperacionCola } from "../../src/db/esquema";
@@ -445,14 +446,13 @@ describe("avisos del cuaderno (REQ-80, REQ-87; historia 1, escenario 11; histori
     organismo: "Agencia Estatal Boletín Oficial del Estado",
     urlOficial: "https://www.boe.es/buscar/act.php?id=BOE-A-2012-11605",
   };
-  const DOSIS = {
+  const DOSIS: Esquemas["Aviso"] = {
     tipo: "dosis_superior",
     gravedad: "posible_incumplimiento",
     parcelaId: null,
     mensaje: "La dosis de «NORDOX 75 WG» (nº ES-00123) es de 3 kg/ha, mayor que la máxima autorizada (2 kg/ha).",
     queHacer: "Revisa la etiqueta del producto o consulta a tu asesor.",
     fechaListado: "2026-11-23",
-    numeroRegistro: "ES-00123",
     fuentes: [
       {
         tipo: "uso",
@@ -471,7 +471,7 @@ describe("avisos del cuaderno (REQ-80, REQ-87; historia 1, escenario 11; histori
       },
     ],
   };
-  const EFICACIA = {
+  const EFICACIA: Esquemas["Aviso"] = {
     tipo: "falta_eficacia",
     gravedad: "falta",
     parcelaId: null,
@@ -480,7 +480,7 @@ describe("avisos del cuaderno (REQ-80, REQ-87; historia 1, escenario 11; histori
     fechaListado: null,
     fuentes: [{ tipo: "norma", cita: CITA }],
   };
-  const INTERVALO = {
+  const INTERVALO: Esquemas["Aviso"] = {
     ...DOSIS,
     tipo: "intervalo_menor",
     mensaje:

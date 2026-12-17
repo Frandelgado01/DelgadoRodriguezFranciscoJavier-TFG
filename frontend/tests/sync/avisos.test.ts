@@ -4,6 +4,7 @@
 // La PWA guarda la última respuesta de GET /avisos, por tratamiento, para ver los avisos sin conexión; se renuevan
 // cada vez que se sincroniza, y si la descarga falla se conservan los que había.
 import "fake-indexeddb/auto";
+import type { Esquemas } from "../../src/api/cliente";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BaseLocal } from "../../src/db/esquema";
 import { guardarSesion } from "../../src/sesion";
@@ -15,7 +16,7 @@ const CUENTA = { correo: "ana@example.com", explotacionId: "6d1f2a90-0000-4000-8
 const T1 = "7b0c1d2e-0000-4000-8000-000000000001";
 const T2 = "7b0c1d2e-0000-4000-8000-000000000002";
 
-const FALTA_EFICACIA = {
+const FALTA_EFICACIA: Esquemas["Aviso"] = {
   tipo: "falta_eficacia",
   gravedad: "falta",
   parcelaId: null,

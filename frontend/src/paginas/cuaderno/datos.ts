@@ -1,5 +1,6 @@
 // Datos del cuaderno leídos del dispositivo (T-42; REQ-01 y REQ-06): tratamientos locales y sincronizados, nombres de
-// los elementos que usan (también los de baja, REQ-17) y registros rechazados con su motivo (R16).
+// los elementos que usan (también los de baja, REQ-17), registros rechazados con su motivo (R16) y los avisos de cada
+// tratamiento descargados del servidor (T-222 de la 008; REQ-80).
 import type { Esquemas } from "../../api/cliente";
 import { baseActual } from "../../db/base";
 import type { ErrorOperacion, OperacionCola, TratamientoLocal } from "../../db/esquema";
@@ -28,6 +29,8 @@ export interface DatosCuaderno {
   /** Tratamientos cuya eficacia completada se ha rechazado: solo se puede descartar ese cambio (REQ-93). */
   eficaciaRechazada: Set<string>;
   productosRechazados: ProductoRechazado[];
+  /** Avisos de cada tratamiento enviado, por su id; los que no tienen ninguno no están (REQ-80). */
+  avisos: Map<string, Esquemas["Aviso"][]>;
 }
 
 /** Del más reciente al más antiguo; con la misma fecha, antes el que se anotó después. */
@@ -64,13 +67,14 @@ export async function leerCuaderno(): Promise<DatosCuaderno> {
   const base = baseActual();
   const porId = async <T>(almacen: "parcelas" | "personas" | "equipos" | "productos") =>
     new Map((await base[almacen].toArray()).map((fila) => [fila.id, fila as unknown as T]));
-  const [locales, parcelas, personas, equipos, productos, operaciones] = await Promise.all([
+  const [locales, parcelas, personas, equipos, productos, operaciones, avisos] = await Promise.all([
     base.tratamientos.toArray() as Promise<unknown> as Promise<TratamientoCuaderno[]>,
     porId<Esquemas["Parcela"]>("parcelas"),
     porId<Esquemas["Persona"]>("personas"),
     porId<Esquemas["Equipo"]>("equipos"),
     porId<Esquemas["Producto"]>("productos"),
     base.cola.toArray(),
+    base.avisos.toArray(),
   ]);
   return {
     tratamientos: locales.sort(masRecienteAntes),
@@ -85,5 +89,6 @@ export async function leerCuaderno(): Promise<DatosCuaderno> {
     productosRechazados: operaciones
       .filter((o) => o.tipo === "crear_producto" && o.estado === "rechazada")
       .map((o) => ({ producto: o.cuerpo as ProductoNuevo, errores: o.errores })),
+    avisos: new Map(avisos.filter((a) => a.avisos.length > 0).map((a) => [a.tratamientoId, a.avisos])),
   };
 }
