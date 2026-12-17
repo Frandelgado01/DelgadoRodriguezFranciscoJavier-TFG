@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-// Pruebas de la cola sin conexión (T-39; REQ-06 y REQ-20; research R3, R4 y R16; SC-003).
+// Pruebas de la cola sin conexión (T-39; REQ-06 y REQ-20; research R3, R4 y R16; SC-003), con completar la eficacia
+// de la 008 (T-219; REQ-93; research R90).
 import "fake-indexeddb/auto";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { createElement } from "react";
@@ -9,6 +10,7 @@ import { abrirBase } from "../../src/db/base";
 import type { BaseLocal, OperacionCola } from "../../src/db/esquema";
 import { guardarSesion } from "../../src/sesion";
 import {
+  completarEficacia,
   contarOperaciones,
   corregirProducto,
   corregirTratamiento,
@@ -114,6 +116,7 @@ function tratamiento(cambios: Partial<TratamientoNuevo> = {}): TratamientoNuevo 
         cultivoEspecie: "Vitis vinifera",
         cultivoVariedad: "Airén",
         productoSemilla: null,
+        codigoCultivo: "0101020700000000",
       },
     ],
     productos: [{ productoId: "44444444-0000-4000-8000-000000000001", cantidad: 2, unidadMedida: "kg" }],
@@ -818,5 +821,105 @@ describe("contador siempre visible (REQ-06; R16)", () => {
     await vaciarCola();
     expect(await screen.findByText("Todo enviado")).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Entrar" })).toBeNull();
+  });
+});
+
+describe("completar la eficacia (REQ-93, REQ-06; historia 1, escenarios 12 y 13)", () => {
+  const MOTIVO = "Este tratamiento ya tiene la eficacia anotada, quizá desde otro dispositivo: no se ha cambiado.";
+
+  /** Un tratamiento ya sincronizado, con la versión 1 del servidor. */
+  async function sincronizado(): Promise<TratamientoNuevo> {
+    const t = tratamiento();
+    await guardarTratamiento(t);
+    await vaciarCola();
+    expect(await estado(t.id)).toBe("sincronizado");
+    servidor.llamadas = [];
+    return t;
+  }
+
+  /** El servidor acepta el PATCH como el contrato de la 008: guarda la eficacia y sube la versión. */
+  function aceptarPatch() {
+    servidor.antes = (l) => {
+      const [metodo, ruta] = l.clave.split(" ");
+      if (metodo !== "PATCH") return undefined;
+      const id = String(ruta?.split("/")[2]);
+      const actual = servidor.tratamientos.get(id) ?? {};
+      const nuevo = { ...actual, eficacia: l.cuerpo?.["eficacia"], version: Number(actual["version"]) + 1 };
+      servidor.tratamientos.set(id, nuevo);
+      return json(200, nuevo);
+    };
+  }
+
+  it("sin conexión la guarda en el dispositivo y encola corregir_tratamiento con la versión", async () => {
+    const t = await sincronizado();
+    servidor.conRed = false;
+    await completarEficacia(t.id, "regular");
+
+    const [operacion] = await cola();
+    expect(operacion).toMatchObject({
+      tipo: "corregir_tratamiento",
+      entidadId: t.id,
+      versionBase: 1,
+      estado: "pendiente",
+      cuerpo: { versionBase: 1, eficacia: "regular" },
+    });
+    expect((operacion?.cuerpo as { idOperacion: string }).idOperacion).toBe(operacion?.idOperacion);
+    expect(await base.tratamientos.get(t.id)).toMatchObject({ eficacia: "regular", estadoSincronizacion: "pendiente" });
+  });
+
+  it("al enviarla usa PATCH con la operación y queda sincronizado con la versión nueva", async () => {
+    const t = await sincronizado();
+    aceptarPatch();
+    await sinRed(() => completarEficacia(t.id, "buena"));
+    await vaciarCola();
+
+    const patch = servidor.llamadas.find((l) => l.clave === `PATCH /tratamientos/${t.id}`);
+    expect(patch?.cuerpo).toEqual({
+      idOperacion: expect.stringMatching(UUID) as unknown,
+      versionBase: 1,
+      eficacia: "buena",
+    });
+    expect(await cola()).toEqual([]);
+    expect(await base.tratamientos.get(t.id)).toMatchObject({
+      eficacia: "buena",
+      version: 2,
+      estadoSincronizacion: "sincronizado",
+    });
+  });
+
+  it("escenario 13: con un 409 queda rechazado con el motivo, sin sobrescribir la del servidor", async () => {
+    const t = await sincronizado();
+    servidor.antes = (l) => (l.clave.startsWith("PATCH") ? json(409, { mensaje: MOTIVO }) : undefined);
+    await sinRed(() => completarEficacia(t.id, "mala"));
+    await vaciarCola();
+
+    expect(await cola()).toMatchObject([
+      { tipo: "corregir_tratamiento", estado: "rechazada", errores: [{ campo: "", mensaje: MOTIVO }] },
+    ]);
+    expect(await estado(t.id)).toBe("rechazado");
+  });
+
+  it("escenario 13: el rechazo se puede descartar y el tratamiento vuelve a estar sin la eficacia de aquí", async () => {
+    const t = await sincronizado();
+    servidor.antes = (l) => (l.clave.startsWith("PATCH") ? json(409, { mensaje: MOTIVO }) : undefined);
+    await sinRed(() => completarEficacia(t.id, "mala"));
+    await vaciarCola();
+
+    expect(await descartar(t.id)).toEqual({ ok: true });
+    expect(await cola()).toEqual([]);
+    // El tratamiento sigue en el dispositivo: solo se descarta el cambio, y la eficacia buena llega al sincronizar.
+    expect(await base.tratamientos.get(t.id)).toMatchObject({ eficacia: null, estadoSincronizacion: "sincronizado" });
+  });
+
+  it("no se puede completar si ya tiene eficacia o aún no se ha enviado", async () => {
+    servidor.conRed = false;
+    const pendiente = tratamiento();
+    await guardarTratamiento(pendiente);
+    await expect(completarEficacia(pendiente.id, "buena")).rejects.toThrow();
+    servidor.conRed = true;
+    const t = await sincronizado();
+    await sinRed(() => completarEficacia(t.id, "buena"));
+    await expect(completarEficacia(t.id, "mala")).rejects.toThrow();
+    expect((await cola()).filter((o) => o.tipo === "corregir_tratamiento")).toHaveLength(1);
   });
 });

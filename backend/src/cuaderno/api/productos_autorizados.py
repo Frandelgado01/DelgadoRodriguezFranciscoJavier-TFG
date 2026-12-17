@@ -144,7 +144,7 @@ def listar_usos(
     return [
         UsoAutorizado(
             cultivo=u.cultivo,
-            agente=u.agente,
+            agente=u.plaga,
             plazo_seguridad=u.plazo_seguridad,
             consultar_etiqueta=consultar_etiqueta(u.plazo_seguridad),
             condicionamiento=u.condicionamiento,

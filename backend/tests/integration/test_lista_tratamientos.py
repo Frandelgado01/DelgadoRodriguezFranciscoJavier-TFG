@@ -21,6 +21,8 @@ from tests.integration.test_registrar_tratamiento import (
     tratamiento_valido,
 )
 
+pytestmark = pytest.mark.usefixtures("catalogo")  # REQ-91: cultivo del listado
+
 
 def listar(cliente: TestClient, **filtros: Any) -> dict[str, Any]:
     respuesta = cliente.get("/api/tratamientos", params=filtros)

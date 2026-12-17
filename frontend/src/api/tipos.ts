@@ -325,7 +325,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Completar la eficacia de un tratamiento guardado (REQ-93; R90 de la 008)
+         * @description Versión reducida del PATCH de la 001: solo la eficacia, y solo si el tratamiento no la tiene. Idempotente por `idOperacion`.
+         */
+        patch: operations["completar_eficacia_tratamientos__id__patch"];
         trace?: never;
     };
     "/productos-autorizados": {
@@ -439,10 +443,171 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/catalogo/cultivos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catálogo de cultivos del listado (REQ-91) */
+        get: operations["listar_cultivos_catalogo_cultivos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/catalogo/plagas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catálogo de plagas del listado (REQ-91) */
+        get: operations["listar_plagas_catalogo_plagas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/catalogo/productos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Productos del listado, para proponer el nombre y el estado al dar de alta uno (REQ-91) */
+        get: operations["listar_productos_catalogo_productos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/catalogo/usos-explotacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pares cultivo–plaga autorizados de los productos de la explotación, para ordenar la lista de plagas (REQ-91; R87) */
+        get: operations["listar_usos_explotacion_catalogo_usos_explotacion_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/avisos/comprobar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Comprobar un borrador sin guardarlo (REQ-80 a REQ-86; R84)
+         * @description Mismos datos que POST /tratamientos (el id y registradoEn son opcionales). No guarda nada ni cuenta para el límite. Lo usan el formulario al pulsar «Guardar» y la 006.
+         */
+        post: operations["comprobar_borrador_avisos_comprobar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tratamientos/{id}/avisos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Avisos de un tratamiento guardado (REQ-80, REQ-87) */
+        get: operations["avisos_de_tratamiento_tratamientos__id__avisos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/avisos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Avisos abiertos de la explotación, por tratamiento (REQ-80) */
+        get: operations["avisos_de_la_explotacion_avisos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Aviso */
+        Aviso: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "falta_eficacia" | "eficacia_vencida" | "producto_no_figura" | "producto_cancelado" | "producto_caducado" | "faltan_datos_listado" | "cultivo_no_autorizado" | "plaga_no_autorizada" | "dosis_superior" | "intervalo_menor";
+            /**
+             * Gravedad
+             * @enum {string}
+             */
+            gravedad: "falta" | "posible_incumplimiento";
+            /** Parcelaid */
+            parcelaId?: string | null;
+            /** Mensaje */
+            mensaje: string;
+            /** Quehacer */
+            queHacer: string;
+            /**
+             * Fechalistado
+             * @description Fecha del listado con que se calculó; null en los de la eficacia
+             */
+            fechaListado?: string | null;
+            /** Fuentes */
+            fuentes: (components["schemas"]["FuenteUso"] | components["schemas"]["FuenteNorma"])[];
+        };
+        /** AvisosTratamiento */
+        AvisosTratamiento: {
+            /**
+             * Tratamientoid
+             * Format: uuid
+             */
+            tratamientoId: string;
+            /**
+             * Avisos
+             * @description Solo de reglas (REQ-80)
+             */
+            avisos: components["schemas"]["Aviso"][];
+        };
         /** Bloque */
         Bloque: {
             /** Texto */
@@ -452,6 +617,49 @@ export interface components {
              * @description Posiciones en `citas`
              */
             citas: number[];
+        };
+        /**
+         * Borrador
+         * @description Datos de POST /tratamientos sin guardar: el id y registradoEn son opcionales (R84).
+         */
+        Borrador: {
+            /**
+             * Fecha
+             * Format: date
+             * @description ≤ hoy (REQ-04)
+             */
+            fecha: string;
+            /** Problema */
+            problema: string;
+            /**
+             * Codigoplaga
+             * @description Código del catálogo de plagas; null si es «otra» (REQ-91)
+             */
+            codigoPlaga?: string | null;
+            /**
+             * Aplicadorid
+             * Format: uuid
+             */
+            aplicadorId: string;
+            /** Asesorid */
+            asesorId?: string | null;
+            /**
+             * Equipoid
+             * Format: uuid
+             */
+            equipoId: string;
+            /** Parcelas */
+            parcelas: components["schemas"]["ParcelaTratadaNueva"][];
+            /** Productos */
+            productos: components["schemas"]["ProductoAplicadoNuevo"][];
+            /** Eficacia */
+            eficacia?: ("buena" | "regular" | "mala") | null;
+            /** Observaciones */
+            observaciones?: string | null;
+            /** Id */
+            id?: string | null;
+            /** Registradoen */
+            registradoEn?: string | null;
         };
         /** Cita */
         Cita: {
@@ -480,6 +688,35 @@ export interface components {
             organismo: string;
             /** Urloficial */
             urlOficial: string;
+        };
+        /**
+         * Codigo
+         * @description Cultivo o plaga del listado, con su código y su nombre literal.
+         */
+        Codigo: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+        };
+        /**
+         * CompletarEficacia
+         * @description PATCH reducido de la 008: solo la eficacia, si el tratamiento no la tiene (REQ-93; R90).
+         */
+        CompletarEficacia: {
+            /**
+             * Idoperacion
+             * Format: uuid
+             * @description Idempotencia (R4 de la 001)
+             */
+            idOperacion: string;
+            /** Versionbase */
+            versionBase: number;
+            /**
+             * Eficacia
+             * @enum {string}
+             */
+            eficacia: "buena" | "regular" | "mala";
         };
         /** ConfirmacionRecuperacion */
         ConfirmacionRecuperacion: {
@@ -584,6 +821,59 @@ export interface components {
             /** Segundosrestantes */
             segundosRestantes: number;
         };
+        /**
+         * FuenteNorma
+         * @description Fragmento literal de la norma del corpus, como una cita de la 002 (REQ-87).
+         */
+        FuenteNorma: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "norma";
+            cita: components["schemas"]["Cita"];
+        };
+        /**
+         * FuenteUso
+         * @description Datos del producto en el listado y, si el aviso es de un uso, la fila literal (REQ-87).
+         */
+        FuenteUso: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "uso";
+            /** Numeroregistro */
+            numeroRegistro: string;
+            /** Producto */
+            producto: string;
+            /** Estado */
+            estado: string;
+            /**
+             * Fechalistado
+             * Format: date
+             */
+            fechaListado: string;
+            /** Cultivo */
+            cultivo?: string | null;
+            /** Plaga */
+            plaga?: string | null;
+            /** Dosismin */
+            dosisMin?: number | null;
+            /** Dosismax */
+            dosisMax?: number | null;
+            /** Unidaddosis */
+            unidadDosis?: string | null;
+            /** Aplicaciones */
+            aplicaciones?: string | null;
+            /** Intervalo */
+            intervalo?: string | null;
+            /**
+             * Condicionamiento
+             * @description Literal
+             */
+            condicionamiento?: string | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -609,6 +899,11 @@ export interface components {
              * Format: date-time
              */
             disponibleEn: string;
+        };
+        /** ListaAvisos */
+        ListaAvisos: {
+            /** Avisos */
+            avisos: components["schemas"]["Aviso"][];
         };
         /**
          * Mensaje
@@ -767,6 +1062,11 @@ export interface components {
             /** Productosemilla */
             productoSemilla?: string | null;
             /**
+             * Codigocultivo
+             * @description Código del catálogo de cultivos; null en los anteriores a la 008 (REQ-91)
+             */
+            codigoCultivo: string | null;
+            /**
              * Numeroorden
              * @description Número de orden de la parcela (REQ-01 b)
              */
@@ -790,6 +1090,11 @@ export interface components {
             cultivoVariedad: string;
             /** Productosemilla */
             productoSemilla?: string | null;
+            /**
+             * Codigocultivo
+             * @description Código del catálogo de cultivos (REQ-91)
+             */
+            codigoCultivo: string;
         };
         /** Persona */
         Persona: {
@@ -917,6 +1222,18 @@ export interface components {
              */
             fechaListado: string;
         };
+        /**
+         * ProductoCatalogo
+         * @description Producto del listado, para proponer el nombre oficial y el estado al dar de alta uno.
+         */
+        ProductoCatalogo: {
+            /** Numeroregistro */
+            numeroRegistro: string;
+            /** Nombre */
+            nombre: string;
+            /** Estado */
+            estado: string;
+        };
         /** ProductoConCultivos */
         ProductoConCultivos: {
             /** Numeroregistro */
@@ -1017,6 +1334,11 @@ export interface components {
             /** Problema */
             problema: string;
             /**
+             * Codigoplaga
+             * @description Código del catálogo de plagas; null si es «otra» (REQ-91)
+             */
+            codigoPlaga?: string | null;
+            /**
              * Aplicadorid
              * Format: uuid
              */
@@ -1063,6 +1385,11 @@ export interface components {
             fecha: string;
             /** Problema */
             problema: string;
+            /**
+             * Codigoplaga
+             * @description Código del catálogo de plagas; null si es «otra» (REQ-91)
+             */
+            codigoPlaga?: string | null;
             /**
              * Aplicadorid
              * Format: uuid
@@ -1114,6 +1441,18 @@ export interface components {
             ambito: string | null;
             /** Tipousuario */
             tipoUsuario: string | null;
+        };
+        /**
+         * UsoExplotacion
+         * @description Par cultivo–plaga autorizado de un producto de la explotación (con el número del listado).
+         */
+        UsoExplotacion: {
+            /** Numeroregistro */
+            numeroRegistro: string;
+            /** Codigocultivo */
+            codigoCultivo: string;
+            /** Codigoplaga */
+            codigoPlaga: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -2065,6 +2404,59 @@ export interface operations {
             };
         };
     };
+    completar_eficacia_tratamientos__id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompletarEficacia"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tratamiento"];
+                };
+            };
+            /** @description No existe en la explotación del usuario */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+            /** @description La versión ha cambiado o ya tiene eficacia */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+            /** @description Datos no válidos */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorValidacion"];
+                };
+            };
+        };
+    };
     buscar_productos_productos_autorizados_get: {
         parameters: {
             query: {
@@ -2319,6 +2711,215 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+        };
+    };
+    listar_cultivos_catalogo_cultivos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Codigo"][];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+        };
+    };
+    listar_plagas_catalogo_plagas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Codigo"][];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+        };
+    };
+    listar_productos_catalogo_productos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductoCatalogo"][];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+        };
+    };
+    listar_usos_explotacion_catalogo_usos_explotacion_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsoExplotacion"][];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+        };
+    };
+    comprobar_borrador_avisos_comprobar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Borrador"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListaAvisos"];
+                };
+            };
+            /** @description Datos no válidos */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorValidacion"];
+                };
+            };
+        };
+    };
+    avisos_de_tratamiento_tratamientos__id__avisos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvisosTratamiento"];
+                };
+            };
+            /** @description No existe en la explotación del usuario */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    avisos_de_la_explotacion_avisos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvisosTratamiento"][];
                 };
             };
         };

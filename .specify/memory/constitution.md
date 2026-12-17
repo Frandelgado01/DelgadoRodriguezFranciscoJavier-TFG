@@ -1,21 +1,27 @@
 <!--
 Informe de impacto de sincronización
-- Versión: 2.0.0 → 2.1.0 (MINOR: se amplía de forma material la sección Restricciones técnicas). Enmienda
-  propuesta en T-143 de la 002 y aprobada por el alumno el 2026-12-16; no cambia ningún principio, así que según la
-  Gobernanza basta con su aprobación. Se informa al tutor en la petición de integración #2.
-- Principios modificados: ninguno.
-- Secciones modificadas: Restricciones técnicas, "Métricas del RAG" (resuelve TODO(METRICAS_RAG) con los criterios
-  SC-101 a SC-106 y SC-108 de la spec de la 002 y research R28; SC-107, de los plazos del listado de productos,
-  no es del RAG y queda fuera).
+- Versión: 2.1.0 → 3.0.0 (MAJOR: se redefine el principio IV). Enmienda propuesta por el agente en el plan de la 008
+  (2026-12-01) y aprobada por el tutor (correo del 2026-12-16) y por el alumno.
+- Motivo: el tutor revisó el 2026-12-01 que el registro de tratamientos (001) y las consultas normativas (002) eran
+  «dos aplicaciones distintas»; la 008 las une avisando, sin bloquear, de lo que puede no cumplir cada tratamiento.
+  El alumno devolvió ese día al alcance una versión mínima de la 006. El tutor da su visto bueno el 2026-12-16 con
+  estos límites: la 008 solo hace comprobaciones deterministas contra el listado del MAPA y la IA solo explica el
+  aviso; la 006 es mínima (texto escrito, que puede venir del dictado del teclado del móvil; la IA rellena el
+  borrador y el agricultor lo confirma); lo demás es trabajo futuro.
+- Principios modificados: IV. Conformidad normativa con fuente (alcance del producto: se añaden los avisos
+  normativos de la 008 y la versión mínima de la 006; reglas de los avisos).
+- Secciones modificadas: ninguna más.
 - TODO pendientes: ninguno.
-- Enmiendas pendientes: la del principio IV para la 008 (MAJOR, necesita al tutor) parte de esta versión y será
-  2.1.0 → 3.0.0. El plan de la 008 se corregirá en su rama cuando se trabaje en ella.
+- Enmiendas pendientes: ninguna.
 - Plantillas: .specify/templates/*.md ✅ sin cambios.
-- Documentos que la citan: specs/002-consultas-normativas/plan.md ⚠ cita v2.0.0; su comprobación de constitución
-  no cambia, porque la enmienda recoge lo que ya fija la 002.
+- Documentos que la citan: specs/008-avisos-normativos/plan.md y tasks.md ✅ pasan a citar la v3.0.0;
+  specs/001-registro-tratamientos/plan.md y specs/002-consultas-normativas/plan.md ⚠ citan versiones anteriores; su
+  comprobación de constitución no cambia, porque la enmienda no les quita ni les añade obligaciones.
 - Historial: 1.0.0 → 1.1.0 (2026-10-27, MINOR): umbrales de k6 y TODO(METRICAS_RAG). 1.1.0 → 1.1.1 (2026-10-27,
   PATCH): límite de 3 intentos de corrección por tarea en el bucle de implementación. 1.1.1 → 2.0.0 (2026-11-09,
-  MAJOR): principios II y IV y "IA del producto", acuerdos de la tutoría anotada el 2026-11-09.
+  MAJOR): principios II y IV y "IA del producto", acuerdos de la tutoría anotada el 2026-11-09. 2.0.0 → 2.1.0
+  (2026-12-16, MINOR): "Métricas del RAG" con SC-101 a SC-106 y SC-108 de la 002, aprobada por el alumno.
+  2.1.0 → 3.0.0 (2026-12-16, MAJOR): principio IV con la 008 y la 006 mínima, aprobada por el tutor el 2026-12-16.
 -->
 
 # Constitución del Cuaderno de Campo
@@ -60,10 +66,17 @@ Informe de impacto de sincronización
 
 - Cada requisito derivado de una norma MUST citar la norma concreta (artículo o ficha oficial). Ámbito:
   normativa europea directamente aplicable, estatal y de Castilla-La Mancha.
-- El producto implementa el registro de tratamientos fitosanitarios, las consultas normativas (RAG) y el
-  registro en lenguaje natural. Fertilización, labores, cosechas y la exportación compatible con el SIEX quedan
-  como próximos pasos; los datos se nombran según el anexo V del SIEX para facilitarla. No hay integración real
-  con el SIEX.
+- El producto implementa el registro de tratamientos fitosanitarios, las consultas normativas (RAG), los avisos
+  normativos del cuaderno y una versión mínima del registro en lenguaje natural. Fertilización, labores, cosechas
+  y la exportación compatible con el SIEX quedan como próximos pasos; los datos se nombran según el anexo V del
+  SIEX para facilitarla. No hay integración real con el SIEX.
+- Los avisos normativos MUST calcularse con reglas deterministas contra el listado de productos autorizados del
+  MAPA (producto autorizado, cultivo y plaga, dosis máxima, intervalo entre aplicaciones) y las obligaciones del
+  cuaderno, citar su fuente con la fecha del listado y decir que son informativos. MUST NOT bloquear el
+  registro. La IA no genera ni cambia avisos: solo explica uno cuando el agricultor pregunta.
+- El registro en lenguaje natural es mínimo: el agricultor escribe el tratamiento (puede usar el dictado del
+  teclado del móvil), la IA rellena un borrador con los avisos y el agricultor lo confirma antes de guardar. Lo
+  demás queda como trabajo futuro.
 - El módulo RAG MUST citar la fuente de cada respuesta. Si no encuentra respaldo en el corpus, MUST decir que
   no lo sabe en lugar de responder.
 - Nunca se inventan datos normativos, plazos ni cifras.
@@ -167,4 +180,4 @@ Informe de impacto de sincronización
 - **Cumplimiento:** cada `plan.md` MUST superar la comprobación de constitución antes de generar tareas, y cada
   PR se revisa contra estos principios.
 
-**Versión**: 2.1.0 | **Ratificada**: 2026-10-23 | **Última enmienda**: 2026-12-16
+**Versión**: 3.0.0 | **Ratificada**: 2026-10-23 | **Última enmienda**: 2026-12-16

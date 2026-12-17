@@ -1,0 +1,172 @@
+# Investigación: Avisos normativos del cuaderno
+
+Decisiones del plan de la 008 (R80 a R91), con su motivo y las alternativas descartadas. R85 queda retirada el 2026-12-16 (comentarios del
+tutor). Los recuentos del listado del MAPA son del
+fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han leído en las fuentes de la instantánea de la 002.
+
+## R80. Base legal de cada aviso
+
+- **Decisión**: cada aviso lleva una o dos fuentes:
+
+  | Aviso | Fuente del listado | Fuente del corpus |
+  | --- | --- | --- |
+  | Falta la eficacia (REQ-81) | — | RD 1311/2012, art. 16 (registro actualizado; plazo de un mes) y anexo III, sección B (j) |
+  | Producto que no figura, cancelado o caducado (REQ-82) | Datos del producto (estado y fechas) | RD 1049/2022, anexo I, RLG 7 |
+  | Cultivo o plaga no autorizados (REQ-83) | Usos del producto | RD 1049/2022, anexo I, RLG 7 |
+  | Dosis superior a la máxima (REQ-84) | Uso aplicado (dosis máxima) | RD 1049/2022, anexo I, RLG 7 |
+  | Intervalo menor (REQ-85) | Uso aplicado (intervalo) | RD 1049/2022, anexo I, RLG 7 |
+
+  El **RLG 7** del anexo I del RD 1049/2022 (requisitos legales de gestión de la condicionalidad) recoge el artículo 55, frases primera y
+  segunda, del Reglamento (CE) 1107/2009, «relativo a la correcta utilización de productos fitosanitarios, que incluirá la aplicación de los
+  principios de buenas prácticas fitosanitarias y el cumplimiento de las condiciones establecidas en la autorización de comercialización de
+  productos fitosanitario y especificadas en la etiqueta». Está en el corpus de la 002 (BOE-A-2022-23049) y además explica la consecuencia
+  práctica: es un requisito de la condicionalidad de las ayudas de la PAC.
+- **Motivo**: es el único fragmento del corpus que obliga en general a respetar las condiciones de la autorización. El RD 1311/2012 solo lo
+  dice para la aplicación aérea (art. 27.3: «autorizados para el cultivo y plaga de que se trate») y, para la dosis, que la cantidad se calcule
+  «ajustada a la dosis de utilización» (art. 36, letra f), que trata de la preparación de la mezcla. Ninguno de los dos cubre el caso general.
+- **Límite**: el Reglamento (CE) 1107/2009 no está en el corpus; se cita a través del RD 1049/2022, que lo reproduce. Se dice así en la memoria.
+- **Alternativas**: citar solo la fila del listado (el aviso tendría fuente, pero no la obligación); añadir el Reglamento 1107/2009 al corpus
+  (amplía la 002 cuando su evaluación ya está preparada).
+
+## R81. Datos del listado que usan las reglas
+
+- **Decisión**: la importación de la 002 (R27) guarda además, sin interpretar, estos campos del listado, y la 008 los interpreta al comprobar:
+
+  | Campo del listado | Columna | Cómo se usa | Usos interpretables |
+  | --- | --- | --- | --- |
+  | `CodigoAgente` y `Agente` | `codigo_plaga`, `plaga` | Plaga del uso (REQ-83) | 64 065 (100 %) |
+  | `Dosis_Max` y `Unidad Medida dosis` | `dosis_max`, `unidad_dosis` | Solo si la unidad es `Kg/ha` o `l/ha` (REQ-84) | 35 932 (56 %) |
+  | `Dosis_Min` | `dosis_min` | Se muestra en la fuente; no genera avisos | — |
+  | `IntervaloAplicaciones` | `intervalo` (literal) y `intervalo_min_dias` | «7», «7 días», «7-14», «7-14 días»: se toma el número menor (REQ-85) | 33 133 (52 %) |
+  | `Aplicaciones` | `aplicaciones` (literal) | Solo se muestra; el máximo de aplicaciones queda para próximos pasos | 53 115 (83 %) serían interpretables |
+  | `CondicionamientoEspecifico` | `condicionamiento` (ya estaba) | Solo se muestra en la fuente (su revisión con IA pasa a próximos pasos) | 57 958 con texto, 183 caracteres de media |
+  | `Fecha_Cancelacion` | `fecha_cancelacion` | Producto cancelado en la fecha del tratamiento (REQ-82) | 99 productos cancelados |
+
+  El intervalo y la dosis se interpretan una sola vez, en la importación, con una función pura probada con los valores reales más frecuentes;
+  lo que no encaja queda NULL y la regla no se aplica. El literal se conserva siempre para la fuente.
+- **Motivo**: interpretar en la importación da una sola regla, probada, y consultas sencillas; conservar el literal permite comprobarla (REQ-87).
+- **Corrección**: la spec daba primero un 25 % para el intervalo y un 59 % para las aplicaciones, contando solo «N días» y «N» o «N-M». Con
+  los formatos reales («7», «7-14 días», «Máx. 3») son el 52 % y el 83 %; la spec se ha corregido.
+- **Alternativas**: interpretar al vuelo en cada comprobación (repite trabajo y complica las pruebas); usar `g/ha`, `Kg/Hl` o `%` (necesitan
+  el volumen de caldo, que el cuaderno no registra).
+
+## R82. Jerarquía de cultivos y plagas
+
+- **Decisión** (clarificación del 2026-12-01): un uso cubre el cultivo o la plaga del tratamiento si su código es igual o un **antepasado**:
+  - **Cultivos**: código de 16 cifras en pares; el antepasado se obtiene poniendo a `00` los pares finales. «Vid» es `0101020700000000` y
+    «Vid de vinificación», `0101020702000000`.
+  - **Plagas**: código con puntos; el antepasado es un prefijo por segmentos. «Oídios» es `8.30` y «Oídio de la vid», `8.30.2.6`.
+
+  La función es pura y se prueba con esos ejemplos y con códigos que comparten prefijo sin ser antepasados (`8.3` frente a `8.30`).
+- **Motivo**: es como está construido el listado; comparar solo el código exacto daría avisos falsos.
+- **Alternativas**: código exacto (descartado en la clarificación); una tabla de equivalencias a mano (no escala a 452 cultivos y 714 plagas).
+
+## R83. Motor de reglas
+
+- **Decisión**: un módulo de la API, `avisos/reglas.py`, con funciones puras: reciben los datos del tratamiento (o del borrador), los usos del
+  producto que le aplican, los tratamientos anteriores de las mismas parcelas con el mismo producto y la fecha del listado, y devuelven la
+  lista de avisos en un orden fijo. Sin acceso a la base de datos ni a la red, y sin IA (REQ-86).
+  - **Usos aplicables**: los del producto cuyo cultivo cubre el de la parcela (R82) y, si hay plaga del listado, cuya plaga la cubre. Si hay
+    varios, el más permisivo: la mayor dosis máxima y el menor intervalo, cada uno de los que lo tengan interpretable.
+  - **Varias parcelas**: el cultivo y el intervalo se comprueban por parcela, y el aviso dice cuál; la dosis es una sola (REQ-23 de la 001).
+  - **Dosis**: la de `dominio/dosis.py` de la 001, exacta, frente a `dosis_max` con la misma unidad (`kg` con `Kg/ha`, `L` con `l/ha`).
+  - **Intervalo**: días entre la fecha del tratamiento y la de cualquier otro de la misma parcela con el mismo producto, antes o después; se
+    avisa si es menor que `intervalo_min_dias`.
+  - **Producto**: se busca en el listado por su número de registro normalizado (R87). Cancelado si `fecha_cancelacion` ≤ fecha del
+    tratamiento; fecha de caducidad pasada si `fecha_caducidad` < fecha del tratamiento. El texto del aviso da el estado o la fecha
+    y remite a la etiqueta o al asesor, sin afirmar que el producto esté caducado (REQ-82).
+  - **Aviso informativo** (REQ-87): la PWA muestra junto a cada aviso, antes de guardar y en el cuaderno, un texto fijo: es informativo, no es
+    asesoramiento vinculante y, ante cualquier duda, prevalecen la etiqueta del producto y el listado oficial. Es el mismo texto en todos, así
+    que va en un solo componente y no en cada plantilla.
+- **Motivo**: funciones puras = resultados iguales para los mismos datos, pruebas sin base de datos y una sola implementación (en la API).
+- **Alternativas**: reglas también en la PWA para avisar sin conexión (duplica la lógica y necesita 64 065 usos en el móvil; descartado en la
+  spec); un motor de reglas genérico (más piezas de las que piden cinco reglas, principio VII).
+
+## R84. Comprobar el borrador antes de guardar
+
+- **Decisión**: `POST /api/avisos/comprobar` recibe los datos del tratamiento sin guardarlo y devuelve sus avisos de reglas. La PWA lo llama al
+  pulsar «Guardar» si hay conexión; si hay avisos, los muestra con «Corregir» y «Guardar igualmente»; si no hay conexión o la llamada falla,
+  guarda como en la 001 y lo dice. El mismo servicio calcula los avisos de un tratamiento guardado (`GET /api/tratamientos/{id}/avisos`) y la
+  lista de la explotación (`GET /api/avisos`). La 006 usará el mismo endpoint con su borrador.
+- **Motivo**: una sola forma de calcular (R83) para el borrador, el detalle y la 006; nunca bloquea (REQ-80).
+- **Alternativas**: guardar y luego comprobar (descartado en la clarificación); comprobar en cada cambio de campo (más peticiones y avisos a
+  medio escribir).
+
+## R85. Revisión de las condiciones con la IA (retirada el 2026-12-16)
+
+- **Decisión anterior**: justo después de guardar, la IA revisaba las condiciones de texto libre de los usos aplicables con una salida
+  estructurada (por condición, si afecta y por qué), mostraba como «a revisar» las que afectaban y guardaba el resultado con una huella para no
+  repetirlo.
+- **Retirada**: el tutor pide (2026-12-16) acotar la 008 a comprobaciones deterministas y dejar a la IA solo la explicación del aviso. La historia
+  3, REQ-89, REQ-90, SC-802 y la tabla `revision_condiciones` pasan a próximos pasos. Las condiciones siguen visibles, literales, en la fuente.
+
+## R86. Preguntar al asistente desde un aviso
+
+- **Decisión**: `POST /api/avisos/pregunta` con el tratamiento y el aviso. La API compone la pregunta («¿Por qué me avisa de … y qué puedo
+  hacer?») con los datos permitidos (REQ-88), recupera fragmentos del corpus como en la 002 y añade la **fila del uso** y el **fragmento del
+  RLG 7** como bloques citables más. La respuesta pasa por las mismas comprobaciones de la 002 (R25): sin cita, no se muestra. No se guarda.
+- **Motivo**: reutiliza todo el asistente de la 002; el contexto del tratamiento es lo que lo une al cuaderno.
+- **Alternativas**: un asistente aparte para los avisos (duplicaría la validación de citas).
+
+## R87. Catálogos sin conexión y enlace de productos
+
+- **Decisión**:
+  - **Catálogos**: la importación crea `cultivo_listado` (452) y `plaga_listado` (714) con los códigos y nombres que aparecen en los usos, y la
+    PWA los descarga con los datos maestros junto con los productos del listado (número, nombre y estado, 2 099). Para ordenar primero las plagas
+    autorizadas, descarga también los pares cultivo–plaga de los productos que usa la explotación.
+  - **Enlace**: un producto de la 001 está enlazado al del listado si su número de registro coincide **exactamente** tras quitar espacios y
+    pasar a mayúsculas. No se quita el prefijo `ES-`: el listado tiene 1 148 números con él y 951 sin él, y son registros distintos. Sin columna
+    nueva en `producto`: el enlace se calcula al comprobar.
+- **Motivo**: el registro funciona sin conexión (REQ-06) y los catálogos ocupan poco; el enlace calculado no se desincroniza al importar un
+  listado nuevo.
+- **Alternativas**: descargar todos los usos al móvil (64 065 filas, para nada si los avisos se calculan en la API); guardar el enlace en una FK
+  (hay que rehacerlo en cada importación).
+
+## R88. Evaluación de los avisos
+
+- **Decisión** (2026-12-16, comentarios del tutor): `evaluacion/tratamientos.yaml` con tratamientos de referencia construidos por el agente a
+  partir de usos reales del listado del 23/11/2026 y **revisados por el alumno**: al menos dos por cada tipo de REQ-81 a REQ-85 y algunos
+  correctos, sin avisos. Cada uno lleva sus datos y los avisos esperados (tipo y, si es de una parcela, cuál); los datos y los usos de los
+  productos, copiados sin cambios del listado, van una sola vez en una sección común del fichero, para no repetirlos en cada tratamiento
+  (decisión del alumno, 2026-12-17). Una fecha `hoy` fija hace repetible el plazo de la eficacia.
+  - **SC-801**: `backend/scripts/evaluar_avisos.py` lee el fichero, calcula los avisos con las funciones puras de R83, **sin base de datos, sin
+    red y sin llamar a Claude**, y escribe una tabla en Markdown con cada tratamiento, los avisos esperados, los obtenidos y si coinciden. Termina
+    con código 1 si alguno no coincide o si hay tratamientos sin revisar. El CI lo ejecuta en cada PR, en el trabajo del backend, y falla por
+    debajo del 100 %. La tabla del cierre se versiona en `evaluacion/informes/` para el capítulo de resultados.
+  - **SC-804** (privacidad): prueba que inspecciona la petición que se enviaría al modelo al preguntar desde un aviso, con un cliente falso.
+- **Motivo**: sin la historia 3, ningún aviso depende del modelo; la evaluación es repetible, gratuita y se puede ejecutar en cada PR. Llevar
+  los usos en el fichero evita depender del listado (unos 50 MB, sin versionar) en el CI.
+- **Alternativas**: medir con la API (innecesario sin avisos de la IA, y con gasto); leer los usos de la base de datos con el listado importado
+  (el CI no tiene el listado); medir con tratamientos reales del alumno (pocos y sin todos los tipos de aviso).
+
+## R90. Completar la eficacia (REQ-93)
+
+- **Decisión**: una versión reducida de T-48 y T-49 de la 001.
+  - **API**: `PATCH /api/tratamientos/{id}` con `idOperacion`, `versionBase` y solo `eficacia`; cualquier otro campo da 422 explicando que
+    en esta versión solo se completa la eficacia. Si `versionBase` es la actual y el tratamiento no tiene eficacia, la guarda, sube `version` y
+    guarda un cambio `correccion` con `id = idOperacion` y las instantáneas anterior y nueva (R4 de la 001: un reintento encuentra el cambio y
+    responde 200 sin aplicarlo otra vez). Si la versión no coincide o ya hay eficacia, responde 409 **sin** registrar un conflicto.
+  - **PWA**: la operación `corregir_tratamiento` de la cola (ya prevista en el esquema local de la 001), con el mismo vaciado, la misma
+    clasificación de respuestas y el mismo «rechazado» de R16: un 409 queda como rechazo que se puede descartar.
+- **Motivo**: es lo mínimo para resolver el aviso de REQ-81 con la arquitectura ya hecha; el conflicto completo de R5 (guardar ambas versiones y
+  elegir) queda en próximos pasos junto con H6.
+- **Alternativas**: H5 completo (fuera del alcance); completar solo con conexión (incumple REQ-06 de la 001, que incluye las modificaciones).
+
+## R89. Plazo de un mes del aviso de eficacia
+
+- **Decisión**: la regla de REQ-07 de la 001 (de fecha a fecha; último día del mes si no existe el día) en una función pura de la API, probada con
+  los casos de la spec de la 001 (31 de enero → 28 o 29 de febrero; 30 de marzo → 30 de abril). Solo se usa para el aviso; la columna generada y
+  los correos de H5 siguen en próximos pasos.
+- **Motivo**: el aviso de REQ-81 necesita el vencimiento y H5 no está implementado.
+- **Alternativas**: implementar ya H5 completo (fuera del alcance acordado el 2026-12-01).
+
+## R91. Versión del listado y actualización
+
+- **Decisión**: los avisos usan el listado del MAPA del 23/11/2026. Se actualiza a mano: quien administra el servicio (en el TFG, el alumno)
+  descarga el listado nuevo y lo importa desde `backend/` con `uv run --env-file ../.env python scripts/importar_productos.py <fichero.json>
+  --fecha AAAA-MM-DD` (el script de la 002, ampliado en T-202). La importación sustituye la anterior en una transacción y guarda la fecha en
+  `producto_autorizado.fecha_listado`. Como los avisos no se guardan (R83), la siguiente comprobación, detalle o lista ya usa el listado nuevo;
+  el almacén `avisos` de la PWA se renueva en la siguiente sincronización. Cada aviso calculado con el listado lleva `fechaListado`.
+- **Motivo**: es lo que ya hace la 002 y basta para la demo; con avisos calculados al vuelo no hay nada que migrar al cambiar de listado.
+- **Alternativas**: descarga automática periódica (más piezas de las que pide la demo, principio VII); guardar los avisos con la versión del
+  listado (el historial de avisos queda fuera del alcance, spec, Supuestos).

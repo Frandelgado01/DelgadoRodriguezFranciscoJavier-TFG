@@ -66,6 +66,9 @@ def _mensaje(tipo: str, ctx: dict[str, Any]) -> str:
             return "El identificador no es válido."
         case "string_type":
             return "Tiene que ser un texto."
+        case "extra_forbidden":
+            # Solo lo usa el PATCH reducido de la 008 (REQ-93; R90).
+            return "En esta versión solo se puede completar la eficacia: este dato no se cambia."
         case _:
             return "El dato no es válido."
 

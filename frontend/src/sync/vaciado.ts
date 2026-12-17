@@ -8,8 +8,10 @@ import { llamar, type Esquemas, type Resultado } from "../api/cliente";
 import { baseAbierta, explotacionAbierta } from "../db/base";
 import type { BaseLocal, ErrorOperacion, OperacionCola } from "../db/esquema";
 import { aLocal } from "./cola";
+import { descargarAvisos } from "./avisos";
+import { descargarCatalogos } from "./catalogo";
 import { descargarMaestros } from "./maestros";
-import { RUTAS, siguiente } from "./pendientes";
+import { peticion, siguiente } from "./pendientes";
 import { descargarTratamientos } from "./tratamientos";
 
 const CADA_MS = 60_000;
@@ -79,7 +81,7 @@ function traeElRegistro(datos: unknown, operacion: OperacionCola): boolean {
 async function aplicar(base: BaseLocal, operacion: OperacionCola, datos: unknown): Promise<void> {
   await base.transaction("rw", [base.cola, base.tratamientos, base.productos], async () => {
     await base.cola.delete(operacion.orden as number);
-    if (operacion.tipo === "crear_tratamiento") {
+    if (operacion.tipo === "crear_tratamiento" || operacion.tipo === "corregir_tratamiento") {
       await base.tratamientos.put(aLocal(datos as Esquemas["Tratamiento"], "sincronizado"));
     } else {
       await base.productos.put(datos as Esquemas["Producto"]);
@@ -98,7 +100,7 @@ async function rechazar(base: BaseLocal, operacion: OperacionCola, resultado: Re
       errores: erroresDe(resultado),
       codigoRechazo: resultado.estado,
     });
-    if (operacion.tipo === "crear_tratamiento") {
+    if (operacion.tipo !== "crear_producto") {
       await base.tratamientos.update(operacion.entidadId, { estadoSincronizacion: "rechazado" });
     }
   });
@@ -128,8 +130,8 @@ async function vaciar(): Promise<ResultadoVaciado> {
     if (motivo !== null) return { estado: "detenida", motivo };
     const enviada = await anotarIntento(base, operacion.orden as number);
     if (enviada === null) continue;
-    const ruta = RUTAS[enviada.tipo as keyof typeof RUTAS];
-    const resultado = await llamar("POST", ruta, enviada.cuerpo);
+    const { metodo, ruta } = peticion(enviada) as NonNullable<ReturnType<typeof peticion>>;
+    const resultado = await llamar(metodo, ruta, enviada.cuerpo);
     const clase = clasificar(resultado);
     if (resultado.ok) {
       if (!traeElRegistro(resultado.datos, enviada)) return { estado: "detenida", motivo: "servidor" };
@@ -179,7 +181,9 @@ export async function descargarDatos(): Promise<void> {
   if (explotacionId === null || (await comprobarCuenta(explotacionId)) !== null) return;
   if (explotacionAbierta() !== explotacionId) return;
   await descargarMaestros();
+  if (explotacionAbierta() === explotacionId) await descargarCatalogos();
   if (explotacionAbierta() === explotacionId) await descargarTratamientos();
+  if (explotacionAbierta() === explotacionId) await descargarAvisos();
 }
 
 let descargas: Promise<void> = Promise.resolve();

@@ -7,6 +7,7 @@ suma de las superficies tratadas. Escenarios 6 y 7 de la historia 1.
 import json
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
@@ -18,6 +19,8 @@ from tests.integration.test_registrar_tratamiento import (
     registrar,
     tratamiento_valido,
 )
+
+pytestmark = pytest.mark.usefixtures("catalogo")  # REQ-91: cultivo del listado
 
 
 def dosis_de(tratamiento: dict[str, Any]) -> dict[str, tuple[float, str]]:
@@ -74,9 +77,15 @@ def test_req23_la_instantanea_del_historial_no_contiene_la_dosis(
 
 
 def test_req23_no_hay_ninguna_columna_de_dosis(bd: Engine) -> None:
+    """REQ-23: el cuaderno no guarda la dosis del tratamiento.
+
+    Las dosis mínima y máxima de `uso_autorizado` son datos literales del listado del MAPA, no del
+    tratamiento (R81 de la 008), y no cuentan.
+    """
     columnas = consultar(
         bd,
         "SELECT table_name, column_name FROM information_schema.columns "
-        "WHERE table_schema = 'public' AND column_name ILIKE '%dosis%'",
+        "WHERE table_schema = 'public' AND column_name ILIKE '%dosis%' "
+        "AND table_name <> 'uso_autorizado'",
     )
     assert columnas == []

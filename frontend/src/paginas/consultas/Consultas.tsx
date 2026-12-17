@@ -8,11 +8,11 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { llamar, type Esquemas } from "../../api/cliente";
 import { AreaTexto } from "../../componentes/AreaTexto";
+import { FichaCita, referencia } from "../../componentes/Cita";
 import { Enlace } from "../../componentes/Enlace";
 import { fechaCorta } from "../explotacion/formato";
 
 type Respuesta = Esquemas["Respuesta"];
-type Cita = Esquemas["Cita"];
 type Limite = Esquemas["Limite"];
 type Norma = Esquemas["Norma"];
 
@@ -77,46 +77,9 @@ function NormasIncluidas() {
   );
 }
 
-function referencia(cita: Cita): string {
-  const base = `${cita.norma}, ${cita.unidad}`;
-  return cita.apartado ? `${base}, apartado ${cita.apartado}` : base;
-}
-
 function quedan(restantes: number): string {
   if (restantes <= 0) return "Hoy ya no te quedan consultas.";
   return restantes === 1 ? "Te queda 1 consulta hoy." : `Te quedan ${restantes} consultas hoy.`;
-}
-
-/** El fragmento literal, con el extracto citado marcado dentro de él (REQ-39). */
-function Literal({ cita }: { cita: Cita }) {
-  const inicio = cita.texto.indexOf(cita.extracto);
-  if (inicio < 0 || cita.extracto === "") return <blockquote className="literal">{cita.texto}</blockquote>;
-  const fin = inicio + cita.extracto.length;
-  return (
-    <blockquote className="literal">
-      {cita.texto.slice(0, inicio)}
-      <mark>{cita.extracto}</mark>
-      {cita.texto.slice(fin)}
-    </blockquote>
-  );
-}
-
-function FichaCita({ cita }: { cita: Cita }) {
-  const nombre = referencia(cita);
-  return (
-    <section aria-label={nombre}>
-      <h3>{nombre}</h3>
-      <p>
-        {cita.organismo} · Última actualización: {fechaCorta(cita.fechaActualizacion)}
-      </p>
-      <Literal cita={cita} />
-      <p>
-        <a href={cita.urlOficial} target="_blank" rel="noopener noreferrer">
-          Ver el texto oficial
-        </a>
-      </p>
-    </section>
-  );
 }
 
 function VerRespuesta({ respuesta }: { respuesta: Respuesta }) {

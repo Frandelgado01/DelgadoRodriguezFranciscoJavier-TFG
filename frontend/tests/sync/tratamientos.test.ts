@@ -55,7 +55,7 @@ function nuevo(id: string, cambios: Partial<TratamientoNuevo> = {}): Tratamiento
     asesorId: null,
     equipoId: EQUIPO.id,
     parcelas: [
-      { parcelaId: PARCELA.id, superficieTratada: 3.5, cultivoEspecie: "Vitis", cultivoVariedad: "Airén", productoSemilla: null },
+      { parcelaId: PARCELA.id, superficieTratada: 3.5, cultivoEspecie: "Vitis", cultivoVariedad: "Airén", productoSemilla: null, codigoCultivo: "0101020700000000" },
     ],
     productos: [{ productoId: PRODUCTO.id, cantidad: 2, unidadMedida: "kg" }],
     eficacia: null,
