@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<response>
+  <status>
+    <code>200</code>
+    <text>ok</text>
+  </status>
+  <data>
+    <metadatos>
+      <fecha_actualizacion>20251219T133022Z</fecha_actualizacion>
+      <identificador>BOE-A-2012-11605</identificador>
+      <ambito codigo="1">Estatal</ambito>
+      <departamento codigo="7710">Ministerio de la Presidencia</departamento>
+      <rango codigo="1340">Real Decreto</rango>
+      <fecha_disposicion>20120914</fecha_disposicion>
+      <numero_oficial>1311/2012</numero_oficial>
+      <titulo>Real Decreto 1311/2012, de 14 de septiembre, por el que se establece el marco de actuación para conseguir un uso sostenible de los productos fitosanitarios.</titulo>
+      <diario>Boletín Oficial del Estado</diario>
+      <fecha_publicacion>20120915</fecha_publicacion>
+      <diario_numero>223</diario_numero>
+      <fecha_vigencia>20120916</fecha_vigencia>
+      <estatus_derogacion>N</estatus_derogacion>
+      <estatus_anulacion>N</estatus_anulacion>
+      <vigencia_agotada>N</vigencia_agotada>
+      <estado_consolidacion codigo="3">Finalizado</estado_consolidacion>
+      <url_eli>https://www.boe.es/eli/es/rd/2012/09/14/1311</url_eli>
+      <url_html_consolidada>https://www.boe.es/buscar/act.php?id=BOE-A-2012-11605</url_html_consolidada>
+    </metadatos>
+  </data>
+</response>

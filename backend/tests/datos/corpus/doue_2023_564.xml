@@ -1,0 +1,475 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<documento fecha_actualizacion="20251103115602">
+  <metadatos>
+    <identificador>DOUE-L-2023-80367</identificador>
+    <origen_legislativo codigo="3">Europeo</origen_legislativo>
+    <departamento codigo="9010">Unión Europea</departamento>
+    <rango codigo="1220">Reglamento</rango>
+    <fecha_disposicion>20230310</fecha_disposicion>
+    <numero_oficial>564/2023</numero_oficial>
+    <titulo>Reglamento de Ejecución (UE) 2023/564 de la Comisión de 10 de marzo de 2023 por lo que se refiere al contenido y el formato de los registros de productos fitosanitarios mantenidos por usuarios profesionales de conformidad con el Reglamento (CE) nº 1107/2009 del Parlamento Europeo y del Consejo.</titulo>
+    <diario codigo="DOUE">Diario Oficial de la Unión Europea</diario>
+    <fecha_publicacion>20230313</fecha_publicacion>
+    <diario_numero>74</diario_numero>
+    <seccion>L</seccion>
+    <subseccion/>
+    <pagina_inicial>4</pagina_inicial>
+    <pagina_final>9</pagina_final>
+    <suplemento_pagina_inicial/>
+    <suplemento_pagina_final/>
+    <url_pdf>https://www.boe.es/doue/2023/074/L00004-00009.pdf</url_pdf>
+    <url_epub/>
+    <url_pdf_catalan/>
+    <url_pdf_euskera/>
+    <url_pdf_gallego/>
+    <url_pdf_valenciano/>
+    <estatus_legislativo>L</estatus_legislativo>
+    <fecha_vigencia>20230402</fecha_vigencia>
+    <estatus_derogacion>N</estatus_derogacion>
+    <fecha_derogacion/>
+    <judicialmente_anulada>N</judicialmente_anulada>
+    <fecha_anulacion/>
+    <vigencia_agotada>N</vigencia_agotada>
+    <estado_consolidacion codigo="0"/>
+    <letra_imagen>L</letra_imagen>
+    <suplemento_letra_imagen/>
+    <url_eli>https://data.europa.eu/eli/reg/2023/564/spa</url_eli>
+  </metadatos>
+  <analisis>
+    <materias>
+      <materia codigo="397" orden="1">Autorizaciones</materia>
+      <materia codigo="998" orden="1">Comercialización</materia>
+      <materia codigo="3515" orden="1">Explotaciones agrarias</materia>
+      <materia codigo="4165" orden="1">Información</materia>
+      <materia codigo="5739" orden="1">Productos fitosanitarios</materia>
+      <materia codigo="6015" orden="1">Registros administrativos</materia>
+    </materias>
+    <notas>
+      <nota codigo="37" orden="215">Aplicable desde el 1 de enero de 2026.</nota>
+    </notas>
+    <referencias>
+      <anteriores>
+        <anterior referencia="DOUE-L-2009-82202" orden="3060">
+          <palabra codigo="440">DE CONFORMIDAD con</palabra>
+          <texto>el Reglamento 1107/2009, de 21 de octubre</texto>
+        </anterior>
+      </anteriores>
+      <posteriores>
+        <posterior referencia="DOUE-L-2025-81626" orden="">
+          <palabra codigo="270">SE MODIFICA</palabra>
+          <texto>el art. 3, por Reglamento 2025/2203, de 31 de octubre</texto>
+        </posterior>
+      </posteriores>
+    </referencias>
+    <alertas>
+      <alerta codigo="101" orden="1">Agricultura</alerta>
+      <alerta codigo="105" orden="1">Comercio</alerta>
+      <alerta codigo="109" orden="1">Derecho Administrativo</alerta>
+    </alertas>
+  </analisis>
+  <texto>
+    <p class="parrafo"> </p>
+    <p class="parrafo">LA COMISIÓN EUROPEA,</p>
+    <p class="parrafo">Visto el Tratado de Funcionamiento de la Unión Europea,</p>
+    <p class="parrafo">Visto el Reglamento (CE) n.<span>o</span> 1107/2009 del Parlamento Europeo y del Consejo, de 21 de octubre de 2009, relativo a la comercialización de productos fitosanitarios y por el que se derogan las Directivas 79/117/CEE y 91/414/CEE del Consejo <a>(<span>1</span>)</a>, y en particular su artículo 67, apartado 4,</p>
+    <p class="parrafo">Considerando lo siguiente:</p>
+    <table class="sinbordes" width="100%">
+      <colgroup>
+        <col width="4%"/>
+        <col width="96%"/>
+      </colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <p class="parrafo">(1)</p>
+          </td>
+          <td>
+            <p class="parrafo">De conformidad con el artículo 67, apartado 1, del Reglamento (CE) n.<span>o</span> 1107/2009, los usuarios profesionales de productos fitosanitarios deben mantener registros de los productos que utilicen en los que figuren el nombre del producto, el tiempo y la dosis de aplicación, la zona tratada y el cultivo donde se haya utilizado el producto.</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="sinbordes" width="100%">
+      <colgroup>
+        <col width="4%"/>
+        <col width="96%"/>
+      </colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <p class="parrafo">(2)</p>
+          </td>
+          <td>
+            <p class="parrafo">De conformidad con el artículo 67, apartado 1, del Reglamento (CE) n.<span>o</span> 1107/2009, los usuarios profesionales también deben poner la información pertinente a disposición de la autoridad competente si así se solicitase. Además, terceras partes pueden solicitar acceso a dicha información a las autoridades competentes y estas facilitarán dicho acceso de conformidad con la legislación nacional o de la Unión aplicable.</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="sinbordes" width="100%">
+      <colgroup>
+        <col width="4%"/>
+        <col width="96%"/>
+      </colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <p class="parrafo">(3)</p>
+          </td>
+          <td>
+            <p class="parrafo">La Estrategia «De la Granja a la Mesa» para un sistema alimentario justo, saludable y respetuoso con el medio ambiente (en lo sucesivo, «Estrategia “De la Granja a la Mesa”») <a>(<span>2</span>)</a>, adoptada por la Comisión en 2020, tiene por objeto reducir la dependencia de los productos fitosanitarios químicos y su uso. Por lo tanto, un registro adecuado del uso de los productos fitosanitarios y las actividades de seguimiento y control de las autoridades nacionales basadas en dichos registros son fundamentales para la consecución de los objetivos de la Estrategia «De la Granja a la Mesa».</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="sinbordes" width="100%">
+      <colgroup>
+        <col width="4%"/>
+        <col width="96%"/>
+      </colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <p class="parrafo">(4)</p>
+          </td>
+          <td>
+            <p class="parrafo">Existen diferencias entre los regímenes nacionales en lo que respecta a los registros que mantienen los usuarios profesionales de productos fitosanitarios con arreglo al artículo 67, apartado 1, del Reglamento (CE) n.<span>o</span> 1107/2009 y a si dichos registros se mantienen en formato electrónico. Por consiguiente, el presente Reglamento establece normas detalladas sobre el contenido y el formato de esos registros.</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="sinbordes" width="100%">
+      <colgroup>
+        <col width="4%"/>
+        <col width="96%"/>
+      </colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <p class="parrafo">(5)</p>
+          </td>
+          <td>
+            <p class="parrafo">Estas normas definen cómo deben registrarse los elementos que figuran en el artículo 67, apartado 1, del Reglamento (CE) n.<span>o</span> 1107/2009 en relación con el uso de productos fitosanitarios (el nombre del producto, el tiempo, la dosis, la zona y el cultivo de aplicación), de modo que se garantice en toda la Unión la calidad adecuada y uniforme de los registros mantenidos con arreglo a dicho artículo.</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="sinbordes" width="100%">
+      <colgroup>
+        <col width="4%"/>
+        <col width="96%"/>
+      </colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <p class="parrafo">(6)</p>
+          </td>
+          <td>
+            <p class="parrafo">Dado que el uso de productos fitosanitarios por parte de usuarios profesionales se produce sobre todo en el contexto de actividades agrícolas, y con el fin de ajustarse a los requisitos existentes pertinentes para la agricultura, cuando sea posible, se deberá determinar la ubicación de la zona o instalación en la que se haya utilizado el producto fitosanitario mediante la unidad de terreno incluida en el ámbito de aplicación de la solicitud geoespacial del sistema integrado de gestión y control a que se refiere el Reglamento de Ejecución (UE) 2022/1173 de la Comisión <a>(<span>3</span>)</a>. Cuando esto no sea posible, los Estados miembros deben facilitar a los usuarios profesionales métodos alternativos adecuados para determinar la ubicación de la zona en la que se haya utilizado el producto fitosanitario y, en su caso, la localización geoespacial.</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="sinbordes" width="100%">
+      <colgroup>
+        <col width="4%"/>
+        <col width="96%"/>
+      </colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <p class="parrafo">(7)</p>
+          </td>
+          <td>
+            <p class="parrafo">Para que los registros sean uniformes, los nombres de los cultivos, las situaciones o los usos de la tierra deben registrarse, cuando proceda, de conformidad con los códigos utilizados por la Organización Europea y Mediterránea para la Protección de las Plantas («códigos OEPP») y las etapas de desarrollo de las plantas, cuando proceda, de conformidad con la monografía BBCH <a>(<span>4</span>)</a>.</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="sinbordes" width="100%">
+      <colgroup>
+        <col width="4%"/>
+        <col width="96%"/>
+      </colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <p class="parrafo">(8)</p>
+          </td>
+          <td>
+            <p class="parrafo">A fin de evitar exigir a los usuarios profesionales que creen múltiples conjuntos de registros sobre el mismo uso para cumplir obligaciones diferentes, conviene aclarar que los Estados miembros tienen la posibilidad de exigir a los usuarios que incluyan otra información en combinación con los registros exigidos con arreglo al artículo 67, apartado 1, del Reglamento (CE) n.<span>o</span> 1107/2009.</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="sinbordes" width="100%">
+      <colgroup>
+        <col width="4%"/>
+        <col width="96%"/>
+      </colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <p class="parrafo">(9)</p>
+          </td>
+          <td>
+            <p class="parrafo">Los registros deben mantenerse en formato electrónico, ya que los medios electrónicos de mantenimiento de registros son los más adecuados para permitir una aplicación uniforme de la obligación de dicho mantenimiento de registros. Con ello se garantiza una mayor fiabilidad de los registros, se facilita su recopilación y verificación por parte de las autoridades competentes y, en última instancia, se apoyan actividades de seguimiento y control precisas, eficientes y eficaces por parte de los Estados miembros. A tal fin, los formatos electrónicos utilizados también deben ser legibles por máquina, tal como se definen en la Directiva (UE) 2019/1024 del Parlamento Europeo y del Consejo <a>(<span>5</span>)</a>.</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="sinbordes" width="100%">
+      <colgroup>
+        <col width="4%"/>
+        <col width="96%"/>
+      </colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <p class="parrafo">(10)</p>
+          </td>
+          <td>
+            <p class="parrafo">Para reducir la carga administrativa, los usuarios profesionales deben disponer de tiempo suficiente entre el registro de cada uso de los productos fitosanitarios y la transferencia de los registros a formato electrónico.</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="sinbordes" width="100%">
+      <colgroup>
+        <col width="4%"/>
+        <col width="96%"/>
+      </colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <p class="parrafo">(11)</p>
+          </td>
+          <td>
+            <p class="parrafo">Un usuario profesional puede utilizar productos fitosanitarios de conformidad con acuerdos contractuales establecidos para otra persona física o jurídica. En tales casos, el usuario profesional debe facilitar el acceso a dicha persona a los registros mantenidos pertinentes, o una copia de los mismos, sin demoras ni restricciones indebidas.</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="sinbordes" width="100%">
+      <colgroup>
+        <col width="4%"/>
+        <col width="96%"/>
+      </colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <p class="parrafo">(12)</p>
+          </td>
+          <td>
+            <p class="parrafo">El presente Reglamento se entiende sin perjuicio de la utilización de los datos contenidos en los registros para otros fines no incluidos en el ámbito de aplicación del Reglamento (CE) n.<span>o</span> 1107/2009 de conformidad con la legislación de la Unión o nacional. La disponibilidad de registros electrónicos armonizados puede facilitar el uso de la información para otros fines legítimos, evitando así la duplicación de esfuerzos y reduciendo la carga para los usuarios profesionales y las autoridades públicas.</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="sinbordes" width="100%">
+      <colgroup>
+        <col width="4%"/>
+        <col width="96%"/>
+      </colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <p class="parrafo">(13)</p>
+            <p class="parrafo"> </p>
+            <p class="parrafo">
+              <span style="text-indent: 19.2px;">(14)</span>
+            </p>
+            <p class="parrafo"> </p>
+          </td>
+          <td>
+            <p class="parrafo">A fin de que los usuarios profesionales puedan prepararse para cumplir los requisitos establecidos en el presente Reglamento, debe concedérseles un plazo razonable antes de que tales requisitos sean aplicables.</p>
+            <p class="parrafo"> </p>
+            <p class="parrafo">
+              <span style="text-indent: 19.2px;">Las medidas previstas en el presente Reglamento se ajustan al dictamen del Comité Permanente de Vegetales, Animales, Alimentos y Piensos.</span>
+            </p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="parrafo">HA ADOPTADO EL PRESENTE REGLAMENTO:</p>
+    <div>
+      <p class="articulo">Artículo 1</p>
+      <p class="parrafo">Contenido de los registros</p>
+      <div>
+        <p class="parrafo">1.   Los usuarios profesionales de productos fitosanitarios facilitarán en los registros a que se refiere el artículo 67, apartado 1, del Reglamento (CE) n.<span>o</span> 1107/2009 («los registros») la información que figura en el anexo del presente Reglamento.</p>
+      </div>
+      <div>
+        <p class="parrafo">2.   Cuando la ubicación de una zona o instalación en la que se haya utilizado un producto fitosanitario no pueda determinarse mediante la unidad de terreno incluida en el ámbito de aplicación de la solicitud geoespacial del sistema integrado de gestión y control a que se refiere el artículo 8, apartado 3, letra b), del Reglamento de Ejecución (UE) 2022/1173, o cuando, de conformidad con el apartado 1, esto no sea necesario para un tipo de uso, los Estados miembros facilitarán a los usuarios profesionales métodos alternativos adecuados de determinación. Estos métodos de determinación permitirán determinar la ubicación de la zona, unidad o instalación en la que se haya utilizado el producto fitosanitario y, en su caso, su localización geoespacial.</p>
+      </div>
+      <div>
+        <p class="parrafo">3.   Los Estados miembros pondrán a disposición de los usuarios profesionales las denominaciones comunes de los cultivos, las situaciones o los usos de la tierra correspondientes a los códigos OEPP y de las etapas de desarrollo de los cultivos, de conformidad con la monografía BBCH, para registrar el uso de productos fitosanitarios.</p>
+      </div>
+      <div>
+        <p class="parrafo">4.   Las disposiciones del presente artículo se entienden sin perjuicio de la posibilidad de que los Estados miembros exijan a los usuarios profesionales que incluyan en los registros otra información no incluida en el ámbito de aplicación del artículo 67, apartado 1, del Reglamento (CE) n.<span>o</span> 1107/2009.</p>
+      </div>
+    </div>
+    <div>
+      <p class="articulo">Artículo 2</p>
+      <p class="parrafo">Formato de los registros</p>
+      <p class="parrafo">Los usuarios profesionales de productos fitosanitarios mantendrán los registros en formato electrónico utilizando un formato legible por máquina, tal como se define en el artículo 2, apartado 13, de la Directiva (UE) 2019/1024.</p>
+    </div>
+    <div>
+      <p class="articulo">Artículo 3</p>
+      <p class="parrafo">Momento del registro y transferencia al formato electrónico</p>
+      <p class="parrafo">El usuario profesional deberá registrar sin demora indebida cada uso de un producto fitosanitario.</p>
+      <p class="parrafo">Cuando los registros no se hayan creado inicialmente en el formato electrónico prescrito, se transferirán a dicho formato a más tardar treinta días después de la fecha de utilización del producto fitosanitario. En cuanto a los usos de productos fitosanitarios en su territorio, los Estados miembros podrán establecer plazos más cortos para la transferencia al formato electrónico prescrito.</p>
+      <p class="parrafo">En cuanto a los usos de productos fitosanitarios en su territorio antes del 1 de enero de 2030, los Estados miembros podrán autorizar plazos más largos que los establecidos en el párrafo segundo, en los que los registros se transferirán al formato electrónico prescrito, siempre que todos los registros estén disponibles en el formato electrónico prescrito antes del 31 de enero del año siguiente al año de uso del producto fitosanitario.</p>
+    </div>
+    <div>
+      <p class="articulo">Artículo 4</p>
+      <p class="parrafo">Facilitación de información a las autoridades competentes y a otras personas físicas o jurídicas</p>
+      <p class="parrafo">El usuario profesional facilitará la información contenida en los registros sin demora injustificada cuando la autoridad competente, de conformidad con el artículo 67, apartado 1, del Reglamento (CE) n.<span>o</span> 1107/2009, le solicite dicha información.</p>
+      <p class="parrafo">Cuando la autoridad competente solicite explícitamente información contenida en los registros relativos a los usos de productos fitosanitarios en el formato electrónico prescrito, según lo establecido en el artículo 2, antes de que expire el período pertinente establecido en el artículo 3, párrafos segundo y tercero, el usuario profesional facilitará la información en el formato electrónico prescrito antes de que expire dicho plazo o en un plazo de diez días hábiles, si esta fecha fuera anterior.</p>
+      <p class="parrafo">Los usuarios profesionales que actúen con arreglo a acuerdos contractuales establecidos para otra persona física o jurídica facilitarán el acceso a los registros, o una copia de los mismos, a dicha persona contratante, sin demoras ni restricciones indebidas.</p>
+    </div>
+    <div>
+      <p class="articulo">Artículo 5</p>
+      <p class="parrafo">Entrada en vigor y aplicación</p>
+      <p class="parrafo">El presente Reglamento entrará en vigor a los veinte días de su publicación en el <span>Diario Oficial de la Unión Europea</span>.</p>
+      <p class="parrafo">Será aplicable a partir del 1 de enero de 2026.</p>
+    </div>
+    <div>
+      <p class="parrafo">El presente Reglamento será obligatorio en todos sus elementos y directamente aplicable en cada Estado miembro.</p>
+      <p class="parrafo">Hecho en Bruselas, el 10 de marzo de 2023.</p>
+      <div>
+        <p class="firma_ministro">
+          <span>Por la Comisión</span>
+        </p>
+        <p class="firma_ministro">
+          <span>La Presidenta</span>
+        </p>
+        <p class="firma_ministro">Ursula VON DER LEYEN</p>
+      </div>
+    </div>
+    <hr/>
+    <p class="cita_con_pleca"><a>(<span>1</span>)</a>  <a>DO L 309 de 24.11.2009, p. 1</a>.</p>
+    <p class="cita"><a>(<span>2</span>)</a>  Comunicación de la Comisión al Parlamento Europeo, al Consejo, al Comité Económico y Social Europeo y al Comité de las Regiones. Estrategia «de la granja a la mesa» para un sistema alimentario justo, saludable y respetuoso con el medio ambiente [COM(2020) 381 final].</p>
+    <p class="cita"><a>(<span>3</span>)</a>  Reglamento de Ejecución (UE) 2022/1173 de la Comisión, de 31 de mayo de 2022, por el que se establecen disposiciones de aplicación del Reglamento (UE) 2021/2116 del Parlamento Europeo y del Consejo en lo que respecta al sistema integrado de gestión y control de la política agrícola común (<a>DO L 183 de 8.7.2022, p. 23</a>).</p>
+    <p class="cita"><a>(<span>4</span>)</a>  Meier, Uwe (ed.): <span>Growth stages of mono- and dicotyledonous plants. BBCH Monograph</span>, [Etapas de desarrollo de las plantas monocotiledóneas y dicotiledóneas. BBCH Monografía], Open Agrar Repositorium, Quedlinburg, 2018, doi: 10.5073/20180906-074619, ISBN: 978-3-95547-071-5.</p>
+    <p class="cita"><a>(<span>5</span>)</a>  Directiva (UE) 2019/1024 del Parlamento Europeo y del Consejo, de 20 de junio de 2019, relativa a los datos abiertos y la reutilización de la información del sector público (<a>DO L 172 de 26.6.2019, p. 56</a>).</p>
+    <div>
+      <p class="anexo_num">ANEXO</p>
+      <p class="anexo_tit">Información que debe figurar en los registros con arreglo a lo dispuesto en el artículo 1</p>
+      <table class="sinbordes" width="100%">
+        <colgroup>
+          <col width="25%"/>
+          <col width="11%"/>
+          <col width="6%"/>
+          <col width="11%"/>
+          <col width="21%"/>
+          <col width="11%"/>
+          <col width="15%"/>
+        </colgroup>
+        <tbody>
+          <tr>
+            <td>
+              <p class="parrafo">Tipo de uso</p>
+            </td>
+            <td>
+              <p class="parrafo">Producto fitosanitario utilizado</p>
+            </td>
+            <td>
+              <p class="parrafo">Momento de uso</p>
+            </td>
+            <td>
+              <p class="parrafo">Dosis de aplicación<a> (<span>1</span>)</a></p>
+            </td>
+            <td>
+              <p class="parrafo">Localización o determinación de la zona o unidad tratada<a> (<span>2</span>)</a></p>
+            </td>
+            <td>
+              <p class="parrafo">Dimensiones o cantidad de la zona o unidad tratada<a> (<span>3</span>)</a></p>
+            </td>
+            <td>
+              <p class="parrafo">Cultivo o situación/uso de la tierra</p>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <p class="parrafo">Tratamiento de superficies (como campos agrícolas, zonas recreativas, vías férreas, zonas no cultivadas o invernaderos distintos de los mencionados en la fila siguiente)</p>
+            </td>
+            <td>
+              <p class="parrafo">Nombre del producto y número de autorización</p>
+            </td>
+            <td>
+              <p class="parrafo">Fecha y, en su caso<a> (<span>4</span>)</a>, hora de inicio (hora)</p>
+            </td>
+            <td>
+              <p class="parrafo">Cantidad en kilogramos o litros de producto fitosanitario aplicado por hectárea</p>
+            </td>
+            <td>
+              <p class="parrafo">Cuando esté disponible, la unidad de terreno incluida en el ámbito de aplicación de la solicitud geoespacial del sistema integrado de gestión y control a que se refiere el artículo 8, apartado 3, letra b), del Reglamento de Ejecución (UE) 2022/1173.</p>
+              <p class="parrafo">El método de determinación a que se refiere el artículo 1, apartado 2, cuando la zona no pueda determinarse en el ámbito de aplicación de la solicitud geoespacial mencionada anteriormente.</p>
+            </td>
+            <td>
+              <p class="parrafo">Número de hectáreas tratadas</p>
+            </td>
+            <td>
+              <p class="parrafo">Nombres de los cultivos, situaciones/usos de la tierra en consonancia con los códigos OEPP<a> (<span>5</span>)</a>, cuando proceda, y etapa de desarrollo en consonancia con la monografía BBCH<a> (<span>6</span>)</a>, en su caso<a> (<span>7</span>)</a></p>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <p class="parrafo">Tratamiento de espacios cerrados o en espacios cerrados [como nebulización/pulverización de instalaciones de almacenamiento, almacenes de grano vacíos o invernaderos permanentes, tal como se definen en el artículo 3, apartado 27, del Reglamento (CE) n.<span>o</span> 1107/2009]</p>
+            </td>
+            <td>
+              <p class="parrafo">Nombre del producto y número de autorización</p>
+            </td>
+            <td>
+              <p class="parrafo">Fecha</p>
+            </td>
+            <td>
+              <p class="parrafo">Cantidad en kilogramos o litros de producto fitosanitario aplicado por metro cúbico o por metro cuadrado</p>
+            </td>
+            <td>
+              <p class="parrafo">Número de almacén/invernadero y método de determinación a que se refiere el artículo 1, apartado 2</p>
+            </td>
+            <td>
+              <p class="parrafo">Volumen en metros cúbicos o superficie<a> (<span>8</span>)</a> en metros cuadrados de la instalación tratada</p>
+            </td>
+            <td>
+              <p class="parrafo">Nombres de los cultivos, situaciones en consonancia con los códigos OEPP, cuando proceda, y etapa de desarrollo en consonancia con la monografía BBCH, en su caso</p>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <p class="parrafo">Tratamiento de semillas o material de reproducción vegetal (como las patatas para siembra)</p>
+            </td>
+            <td>
+              <p class="parrafo">Nombre del producto y número de autorización</p>
+            </td>
+            <td>
+              <p class="parrafo">Fecha</p>
+            </td>
+            <td>
+              <p class="parrafo">Cantidad en kilogramos o litros de producto fitosanitario aplicado por kilogramo, tonelada o cantidad de semillas<a> (<span>9</span>)</a></p>
+            </td>
+            <td>
+              <p class="parrafo">Método de determinación a que se refiere el artículo 1, apartado 2</p>
+            </td>
+            <td>
+              <p class="parrafo">Cantidad tratada en kilogramos, toneladas o cantidad de semillas</p>
+            </td>
+            <td>
+              <p class="parrafo">Nombres de los cultivos en consonancia con los códigos OEPP, cuando proceda, y número de lote, cuando proceda</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <hr/>
+      <p class="cita_con_pleca"><a>(<span>1</span>)</a>  Las unidades para registrar las cantidades pueden ajustarse, cuando proceda.</p>
+      <p class="cita"><a>(<span>2</span>)</a>  Indicar qué fracción de la unidad o zona se trata, si procede.</p>
+      <p class="cita"><a>(<span>3</span>)</a>  Las unidades para registrar la zona y el volumen pueden ajustarse, cuando proceda.</p>
+      <p class="cita"><a>(<span>4</span>)</a>  Por ejemplo, cuando el uso de un producto fitosanitario se limite a momentos específicos del día o cuando el momento de uso sea relevante en el contexto del uso concreto.</p>
+      <p class="cita"><a>(<span>5</span>)</a>  https://gd.eppo.int/</p>
+      <p class="cita"><a>(<span>6</span>)</a>  Meier, Uwe (ed.): Growth stages of mono- and dicotyledonous plants. BBCH Monograph, [Etapas de desarrollo de las plantas monocotiledóneas y dicotiledóneas. BBCH Monografía], Open Agrar Repositorium, Quedlinburg, 2018, doi: 10.5073/20180906-074619, ISBN: 978-3-95547-071-5.</p>
+      <p class="cita"><a>(<span>7</span>)</a>  Por ejemplo, cuando el uso de un producto fitosanitario se limite a etapas de desarrollo específicas o cuando la etapa de desarrollo sea relevante en el contexto del uso concreto.</p>
+      <p class="cita"><a>(<span>8</span>)</a>  En el caso de las instalaciones de varios niveles, debe registrarse la superficie total tratada.</p>
+      <p class="cita"><a>(<span>9</span>)</a>  Las unidades para registrar las cantidades pueden ajustarse, cuando proceda.</p>
+    </div>
+  </texto>
+</documento>

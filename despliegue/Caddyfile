@@ -1,6 +1,14 @@
 # Servicio web (research R11): PWA estática, proxy de /api hacia la API (mismo origen) y HTTPS con la
 # autoridad de certificación local de Caddy.
-localhost {
+# DIRECCION_LAN (opcional, .env) añade la dirección del portátil en la red local para probar desde otro dispositivo de
+# la misma wifi, con la misma autoridad local. Vacía o sin definir, el sitio queda solo en localhost.
+{
+	# Un navegador que abre una IP no envía SNI, y dentro de Docker Caddy no ve la IP de la wifi: sin esta opción no
+	# sabría qué certificado dar. Vacía, Caddy genera la misma configuración que sin la opción.
+	default_sni "{$DIRECCION_LAN}"
+}
+
+localhost {$DIRECCION_LAN} {
 	tls internal
 	encode zstd gzip
 

@@ -8,6 +8,19 @@ ENV UV_COMPILE_BYTECODE=1 \
 
 WORKDIR /app
 
+# Modelo de embeddings de la 002 (research R22): intfloat/multilingual-e5-base en ONNX, de una revisión
+# fija y con su SHA-256 comprobado por Docker al descargarlo; la API lo vuelve a comprobar al abrirlo
+# (consultas/codificador.py). No se ejecuta código del repositorio del modelo. Va antes de las
+# dependencias para que la capa (1,1 GB) no se descargue de nuevo al cambiar el código.
+ARG MODELO_URL=https://huggingface.co/intfloat/multilingual-e5-base/resolve/d128750597153bb5987e10b1c3493a34e5a4502a/onnx
+ADD --checksum=sha256:84a4d426f7e87a6bf5bf195f0bae2c4a7d15f675b23ca96f42fab8326d7a77aa --chmod=644 \
+    ${MODELO_URL}/model.onnx /app/modelo/model.onnx
+ADD --checksum=sha256:62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626 --chmod=644 \
+    ${MODELO_URL}/tokenizer.json /app/modelo/tokenizer.json
+# --chmod también se aplica a la carpeta que crea ADD: sin el permiso x el usuario cuaderno no entra.
+RUN chmod 755 /app/modelo
+ENV CUADERNO_MODELO=/app/modelo
+
 # Dependencias primero, desde el fichero de bloqueo, para aprovechar la caché de capas.
 COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --locked --no-dev --no-install-project

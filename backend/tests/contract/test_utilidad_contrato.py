@@ -55,3 +55,19 @@ def test_avisa_si_la_operacion_pedida_no_esta_en_el_contrato() -> None:
     generado = _generado({"/inventada": {"get": ["200"]}})
     diferencias = comprobar_operaciones(generado, [("GET", "/inventada")])
     assert diferencias == ["GET /inventada: la operación no está en contracts/openapi.yaml"]
+
+
+def test_carga_el_contrato_de_la_funcionalidad_002() -> None:
+    """T-100: la utilidad lee también el contrato de la 002 (REQ-30)."""
+    contrato = cargar_contrato("002")
+    assert contrato["servers"] == [{"url": "/api"}]
+    assert "post" in contrato["paths"]["/consultas"]
+
+
+def test_compara_con_el_contrato_de_la_funcionalidad_pedida() -> None:
+    """T-100: la misma operación se busca en el contrato de la 002 y no en el de la 001 (REQ-30)."""
+    generado = _generado({"/consultas": {"post": []}})
+    diferencias = comprobar_operaciones(generado, [("POST", "/consultas")], funcionalidad="002")
+    assert diferencias and "faltan los códigos" in diferencias[0]
+    en_001 = comprobar_operaciones(generado, [("POST", "/consultas")])
+    assert en_001 == ["POST /consultas: la operación no está en contracts/openapi.yaml"]
