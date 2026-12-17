@@ -40,7 +40,7 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
 
 - [X] T-200 Fusionar en la rama la 002 con H8 y H10 aprobados (corpus, búsqueda e importación del listado) y comprobar que sus pruebas pasan.
   Generalizar la utilidad de contrato para leer también `specs/008-avisos-normativos/contracts/openapi.yaml`. (Plan, orden de hitos)
-- [ ] T-201 [P] [US4] Escribir las pruebas (deben fallar) de la interpretación del listado en `backend/tests/unit/test_listado.py`: intervalo
+- [X] T-201 [P] [US4] Escribir las pruebas (deben fallar) de la interpretación del listado en `backend/tests/unit/test_listado.py`: intervalo
   «7», «7 días», «7-14» y «7-14 días» → 7; «-», «--», vacío y cualquier otro texto → NULL; dosis máxima solo con unidad `Kg/ha` o `l/ha`, y con
   `%`, `ml/Hl`, «(ver nota)» u otras, la dosis se guarda pero no se marca como comparable. Y en
   `backend/tests/integration/test_importar_productos.py`, con una muestra del listado: se guardan `codigo_plaga` (NOT NULL), `dosis_min` y
