@@ -1,6 +1,7 @@
 // Pruebas del esquema local de la PWA en IndexedDB con Dexie (T-16; data-model, "Almacenamiento local";
 // research R3). Base de REQ-06, que se prueba con la cola y la sincronización en T-24, T-37 y T-39.
 import "fake-indexeddb/auto";
+import { Dexie } from "dexie";
 import { afterEach, describe, expect, it } from "vitest";
 import { BaseLocal } from "../../src/db/esquema";
 
@@ -60,7 +61,37 @@ describe("esquema local (Dexie)", () => {
         indices: [indice("entidadId"), indice("estado"), indice("idOperacion", true)],
       },
       meta: { clave: "clave", autoincremento: false, indices: [] },
+      // Catálogos del listado, de solo lectura (T-209; REQ-91; data-model de la 008).
+      cultivosListado: { clave: "codigo", autoincremento: false, indices: [] },
+      plagasListado: { clave: "codigo", autoincremento: false, indices: [] },
+      productosListado: { clave: "numeroRegistro", autoincremento: false, indices: [] },
+      usosExplotacion: {
+        clave: ["numeroRegistro", "codigoCultivo", "codigoPlaga"],
+        autoincremento: false,
+        indices: [],
+      },
     });
+  });
+
+  it("REQ-91: al pasar a la versión 2 conserva los datos de la versión 1", async () => {
+    contador += 1;
+    const nombre = `cuaderno-prueba-${contador}`;
+    const anterior = new Dexie(nombre);
+    anterior.version(1).stores({
+      parcelas: "id, estado",
+      personas: "id, estado",
+      equipos: "id, estado",
+      productos: "id, estado",
+      tratamientos: "id, fecha, estadoSincronizacion, *parcelaIds, *productoIds",
+      cola: "++orden, &idOperacion, entidadId, estado",
+      meta: "clave",
+    });
+    await anterior.table("parcelas").put({ id: "par-1", estado: "activa" });
+    anterior.close();
+
+    base = new BaseLocal(nombre);
+    expect(await base.parcelas.get("par-1")).toEqual({ id: "par-1", estado: "activa" });
+    expect(await base.cultivosListado.count()).toBe(0);
   });
 
   it("REQ-06: la cola guarda las operaciones en orden FIFO y no admite un idOperacion repetido", async () => {
@@ -87,7 +118,13 @@ describe("esquema local (Dexie)", () => {
   it("REQ-06: busca tratamientos por cualquiera de sus parcelas y productos", async () => {
     const local = abrir();
     await local.tratamientos.bulkAdd([
-      { id: "t1", fecha: "2026-03-10", estadoSincronizacion: "pendiente", parcelaIds: ["p1", "p2"], productoIds: ["a"] },
+      {
+        id: "t1",
+        fecha: "2026-03-10",
+        estadoSincronizacion: "pendiente",
+        parcelaIds: ["p1", "p2"],
+        productoIds: ["a"],
+      },
       { id: "t2", fecha: "2026-03-12", estadoSincronizacion: "sincronizado", parcelaIds: ["p2"], productoIds: ["b"] },
     ]);
 

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-// Pruebas de componentes del formulario de registro (T-41; REQ-01 a REQ-06 y REQ-16; research R3 y R16).
+// Pruebas de componentes del formulario de registro (T-41; REQ-01 a REQ-06 y REQ-16; research R3 y R16), con el
+// cultivo, la plaga y el producto del listado de la 008 (T-209; REQ-91; historia 4; research R87).
 import "fake-indexeddb/auto";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -43,6 +44,35 @@ const EQUIPO = { id: "equ-1", descripcion: "Pulverizador", numeroRoma: "ES13", .
 const PRODUCTO = { id: "pro-1", nombreComercial: "Cobre Nordox", numeroRegistro: "ES-00123", ...activa };
 const AZUFRE = { id: "pro-2", nombreComercial: "Azufre líquido", numeroRegistro: "ES-00456", ...activa };
 
+// Catálogos del listado guardados en el dispositivo (datos de prueba con la forma de GET /catalogo/*).
+const VID = "0101020700000000";
+const VID_VINIFICACION = "0101020702000000";
+const TRIGO = "0102010100000000";
+const MILDIU = "8.48.5.3";
+const OIDIO = "8.10.1";
+const POLILLA = "6.2.4.22.14";
+const CULTIVOS = [
+  { codigo: VID, nombre: "Vid" },
+  { codigo: VID_VINIFICACION, nombre: "Vid de vinificación" },
+  { codigo: TRIGO, nombre: "Trigo blando" },
+];
+const PLAGAS = [
+  { codigo: MILDIU, nombre: "Mildiu de la vid" },
+  { codigo: OIDIO, nombre: "Oídio de la vid" },
+  { codigo: POLILLA, nombre: "Polilla del racimo" },
+];
+const PRODUCTOS_LISTADO = [
+  { numeroRegistro: "ES-00123", nombre: "NORDOX 75 WG", estado: "Vigente" },
+  { numeroRegistro: "ES-00777", nombre: "COBRE ANTIGUO", estado: "Cancelado" },
+];
+// El cobre (ES-00123) está autorizado contra el mildiu en la vid, contra el oídio solo en la de vinificación y
+// contra la polilla solo en el trigo.
+const USOS = [
+  { numeroRegistro: "ES-00123", codigoCultivo: VID, codigoPlaga: MILDIU },
+  { numeroRegistro: "ES-00123", codigoCultivo: VID_VINIFICACION, codigoPlaga: OIDIO },
+  { numeroRegistro: "ES-00123", codigoCultivo: TRIGO, codigoPlaga: POLILLA },
+];
+
 let base: BaseLocal;
 
 const opciones = (etiqueta: string, indice = 0) =>
@@ -65,9 +95,10 @@ async function elegir(etiqueta: string, texto: string, indice = 0) {
 
 const pulsar = (nombre: string) => userEvent.click(screen.getByRole("button", { name: nombre }));
 
-/** Escenario 1 de la historia 1. */
+/** Escenario 1 de la historia 1, con el cultivo del listado (REQ-91). */
 async function rellenar() {
   await elegir("Parcela", "Parcela 1 · Viña Grande");
+  await elegir("Cultivo del listado", "Vid");
   await escribir("Superficie tratada (ha)", "3,5");
   await escribir("Plaga o problema a controlar", "Mildiu");
   await elegir("Aplicador", "Juan Pérez");
@@ -100,6 +131,10 @@ beforeEach(async () => {
   await base.personas.bulkPut([APLICADOR, ASESOR]);
   await base.equipos.put(EQUIPO);
   await base.productos.bulkPut([PRODUCTO, AZUFRE]);
+  await base.cultivosListado.bulkPut(CULTIVOS);
+  await base.plagasListado.bulkPut(PLAGAS);
+  await base.productosListado.bulkPut(PRODUCTOS_LISTADO);
+  await base.usosExplotacion.bulkPut(USOS);
   window.history.replaceState(null, "", "/tratamiento/nuevo");
 });
 
@@ -134,11 +169,13 @@ describe("registrar un tratamiento (REQ-01, REQ-06)", () => {
           cultivoEspecie: "Vitis vinifera",
           cultivoVariedad: "Airén",
           productoSemilla: null,
+          codigoCultivo: VID,
         },
       ],
       productos: [{ productoId: "pro-1", cantidad: 2, unidadMedida: "kg" }],
       eficacia: null,
       observaciones: null,
+      codigoPlaga: null,
     });
     expect(guardado.id).toMatch(UUID);
     expect(await base.tratamientos.get(guardado.id)).toMatchObject({ estadoSincronizacion: "pendiente" });
@@ -236,6 +273,7 @@ describe("varias parcelas y mezcla de productos (REQ-03, escenario 4)", () => {
     await escribir("Superficie tratada (ha)", "1,25", 1);
     await escribir("Especie", "Triticum aestivum", 1);
     await escribir("Variedad", "Cabal", 1);
+    await elegir("Cultivo del listado", "Trigo blando", 1);
     await pulsar("Añadir otro producto");
     await elegir("Producto", "Azufre líquido (nº ES-00456)", 1);
     await escribir("Cantidad", "1,5", 1);
@@ -246,9 +284,11 @@ describe("varias parcelas y mezcla de productos (REQ-03, escenario 4)", () => {
 
     await waitFor(async () => expect(await enCola()).toHaveLength(1));
     const guardado = await cuerpo();
-    expect(guardado.parcelas.map((p) => [p.parcelaId, p.superficieTratada, p.cultivoVariedad])).toEqual([
-      ["par-1", 3.5, "Airén"],
-      ["par-2", 1.25, "Cabal"],
+    expect(
+      guardado.parcelas.map((p) => [p.parcelaId, p.superficieTratada, p.cultivoVariedad, p.codigoCultivo]),
+    ).toEqual([
+      ["par-1", 3.5, "Airén", VID],
+      ["par-2", 1.25, "Cabal", TRIGO],
     ]);
     expect(guardado.productos).toEqual([
       { productoId: "pro-1", cantidad: 2, unidadMedida: "kg" },
@@ -271,6 +311,7 @@ describe("avisos antes de guardar (REQ-02, REQ-04)", () => {
     expect(errorDe("Parcela")).toBe("Elige la parcela.");
     expect(errorDe("Superficie tratada (ha)")).toBe("Falta la superficie tratada.");
     expect(errorDe("Especie")).toBe("Falta la especie del cultivo.");
+    expect(errorDe("Cultivo del listado")).toBe("Elige el cultivo del listado.");
     expect(errorDe("Plaga o problema a controlar")).toBe("Falta la plaga o el problema que querías controlar.");
     expect(errorDe("Aplicador")).toBe("Falta quién aplicó el producto.");
     expect(errorDe("Producto")).toBe("Elige el producto.");
@@ -380,6 +421,196 @@ describe("producto nuevo desde el formulario (REQ-16, REQ-06)", () => {
   });
 });
 
+describe("cultivo y plaga del listado (REQ-91, REQ-06; historia 4)", () => {
+  const plagas = () => opciones("Plaga del listado (opcional)");
+  const grupos = () =>
+    [...(screen.getByLabelText("Plaga del listado (opcional)") as HTMLSelectElement).querySelectorAll("optgroup")].map(
+      (grupo) => [grupo.label, [...grupo.querySelectorAll("option")].map((o) => o.text)],
+    );
+  const tratamientoDe = (id: string, fecha: string, codigoCultivo: string) => ({
+    id,
+    fecha,
+    registradoEn: `${fecha}T10:00:00.000Z`,
+    estadoSincronizacion: "sincronizado" as const,
+    parcelaIds: ["par-1"],
+    productoIds: ["pro-1"],
+    parcelas: [
+      { parcelaId: "par-1", superficieTratada: 1, cultivoEspecie: "Vitis", cultivoVariedad: "Airén", codigoCultivo },
+    ],
+  });
+
+  it("escenario 5: sin conexión ofrece los cultivos guardados en el dispositivo, por nombre", async () => {
+    await abrir();
+    expect(opciones("Cultivo del listado")).toEqual(["Elige el cultivo", "Trigo blando", "Vid", "Vid de vinificación"]);
+  });
+
+  it("escenario 1: cada parcela lleva su cultivo del listado sin perder la especie y la variedad", async () => {
+    await abrir();
+    await rellenar();
+    await elegir("Cultivo del listado", "Vid de vinificación");
+    expect(screen.getByLabelText("Especie")).toHaveProperty("value", "Vitis vinifera");
+    expect(screen.getByLabelText("Variedad")).toHaveProperty("value", "Airén");
+    await pulsar("Guardar el tratamiento");
+    await waitFor(async () => expect(await enCola()).toHaveLength(1));
+    expect((await cuerpo()).parcelas[0]).toMatchObject({
+      cultivoEspecie: "Vitis vinifera",
+      cultivoVariedad: "Airén",
+      codigoCultivo: VID_VINIFICACION,
+    });
+  });
+
+  it("escenario 1: al elegir la parcela propone el último cultivo del listado usado en ella", async () => {
+    await base.tratamientos.bulkPut([
+      tratamientoDe("t-antiguo", "2026-02-01", VID),
+      tratamientoDe("t-reciente", "2026-03-01", VID_VINIFICACION),
+    ]);
+    await abrir();
+    await elegir("Parcela", "Parcela 1 · Viña Grande");
+    expect(screen.getByLabelText("Cultivo del listado")).toHaveProperty("value", VID_VINIFICACION);
+    // En una parcela sin tratamientos no propone ninguno: hay que elegirlo.
+    await elegir("Parcela", "Parcela 2");
+    expect(screen.getByLabelText("Cultivo del listado")).toHaveProperty("value", "");
+  });
+
+  it("el cultivo del listado es obligatorio en cada parcela", async () => {
+    await abrir();
+    await rellenar();
+    await elegir("Cultivo del listado", "Elige el cultivo");
+    await pulsar("Guardar el tratamiento");
+    await waitFor(() => expect(errorDe("Cultivo del listado")).toBe("Elige el cultivo del listado."));
+    expect(await enCola()).toEqual([]);
+  });
+
+  it("escenario 2: pone primero las plagas autorizadas para el producto y el cultivo", async () => {
+    await abrir();
+    await rellenar();
+    expect(grupos()).toEqual([
+      ["Autorizadas para el producto y el cultivo", ["Mildiu de la vid"]],
+      ["Resto del listado", ["Oídio de la vid", "Polilla del racimo"]],
+    ]);
+    // El uso de un cultivo más general vale para el concreto; el de uno más concreto no vale para el general.
+    await elegir("Cultivo del listado", "Vid de vinificación");
+    expect(grupos()).toEqual([
+      ["Autorizadas para el producto y el cultivo", ["Mildiu de la vid", "Oídio de la vid"]],
+      ["Resto del listado", ["Polilla del racimo"]],
+    ]);
+  });
+
+  it("escenario 2: sin producto del listado elegido ofrece todas las plagas por nombre, y «otra» la primera", async () => {
+    await abrir();
+    expect(plagas()).toEqual([
+      "Otra: escríbela en «Plaga o problema a controlar»",
+      "Mildiu de la vid",
+      "Oídio de la vid",
+      "Polilla del racimo",
+    ]);
+    expect(grupos()).toEqual([]);
+  });
+
+  it("escenario 2: guarda el código de la plaga elegida y conserva el texto del problema", async () => {
+    await abrir();
+    await rellenar();
+    await elegir("Plaga del listado (opcional)", "Mildiu de la vid");
+    await pulsar("Guardar el tratamiento");
+    await waitFor(async () => expect(await enCola()).toHaveLength(1));
+    expect(await cuerpo()).toMatchObject({ codigoPlaga: MILDIU, problema: "Mildiu" });
+  });
+
+  it("escenario 2: con el problema vacío, elegir una plaga lo rellena con su nombre", async () => {
+    await abrir();
+    await elegir("Plaga del listado (opcional)", "Polilla del racimo");
+    expect(screen.getByLabelText("Plaga o problema a controlar")).toHaveProperty("value", "Polilla del racimo");
+  });
+
+  it("escenario 2: con «otra» guarda el problema escrito y sin código de plaga", async () => {
+    await abrir();
+    await rellenar();
+    await escribir("Plaga o problema a controlar", "Granizo");
+    await elegir("Plaga del listado (opcional)", "Otra: escríbela en «Plaga o problema a controlar»");
+    await pulsar("Guardar el tratamiento");
+    await waitFor(async () => expect(await enCola()).toHaveLength(1));
+    expect(await cuerpo()).toMatchObject({ codigoPlaga: null, problema: "Granizo" });
+  });
+
+  it("al corregir un rechazado recupera la plaga elegida", async () => {
+    const datos = {
+      id: "bbbbbbbb-0000-4000-8000-000000000001",
+      registradoEn: "2026-03-01T10:00:00.000Z",
+      fecha: "2026-03-01",
+      problema: "Mildiu",
+      aplicadorId: "per-1",
+      asesorId: null,
+      equipoId: "equ-1",
+      parcelas: [
+        {
+          parcelaId: "par-1",
+          superficieTratada: 1,
+          cultivoEspecie: "Vitis",
+          cultivoVariedad: "Airén",
+          productoSemilla: null,
+          codigoCultivo: VID,
+        },
+      ],
+      productos: [{ productoId: "pro-1", cantidad: 1, unidadMedida: "kg" as const }],
+      eficacia: null,
+      observaciones: null,
+      codigoPlaga: MILDIU,
+    };
+    await base.cola.add({
+      idOperacion: crypto.randomUUID(),
+      tipo: "crear_tratamiento",
+      entidadId: datos.id,
+      versionBase: null,
+      cuerpo: datos,
+      creadaEn: "2026-03-01T10:00:00Z",
+      intentos: 1,
+      estado: "rechazada",
+      errores: [{ campo: "", mensaje: "Revísalo." }],
+      codigoRechazo: 422,
+    });
+    await abrir(datos.id);
+    expect(screen.getByLabelText("Plaga del listado (opcional)")).toHaveProperty("value", MILDIU);
+  });
+});
+
+describe("producto nuevo con el listado (REQ-91, REQ-16; historia 4)", () => {
+  async function abrirAlta() {
+    await abrir();
+    await pulsar("Dar de alta un producto nuevo");
+    return within(screen.getByRole("group", { name: "Producto nuevo" }));
+  }
+
+  it("escenario 3: con un número del listado propone su nombre oficial y dice su estado", async () => {
+    const alta = await abrirAlta();
+    await userEvent.type(alta.getByLabelText("Número de registro"), "es-00777");
+    expect(alta.getByLabelText("Nombre comercial")).toHaveProperty("value", "COBRE ANTIGUO");
+    expect(alta.getByText("Figura en el listado del MAPA como «COBRE ANTIGUO». Estado: Cancelado.")).toBeTruthy();
+    await userEvent.click(alta.getByRole("button", { name: "Dar de alta" }));
+    await waitFor(async () =>
+      expect(await enCola()).toMatchObject([
+        { tipo: "crear_producto", cuerpo: { nombreComercial: "COBRE ANTIGUO", numeroRegistro: "es-00777" } },
+      ]),
+    );
+  });
+
+  it("escenario 3: no cambia el nombre que ya ha escrito el agricultor", async () => {
+    const alta = await abrirAlta();
+    await userEvent.type(alta.getByLabelText("Nombre comercial"), "Mi cobre");
+    await userEvent.type(alta.getByLabelText("Número de registro"), "ES-00777");
+    expect(alta.getByLabelText("Nombre comercial")).toHaveProperty("value", "Mi cobre");
+    expect(alta.getByText(/Figura en el listado del MAPA como «COBRE ANTIGUO»/)).toBeTruthy();
+  });
+
+  it("escenario 4: con un número que no está en el listado lo dice y lo guarda igual", async () => {
+    const alta = await abrirAlta();
+    await userEvent.type(alta.getByLabelText("Nombre comercial"), "Mildiu Stop");
+    await userEvent.type(alta.getByLabelText("Número de registro"), "ES-00999");
+    expect(alta.getByText(/No figura en el listado del MAPA/)).toBeTruthy();
+    await userEvent.click(alta.getByRole("button", { name: "Dar de alta" }));
+    await waitFor(async () => expect(await enCola()).toMatchObject([{ tipo: "crear_producto" }]));
+  });
+});
+
 describe("corregir un registro rechazado (REQ-06, escenario 10; R16)", () => {
   const RECHAZADO: TratamientoNuevo = {
     id: "aaaaaaaa-0000-4000-8000-000000000001",
@@ -390,7 +621,14 @@ describe("corregir un registro rechazado (REQ-06, escenario 10; R16)", () => {
     asesorId: "per-2",
     equipoId: "equ-1",
     parcelas: [
-      { parcelaId: "par-3", superficieTratada: 1.5, cultivoEspecie: "Vitis", cultivoVariedad: "Bobal", productoSemilla: "T", codigoCultivo: "0101020700000000" },
+      {
+        parcelaId: "par-3",
+        superficieTratada: 1.5,
+        cultivoEspecie: "Vitis",
+        cultivoVariedad: "Bobal",
+        productoSemilla: "T",
+        codigoCultivo: "0101020700000000",
+      },
     ],
     productos: [{ productoId: "pro-2", cantidad: 1.5, unidadMedida: "L" }],
     eficacia: "buena",
@@ -435,6 +673,10 @@ describe("corregir un registro rechazado (REQ-06, escenario 10; R16)", () => {
     });
   }
   const DE_BAJA_ERROR = { campo: "parcelas.0.parcelaId", mensaje: "Esta parcela está de baja." };
+  async function elegirViña() {
+    await elegir("Parcela", "Parcela 1 · Viña Grande");
+    await elegir("Cultivo del listado", "Vid");
+  }
 
   it("abre el formulario con sus datos y los errores junto a su campo", async () => {
     await sembrar([DE_BAJA_ERROR]);
@@ -444,6 +686,7 @@ describe("corregir un registro rechazado (REQ-06, escenario 10; R16)", () => {
     expect(screen.getByLabelText("Plaga o problema a controlar")).toHaveProperty("value", "Oídio");
     expect(screen.getByLabelText("Superficie tratada (ha)")).toHaveProperty("value", "1,5");
     expect(screen.getByLabelText("Variedad")).toHaveProperty("value", "Bobal");
+    expect(screen.getByLabelText("Cultivo del listado")).toHaveProperty("value", VID);
     expect(screen.getByLabelText("Aplicador")).toHaveProperty("value", "per-1");
     expect(screen.getByLabelText("Asesor (opcional)")).toHaveProperty("value", "per-2");
     expect(screen.getByLabelText("Producto")).toHaveProperty("value", "pro-2");
@@ -459,7 +702,7 @@ describe("corregir un registro rechazado (REQ-06, escenario 10; R16)", () => {
   it("al guardarlo lo vuelve a encolar con el mismo id y conserva cuándo se anotó", async () => {
     await sembrar([DE_BAJA_ERROR]);
     await abrir(RECHAZADO.id);
-    await elegir("Parcela", "Parcela 1 · Viña Grande");
+    await elegirViña();
     await pulsar("Guardar la corrección");
     await waitFor(() => expect(window.location.pathname).toBe("/"));
     const [operacion] = await enCola();
@@ -481,7 +724,7 @@ describe("corregir un registro rechazado (REQ-06, escenario 10; R16)", () => {
     await sembrar([{ campo: "registradoEn", mensaje: "Revisa la hora." }], 422, { parcelas: [] });
     await abrir(RECHAZADO.id);
     expect(screen.getByText("Revisa la hora.")).toBeTruthy();
-    await elegir("Parcela", "Parcela 1 · Viña Grande");
+    await elegirViña();
     await escribir("Superficie tratada (ha)", "1");
     await pulsar("Guardar la corrección");
     await waitFor(async () => expect(await cuerpo()).toMatchObject({ registradoEn: AHORA.toISOString() }));
@@ -490,7 +733,7 @@ describe("corregir un registro rechazado (REQ-06, escenario 10; R16)", () => {
   it("si la fecha corregida es posterior a cuando se anotó, usa el momento de ahora", async () => {
     await sembrar([DE_BAJA_ERROR]);
     await abrir(RECHAZADO.id);
-    await elegir("Parcela", "Parcela 1 · Viña Grande");
+    await elegirViña();
     await escribir("Fecha", "2026-03-10");
     await pulsar("Guardar la corrección");
     await waitFor(async () =>
@@ -502,7 +745,7 @@ describe("corregir un registro rechazado (REQ-06, escenario 10; R16)", () => {
     await sembrar([{ campo: "", mensaje: "Ya existe otro tratamiento con este identificador." }], 409);
     await abrir(RECHAZADO.id);
     expect(screen.getByText("Ya existe otro tratamiento con este identificador.")).toBeTruthy();
-    await elegir("Parcela", "Parcela 1 · Viña Grande");
+    await elegirViña();
     await pulsar("Guardar la corrección");
     await waitFor(async () => expect((await enCola())[0]?.estado).toBe("pendiente"));
     expect((await enCola())[0]?.entidadId).not.toBe(RECHAZADO.id);
