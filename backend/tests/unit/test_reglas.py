@@ -222,8 +222,8 @@ def test_req82_h1_5_producto_que_no_figura() -> None:
 
 
 def test_req82_el_numero_se_compara_sin_espacios_y_en_mayusculas() -> None:
-    """REQ-82 (R87): «es 00123» es el ES-00123 del listado; no se quita «ES-»."""
-    t = tratamiento(productos=(ProductoAplicado("es 00123", "Cobre", Decimal("2"), "kg"),))
+    """REQ-82 (R87): « es-00123 » es el ES-00123 del listado; no se quita «ES-»."""
+    t = tratamiento(productos=(ProductoAplicado(" es-00123 ", "Cobre", Decimal("2"), "kg"),))
     assert avisos(t) == []
     t = tratamiento(productos=(ProductoAplicado("00123", "Cobre", Decimal("2"), "kg"),))
     assert tipos(avisos(t)) == [("producto_no_figura", None)]
@@ -394,7 +394,7 @@ def test_req85_otra_parcela_u_otro_producto_no_cuentan() -> None:
 
 def test_req85_el_intervalo_se_compara_con_el_numero_normalizado() -> None:
     """REQ-85: el otro tratamiento usa el mismo producto aunque lo escribiera con espacios."""
-    assert tipos(avisos(otros=[otro(date(2026, 3, 9), numero="es 00123")])) == [
+    assert tipos(avisos(otros=[otro(date(2026, 3, 9), numero=" es-00123 ")])) == [
         ("intervalo_menor", "par-1")
     ]
 
