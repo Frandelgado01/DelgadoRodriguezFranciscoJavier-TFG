@@ -8,7 +8,9 @@
 //   - cola: operaciones sin aplicar (outbox), en orden FIFO; idOperacion único (idempotencia, R4). Las que el
 //     servidor rechaza se quedan con su estado y sus errores hasta que se corrigen o se descartan (R16).
 //   - meta: última sincronización.
-import { Dexie, type EntityTable } from "dexie";
+//   - cultivosListado, plagasListado, productosListado y usosExplotacion (versión 2; T-210 de la 008): copia de solo
+//     lectura de los catálogos del listado del MAPA, para elegir el cultivo y la plaga sin conexión (REQ-91, R87).
+import { Dexie, type EntityTable, type Table } from "dexie";
 
 export type EstadoMaestro = "activa" | "baja";
 export type EstadoSincronizacion = "sincronizado" | "pendiente" | "conflicto" | "rechazado";
@@ -54,6 +56,26 @@ export interface OperacionCola {
   errores: ErrorOperacion[];
   /** Código HTTP del rechazo: con un 409 al crear hace falta un id nuevo para corregirlo (R16). */
   codigoRechazo?: number;
+}
+
+/** Cultivo o plaga del listado del MAPA. */
+export interface CodigoListado {
+  codigo: string;
+  nombre: string;
+}
+
+/** Producto del listado: número de registro, nombre oficial y estado. */
+export interface ProductoListado {
+  numeroRegistro: string;
+  nombre: string;
+  estado: string;
+}
+
+/** Par cultivo–plaga autorizado de un producto del listado que usa la explotación. */
+export interface UsoExplotacion {
+  numeroRegistro: string;
+  codigoCultivo: string;
+  codigoPlaga: string;
 }
 
 export interface Meta {
@@ -102,6 +124,10 @@ export class BaseLocal extends Dexie {
   tratamientos!: EntityTable<TratamientoLocal, "id">;
   cola!: EntityTable<OperacionCola, "orden">;
   meta!: EntityTable<Meta, "clave">;
+  cultivosListado!: EntityTable<CodigoListado, "codigo">;
+  plagasListado!: EntityTable<CodigoListado, "codigo">;
+  productosListado!: EntityTable<ProductoListado, "numeroRegistro">;
+  usosExplotacion!: Table<UsoExplotacion, [string, string, string]>;
 
   constructor(nombre: string) {
     super(nombre);
@@ -113,6 +139,13 @@ export class BaseLocal extends Dexie {
       tratamientos: "id, fecha, estadoSincronizacion, *parcelaIds, *productoIds",
       cola: "++orden, &idOperacion, entidadId, estado",
       meta: "clave",
+    });
+    // Catálogos del listado (REQ-91): almacenes nuevos; los demás se conservan.
+    this.version(2).stores({
+      cultivosListado: "codigo",
+      plagasListado: "codigo",
+      productosListado: "numeroRegistro",
+      usosExplotacion: "[numeroRegistro+codigoCultivo+codigoPlaga]",
     });
   }
 }

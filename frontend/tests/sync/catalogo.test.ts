@@ -19,9 +19,10 @@ const CULTIVOS = [
   { codigo: "0101020700000000", nombre: "Vid" },
   { codigo: "0101020702000000", nombre: "Vid de vinificación" },
 ];
+// En el orden de su clave, que es como los devuelve IndexedDB.
 const PLAGAS = [
-  { codigo: "8.48.5.3", nombre: "Mildiu de la vid" },
   { codigo: "6.2.4.22.14", nombre: "Polilla del racimo" },
+  { codigo: "8.48.5.3", nombre: "Mildiu de la vid" },
 ];
 const PRODUCTOS = [{ numeroRegistro: "ES-00123", nombre: "NORDOX 75 WG", estado: "Vigente" }];
 const USOS = [{ numeroRegistro: "ES-00123", codigoCultivo: "0101020700000000", codigoPlaga: "8.48.5.3" }];

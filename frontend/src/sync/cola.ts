@@ -27,6 +27,8 @@ export interface TratamientoNuevo {
   productos: ProductoAplicadoNuevo[];
   eficacia: "buena" | "regular" | "mala" | null;
   observaciones: string | null;
+  /** Plaga del listado; null si es «otra» (REQ-91 de la 008). */
+  codigoPlaga?: string | null;
 }
 
 /** Cuerpo de POST /productos. */

@@ -5,6 +5,7 @@ import { Campo } from "../../componentes/Campo";
 import { Enlace } from "../../componentes/Enlace";
 import { navegar } from "../../navegacion";
 import { guardarSesion } from "../../sesion";
+import { descargarCatalogos } from "../../sync/catalogo";
 import { descargarMaestros } from "../../sync/maestros";
 import { descargarTratamientos } from "../../sync/tratamientos";
 import { erroresDeCampo, mensajeGeneral, type Errores } from "./comun";
@@ -37,6 +38,7 @@ export function Entrar() {
         // al vaciar la cola.
         try {
           await descargarMaestros();
+          await descargarCatalogos();
           await descargarTratamientos();
         } catch {
           // La sesión ya está guardada: se entra igualmente y la app vuelve a descargar al abrirse.

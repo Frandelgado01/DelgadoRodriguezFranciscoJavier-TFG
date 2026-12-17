@@ -1,7 +1,8 @@
 // Registrar un tratamiento y corregir uno rechazado (T-41; REQ-01 a REQ-06 y REQ-16; research R3 y R16).
 //
 // Elige de las copias del dispositivo, valida con las reglas compartidas antes de guardar y guarda en local: funciona
-// igual con y sin conexión. La dosis por hectárea no se pide: se calcula (REQ-23).
+// igual con y sin conexión. La dosis por hectárea no se pide: se calcula (REQ-23). El cultivo de cada parcela y la
+// plaga se eligen de los catálogos del listado guardados en el dispositivo (T-210 de la 008; REQ-91; historia 4).
 import { useCallback, useRef, useState } from "react";
 import { AreaTexto } from "../../componentes/AreaTexto";
 import { Campo } from "../../componentes/Campo";
@@ -22,6 +23,7 @@ import {
   leerRechazada,
   momentoDelRegistro,
   parcelaVacia,
+  plagasOrdenadas,
   productoVacio,
   valoresVacios,
   type Catalogos,
@@ -35,9 +37,20 @@ import { ProductoNuevo } from "./ProductoNuevo";
 
 type Errores = Record<string, string>;
 
-const CAMPOS_SIMPLES = ["fecha", "problema", "aplicadorId", "asesorId", "equipoId", "eficacia", "observaciones"];
+const CAMPOS_SIMPLES = [
+  "fecha",
+  "problema",
+  "codigoPlaga",
+  "aplicadorId",
+  "asesorId",
+  "equipoId",
+  "eficacia",
+  "observaciones",
+];
 const CAMPO_DE_LINEA =
-  /^(parcelas|productos)\.([0-9]+)\.(parcelaId|superficieTratada|cultivoEspecie|cultivoVariedad|productoSemilla|productoId|cantidad|unidadMedida)$/;
+  /^(parcelas|productos)\.([0-9]+)\.(parcelaId|superficieTratada|cultivoEspecie|cultivoVariedad|productoSemilla|codigoCultivo|productoId|cantidad|unidadMedida)$/;
+const OTRA_PLAGA = "Otra: escríbela en «Plaga o problema a controlar»";
+const FALTA_CULTIVO = "Elige el cultivo del listado.";
 
 function nombreProducto(producto: Pick<Producto, "nombreComercial" | "numeroRegistro">): string {
   return `${producto.nombreComercial} (nº ${producto.numeroRegistro})`;
@@ -112,14 +125,28 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
     );
   }
 
-  /** Propone el cultivo actual de la parcela elegida, que se puede cambiar (REQ-05). */
+  /**
+   * Propone el cultivo actual de la parcela elegida (REQ-05) y el último cultivo del listado usado en ella (REQ-91),
+   * que se pueden cambiar.
+   */
   function elegirParcela(clave: string, parcelaId: string) {
     const parcela = catalogos.parcelas.find((p) => p.id === parcelaId);
     cambiarParcela(clave, {
       parcelaId,
       cultivoEspecie: parcela?.cultivoEspecie ?? "",
       cultivoVariedad: parcela?.cultivoVariedad ?? "",
+      codigoCultivo: catalogos.ultimoCultivo[parcelaId] ?? "",
     });
+  }
+
+  /** Con el problema vacío, lo rellena con el nombre de la plaga elegida (historia 4, escenario 2). */
+  function elegirPlaga(codigoPlaga: string) {
+    const plaga = catalogos.plagasListado.find((p) => p.codigo === codigoPlaga);
+    setValores((actuales) => ({
+      ...actuales,
+      codigoPlaga,
+      problema: actuales.problema.trim() === "" && plaga ? plaga.nombre : actuales.problema,
+    }));
   }
 
   async function guardar(evento: React.FormEvent) {
@@ -127,7 +154,13 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
     if (guardando.current) return;
     const datos = aDatos(valores, catalogos);
     const superficies = Object.fromEntries(catalogos.parcelas.map((p) => [p.id, p.superficie]));
-    const encontrados = validarTratamiento({ datos, hoy: hoyEnMadrid(), superficies });
+    const encontrados = [
+      ...validarTratamiento({ datos, hoy: hoyEnMadrid(), superficies }),
+      // El cultivo del listado es obligatorio en cada parcela (REQ-91); la API comprueba además que esté en el listado.
+      ...valores.parcelas.flatMap((linea, i) =>
+        linea.codigoCultivo === "" ? [{ campo: `parcelas.${i}.codigoCultivo`, mensaje: FALTA_CULTIVO }] : [],
+      ),
+    ];
     setErrores(porCampo(encontrados));
     if (encontrados.length > 0) {
       setAviso("Revisa los datos marcados.");
@@ -155,6 +188,13 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
   const generales = Object.entries(errores).filter(([campo]) => !tieneCampo(campo, valores));
   const faltanDatos =
     catalogos.parcelas.length === 0 || catalogos.aplicadores.length === 0 || catalogos.equipos.length === 0;
+  const plagas = plagasOrdenadas(
+    catalogos,
+    valores.productos.map((linea) => linea.productoId),
+    valores.parcelas.map((linea) => linea.codigoCultivo).filter((codigo) => codigo !== ""),
+  );
+  const comoOpciones = (lista: { codigo: string; nombre: string }[]) =>
+    lista.map((elemento) => ({ valor: elemento.codigo, texto: elemento.nombre }));
 
   return (
     <form onSubmit={(evento) => void guardar(evento)} noValidate>
@@ -162,6 +202,12 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
         <p>
           Antes de registrar un tratamiento tienes que dar de alta al menos una parcela, un aplicador y un equipo:{" "}
           <Enlace a="/explotacion">Datos de la explotación</Enlace>
+        </p>
+      )}
+      {catalogos.cultivosListado.length === 0 && (
+        <p>
+          Aún no tienes en el dispositivo la lista de cultivos del listado del MAPA. Conéctate a internet para
+          descargarla.
         </p>
       )}
       {generales.map(([campo, mensaje]) => (
@@ -217,6 +263,13 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
               alCambiar={(cultivoVariedad) => cambiarParcela(linea.clave, { cultivoVariedad })}
               error={error("cultivoVariedad")}
             />
+            <Seleccion
+              etiqueta="Cultivo del listado"
+              valor={linea.codigoCultivo}
+              opciones={[{ valor: "", texto: "Elige el cultivo" }, ...comoOpciones(catalogos.cultivosListado)]}
+              alCambiar={(codigoCultivo) => cambiarParcela(linea.clave, { codigoCultivo })}
+              error={error("codigoCultivo")}
+            />
             <Campo
               etiqueta="Producto de tratamiento de la semilla (opcional)"
               valor={linea.productoSemilla}
@@ -234,6 +287,24 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
       <button type="button" onClick={() => cambiar({ parcelas: [...valores.parcelas, parcelaVacia()] })}>
         Añadir otra parcela
       </button>
+      <Seleccion
+        etiqueta="Plaga del listado (opcional)"
+        valor={valores.codigoPlaga}
+        opciones={[
+          { valor: "", texto: OTRA_PLAGA },
+          ...(plagas.autorizadas.length === 0 ? comoOpciones(plagas.resto) : []),
+        ]}
+        grupos={
+          plagas.autorizadas.length === 0
+            ? []
+            : [
+                { titulo: "Autorizadas para el producto y el cultivo", opciones: comoOpciones(plagas.autorizadas) },
+                { titulo: "Resto del listado", opciones: comoOpciones(plagas.resto) },
+              ]
+        }
+        alCambiar={elegirPlaga}
+        error={errores["codigoPlaga"]}
+      />
       <Campo
         etiqueta="Plaga o problema a controlar"
         obligatorio
@@ -279,6 +350,7 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
             {altaEn === linea.clave ? (
               <ProductoNuevo
                 productos={catalogos.productos}
+                listado={catalogos.productosListado}
                 alElegir={(productoId) => {
                   cambiarProducto(linea.clave, { productoId });
                   setAltaEn(null);

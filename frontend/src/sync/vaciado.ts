@@ -8,6 +8,7 @@ import { llamar, type Esquemas, type Resultado } from "../api/cliente";
 import { baseAbierta, explotacionAbierta } from "../db/base";
 import type { BaseLocal, ErrorOperacion, OperacionCola } from "../db/esquema";
 import { aLocal } from "./cola";
+import { descargarCatalogos } from "./catalogo";
 import { descargarMaestros } from "./maestros";
 import { RUTAS, siguiente } from "./pendientes";
 import { descargarTratamientos } from "./tratamientos";
@@ -179,6 +180,7 @@ export async function descargarDatos(): Promise<void> {
   if (explotacionId === null || (await comprobarCuenta(explotacionId)) !== null) return;
   if (explotacionAbierta() !== explotacionId) return;
   await descargarMaestros();
+  if (explotacionAbierta() === explotacionId) await descargarCatalogos();
   if (explotacionAbierta() === explotacionId) await descargarTratamientos();
 }
 

@@ -66,13 +66,13 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
   la explotación; el enlace es exacto tras quitar espacios y pasar a mayúsculas (« es-00123 » enlaza con `ES-00123`; `00123` no); sin sesión,
   401. (REQ-91; R87)
 - [X] T-208 [US4] Implementar `api/catalogo.py` y `modelos/catalogo.py`. Pasan las pruebas de T-207. (REQ-91; R87)
-- [ ] T-209 [US4] Escribir las pruebas (deben fallar) de la PWA en `frontend/tests/sync/catalogo.test.ts` y
+- [X] T-209 [US4] Escribir las pruebas (deben fallar) de la PWA en `frontend/tests/sync/catalogo.test.ts` y
   `frontend/tests/paginas/tratamiento.test.tsx`: los catálogos se descargan con los datos maestros a los almacenes `cultivosListado`,
   `plagasListado`, `productosListado` y `usosExplotacion` y se usan sin conexión (H4-5); cada parcela pide el cultivo del catálogo, propuesto con
   el último usado en esa parcela, sin perder especie y variedad (H4-1); la lista de plagas pone primero las autorizadas para el producto y el
   cultivo y permite «otra» (H4-2); dar de alta un producto con un número del listado propone su nombre oficial y su estado (H4-3), y con uno que
   no está se guarda igual (H4-4). (REQ-91, REQ-06)
-- [ ] T-210 [US4] Implementar la versión 2 de `BaseLocal` en `frontend/src/db/esquema.ts`, `frontend/src/sync/catalogo.ts` y los cambios del
+- [X] T-210 [US4] Implementar la versión 2 de `BaseLocal` en `frontend/src/db/esquema.ts`, `frontend/src/sync/catalogo.ts` y los cambios del
   formulario en `frontend/src/paginas/tratamiento/`. Pasan las pruebas de T-209. (REQ-91)
 
 **Punto de control H12**: un tratamiento registrado sin conexión con cultivo y plaga del listado llega al servidor con sus códigos.
