@@ -3,12 +3,18 @@
 // Elige de las copias del dispositivo, valida con las reglas compartidas antes de guardar y guarda en local: funciona
 // igual con y sin conexión. La dosis por hectárea no se pide: se calcula (REQ-23). El cultivo de cada parcela y la
 // plaga se eligen de los catálogos del listado guardados en el dispositivo (T-210 de la 008; REQ-91; historia 4).
-import { useCallback, useRef, useState } from "react";
+// Con conexión, al guardar se comprueba el borrador con las reglas de los avisos y, si tiene alguno, se muestran
+// antes con «Corregir» y «Guardar igualmente»; sin conexión, o si la comprobación falla, se guarda igual y los
+// avisos llegan al enviarlo (T-220 de la 008; REQ-80 y REQ-87).
+import { useCallback, useId, useRef, useState } from "react";
+import { llamar, type Esquemas } from "../../api/cliente";
 import { AreaTexto } from "../../componentes/AreaTexto";
+import { AvisoNormativo } from "../../componentes/AvisoNormativo";
 import { Campo } from "../../componentes/Campo";
 import { Enlace } from "../../componentes/Enlace";
 import { Seleccion } from "../../componentes/Seleccion";
 import { useConsulta } from "../../db/consulta";
+import { dejarMensaje } from "../../mensaje";
 import type { OperacionCola } from "../../db/esquema";
 import { hoyEnMadrid } from "../../dominio/fechas";
 import { enEspanol, validarTratamiento } from "../../dominio/validacion";
@@ -50,6 +56,24 @@ const CAMPOS_SIMPLES = [
 const CAMPO_DE_LINEA =
   /^(parcelas|productos)\.([0-9]+)\.(parcelaId|superficieTratada|cultivoEspecie|cultivoVariedad|productoSemilla|codigoCultivo|productoId|cantidad|unidadMedida)$/;
 const OTRA_PLAGA = "Otra: escríbela en «Plaga o problema a controlar»";
+const AVISOS_AL_ENVIARLO = "Guardado en el dispositivo. Los avisos de este tratamiento se mostrarán cuando se envíe.";
+/** Lo que se espera a la comprobación antes de guardar sin ella: guardar no puede depender de una red lenta. */
+const ESPERA_MS = 8000;
+
+/** Avisos del borrador; null si no se han podido comprobar (sin conexión, error o tiempo agotado). */
+async function comprobarAvisos(tratamiento: TratamientoNuevo): Promise<Esquemas["Aviso"][] | null> {
+  if (!navigator.onLine) return null;
+  let reloj: ReturnType<typeof setTimeout> | undefined;
+  const agotado = new Promise<null>((resolver) => {
+    reloj = setTimeout(() => resolver(null), ESPERA_MS);
+  });
+  const resultado = await Promise.race([
+    llamar<Esquemas["ListaAvisos"]>("POST", "/avisos/comprobar", tratamiento),
+    agotado,
+  ]).finally(() => clearTimeout(reloj));
+  const avisos = resultado?.ok ? (resultado.datos as Partial<Esquemas["ListaAvisos"]> | undefined)?.avisos : null;
+  return Array.isArray(avisos) ? avisos : null;
+}
 const FALTA_CULTIVO = "Elige el cultivo del listado.";
 
 function nombreProducto(producto: Pick<Producto, "nombreComercial" | "numeroRegistro">): string {
@@ -97,6 +121,9 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
   );
   const [errores, setErrores] = useState<Errores>(() => porCampo(rechazada?.errores ?? []));
   const [aviso, setAviso] = useState("");
+  // Tratamiento comprobado con avisos, a la espera de «Corregir» o «Guardar igualmente» (REQ-80).
+  const [revision, setRevision] = useState<{ tratamiento: TratamientoNuevo; avisos: Esquemas["Aviso"][] } | null>(null);
+  const idAvisos = useId();
   // Línea de producto para la que se está dando de alta uno nuevo.
   const [altaEn, setAltaEn] = useState<string | null>(null);
   const guardando = useRef(false);
@@ -168,21 +195,53 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
     }
     setAviso("");
     guardando.current = true;
+    // Ya validado: los números son números y no falta ningún dato obligatorio.
+    const tratamiento = {
+      ...datos,
+      id: rechazada?.entidadId ?? crypto.randomUUID(),
+      registradoEn: momentoDelRegistro(rechazada, datos.fecha),
+    } as TratamientoNuevo;
+    const avisos = await comprobarAvisos(tratamiento);
+    if (avisos !== null && avisos.length > 0) {
+      setRevision({ tratamiento, avisos });
+      guardando.current = false;
+      return;
+    }
+    await guardarEnElDispositivo(tratamiento, avisos === null ? AVISOS_AL_ENVIARLO : null);
+  }
+
+  async function guardarEnElDispositivo(tratamiento: TratamientoNuevo, mensaje: string | null) {
+    guardando.current = true;
     try {
-      // Ya validado: los números son números y no falta ningún dato obligatorio.
-      const tratamiento = {
-        ...datos,
-        id: rechazada?.entidadId ?? crypto.randomUUID(),
-        registradoEn: momentoDelRegistro(rechazada, datos.fecha),
-      } as TratamientoNuevo;
       if (rechazada === null) await guardarTratamiento(tratamiento);
       else await corregirTratamiento(rechazada.entidadId, tratamiento);
+      dejarMensaje(mensaje);
       navegar("/");
       // Guardado: no se vuelve a permitir, aunque se pulse otra vez antes de cambiar de página.
     } catch {
+      setRevision(null);
       setAviso("No se ha podido guardar en el dispositivo. Inténtalo de nuevo.");
       guardando.current = false;
     }
+  }
+
+  if (revision !== null) {
+    return (
+      <section aria-labelledby={idAvisos}>
+        <h2 id={idAvisos}>Antes de guardar, revisa estos avisos</h2>
+        <ul>
+          {revision.avisos.map((a, i) => (
+            <AvisoNormativo key={`${a.tipo} ${a.parcelaId ?? ""} ${i}`} aviso={a} />
+          ))}
+        </ul>
+        <button type="button" onClick={() => setRevision(null)}>
+          Corregir
+        </button>
+        <button type="button" onClick={() => void guardarEnElDispositivo(revision.tratamiento, null)}>
+          Guardar igualmente
+        </button>
+      </section>
+    );
   }
 
   const generales = Object.entries(errores).filter(([campo]) => !tieneCampo(campo, valores));

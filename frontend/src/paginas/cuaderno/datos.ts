@@ -25,6 +25,8 @@ export interface DatosCuaderno {
   productos: Map<string, Esquemas["Producto"]>;
   /** Motivos por los que un tratamiento hay que corregirlo o descartarlo, por su id. */
   motivos: Map<string, ErrorOperacion[]>;
+  /** Tratamientos cuya eficacia completada se ha rechazado: solo se puede descartar ese cambio (REQ-93). */
+  eficaciaRechazada: Set<string>;
   productosRechazados: ProductoRechazado[];
 }
 
@@ -34,10 +36,16 @@ function masRecienteAntes(a: TratamientoCuaderno, b: TratamientoCuaderno): numbe
   return Date.parse(b.registradoEn) - Date.parse(a.registradoEn);
 }
 
-/** Motivos de los tratamientos rechazados y de los que esperan a un producto rechazado (R16). */
+/**
+ * Motivos de los tratamientos rechazados, de los que esperan a un producto rechazado (R16) y de la eficacia
+ * completada que se ha rechazado (REQ-93 de la 008).
+ */
 function motivosDe(operaciones: OperacionCola[]): Map<string, ErrorOperacion[]> {
   const motivos = new Map<string, ErrorOperacion[]>();
   for (const operacion of operaciones) {
+    if (operacion.tipo === "corregir_tratamiento" && operacion.estado === "rechazada") {
+      motivos.set(operacion.entidadId, operacion.errores);
+    }
     if (operacion.tipo !== "crear_tratamiento") continue;
     if (operacion.estado === "rechazada") motivos.set(operacion.entidadId, operacion.errores);
     const esperados = productosQueEspera(operacion, operaciones).map((o) => {
@@ -71,6 +79,9 @@ export async function leerCuaderno(): Promise<DatosCuaderno> {
     equipos,
     productos,
     motivos: motivosDe(operaciones),
+    eficaciaRechazada: new Set(
+      operaciones.filter((o) => o.tipo === "corregir_tratamiento" && o.estado === "rechazada").map((o) => o.entidadId),
+    ),
     productosRechazados: operaciones
       .filter((o) => o.tipo === "crear_producto" && o.estado === "rechazada")
       .map((o) => ({ producto: o.cuerpo as ProductoNuevo, errores: o.errores })),
