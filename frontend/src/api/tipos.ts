@@ -507,10 +507,103 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/avisos/comprobar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Comprobar un borrador sin guardarlo (REQ-80 a REQ-86; R84)
+         * @description Mismos datos que POST /tratamientos (el id y registradoEn son opcionales). No guarda nada ni cuenta para el límite. Lo usan el formulario al pulsar «Guardar» y la 006.
+         */
+        post: operations["comprobar_borrador_avisos_comprobar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tratamientos/{id}/avisos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Avisos de un tratamiento guardado (REQ-80, REQ-87) */
+        get: operations["avisos_de_tratamiento_tratamientos__id__avisos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/avisos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Avisos abiertos de la explotación, por tratamiento (REQ-80) */
+        get: operations["avisos_de_la_explotacion_avisos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Aviso */
+        Aviso: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "falta_eficacia" | "eficacia_vencida" | "producto_no_figura" | "producto_cancelado" | "producto_caducado" | "faltan_datos_listado" | "cultivo_no_autorizado" | "plaga_no_autorizada" | "dosis_superior" | "intervalo_menor";
+            /**
+             * Gravedad
+             * @enum {string}
+             */
+            gravedad: "falta" | "posible_incumplimiento";
+            /** Parcelaid */
+            parcelaId?: string | null;
+            /** Mensaje */
+            mensaje: string;
+            /** Quehacer */
+            queHacer: string;
+            /**
+             * Fechalistado
+             * @description Fecha del listado con que se calculó; null en los de la eficacia
+             */
+            fechaListado?: string | null;
+            /** Fuentes */
+            fuentes: (components["schemas"]["FuenteUso"] | components["schemas"]["FuenteNorma"])[];
+        };
+        /** AvisosTratamiento */
+        AvisosTratamiento: {
+            /**
+             * Tratamientoid
+             * Format: uuid
+             */
+            tratamientoId: string;
+            /**
+             * Avisos
+             * @description Solo de reglas (REQ-80)
+             */
+            avisos: components["schemas"]["Aviso"][];
+        };
         /** Bloque */
         Bloque: {
             /** Texto */
@@ -520,6 +613,49 @@ export interface components {
              * @description Posiciones en `citas`
              */
             citas: number[];
+        };
+        /**
+         * Borrador
+         * @description Datos de POST /tratamientos sin guardar: el id y registradoEn son opcionales (R84).
+         */
+        Borrador: {
+            /**
+             * Fecha
+             * Format: date
+             * @description ≤ hoy (REQ-04)
+             */
+            fecha: string;
+            /** Problema */
+            problema: string;
+            /**
+             * Codigoplaga
+             * @description Código del catálogo de plagas; null si es «otra» (REQ-91)
+             */
+            codigoPlaga?: string | null;
+            /**
+             * Aplicadorid
+             * Format: uuid
+             */
+            aplicadorId: string;
+            /** Asesorid */
+            asesorId?: string | null;
+            /**
+             * Equipoid
+             * Format: uuid
+             */
+            equipoId: string;
+            /** Parcelas */
+            parcelas: components["schemas"]["ParcelaTratadaNueva"][];
+            /** Productos */
+            productos: components["schemas"]["ProductoAplicadoNuevo"][];
+            /** Eficacia */
+            eficacia?: ("buena" | "regular" | "mala") | null;
+            /** Observaciones */
+            observaciones?: string | null;
+            /** Id */
+            id?: string | null;
+            /** Registradoen */
+            registradoEn?: string | null;
         };
         /** Cita */
         Cita: {
@@ -662,6 +798,59 @@ export interface components {
             /** Segundosrestantes */
             segundosRestantes: number;
         };
+        /**
+         * FuenteNorma
+         * @description Fragmento literal de la norma del corpus, como una cita de la 002 (REQ-87).
+         */
+        FuenteNorma: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "norma";
+            cita: components["schemas"]["Cita"];
+        };
+        /**
+         * FuenteUso
+         * @description Datos del producto en el listado y, si el aviso es de un uso, la fila literal (REQ-87).
+         */
+        FuenteUso: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "uso";
+            /** Numeroregistro */
+            numeroRegistro: string;
+            /** Producto */
+            producto: string;
+            /** Estado */
+            estado: string;
+            /**
+             * Fechalistado
+             * Format: date
+             */
+            fechaListado: string;
+            /** Cultivo */
+            cultivo?: string | null;
+            /** Plaga */
+            plaga?: string | null;
+            /** Dosismin */
+            dosisMin?: number | null;
+            /** Dosismax */
+            dosisMax?: number | null;
+            /** Unidaddosis */
+            unidadDosis?: string | null;
+            /** Aplicaciones */
+            aplicaciones?: string | null;
+            /** Intervalo */
+            intervalo?: string | null;
+            /**
+             * Condicionamiento
+             * @description Literal
+             */
+            condicionamiento?: string | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -687,6 +876,11 @@ export interface components {
              * Format: date-time
              */
             disponibleEn: string;
+        };
+        /** ListaAvisos */
+        ListaAvisos: {
+            /** Avisos */
+            avisos: components["schemas"]["Aviso"][];
         };
         /**
          * Mensaje
@@ -2557,6 +2751,99 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+        };
+    };
+    comprobar_borrador_avisos_comprobar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Borrador"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListaAvisos"];
+                };
+            };
+            /** @description Datos no válidos */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorValidacion"];
+                };
+            };
+        };
+    };
+    avisos_de_tratamiento_tratamientos__id__avisos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvisosTratamiento"];
+                };
+            };
+            /** @description No existe en la explotación del usuario */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    avisos_de_la_explotacion_avisos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvisosTratamiento"][];
                 };
             };
         };

@@ -16,7 +16,12 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
 from cuaderno.servicios.productos_autorizados import importar, leer_listado
-from tests.conftest import CULTIVO_VID, PLAGA_MILDIU_VID, PLAGA_POLILLA_RACIMO
+from tests.conftest import (
+    CULTIVO_VID,
+    CULTIVO_VID_VINIFICACION,
+    PLAGA_MILDIU_VID,
+    PLAGA_POLILLA_RACIMO,
+)
 from tests.integration.test_carga_corpus import _insertar_fragmento, _insertar_norma
 from tests.integration.test_parcelas import entrar, errores_de
 from tests.integration.test_registrar_tratamiento import (
@@ -49,6 +54,15 @@ USO_MILDIU = {
     "SistemaCultivo": "",
 }
 
+# Solo en la vid de vinificación, que no cubre la «Vid» de los tratamientos de prueba; además
+# deja la polilla en el catálogo, que la importación sustituye por las plagas de los usos.
+USO_POLILLA = USO_MILDIU | {
+    "CodigoCultivo": CULTIVO_VID_VINIFICACION,
+    "Cultivo": "Vid de vinificación",
+    "CodigoAgente": PLAGA_POLILLA_RACIMO,
+    "Agente": "Polilla del racimo, Lobesia botrana",
+}
+
 
 def _producto_listado(**datos: Any) -> dict[str, Any]:
     return {
@@ -63,12 +77,13 @@ def _producto_listado(**datos: Any) -> dict[str, Any]:
             "Condicionamiento": "",
         }
         | datos,
-        "USOS": [USO_MILDIU],
+        "USOS": [USO_MILDIU, USO_POLILLA],
     }
 
 
 def importar_listado(bd: Engine, tmp_path: Path, fecha: date = FECHA_LISTADO, **datos: Any) -> None:
-    """Importa un listado con el ES-00123 autorizado en vid contra el mildiu (2 kg/ha, 10 días)."""
+    """Importa un listado con el ES-00123 autorizado en vid contra el mildiu (2 kg/ha, 10 días)
+    y en vid de vinificación contra la polilla."""
     ruta = tmp_path / f"listado-{fecha.isoformat()}.json"
     ruta.write_text(json.dumps({"Productos": [_producto_listado(**datos)]}), encoding="utf-8")
     importar(bd, leer_listado(ruta), fecha)

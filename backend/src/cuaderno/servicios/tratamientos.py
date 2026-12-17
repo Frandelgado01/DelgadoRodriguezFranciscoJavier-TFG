@@ -121,6 +121,25 @@ def _errores_del_listado(s: Session, datos: DatosTratamiento) -> list[ErrorRegla
     return errores
 
 
+def validar_borrador(
+    s: Session, datos: DatosTratamiento, explotacion_id: uuid.UUID, ahora: datetime
+) -> None:
+    """Las comprobaciones del registro salvo las del guardado, para comprobar un borrador sin
+    guardarlo (R84 de la 008); lanza DatosNoValidos con todos los errores."""
+    parcelas = _de_la_explotacion(
+        s, modelos.Parcela, [p.parcela_id for p in datos.parcelas], explotacion_id
+    )
+    errores = validar_tratamiento(
+        datos.model_dump(mode="json", by_alias=True),
+        hoy=ahora.astimezone(ZONA_HORARIA).date(),
+        superficies={str(id_): p.superficie for id_, p in parcelas.items()},
+    )
+    errores += _errores_de_la_base(s, datos, explotacion_id, parcelas)
+    errores += _errores_del_listado(s, datos)
+    if errores:
+        raise DatosNoValidos(errores)
+
+
 def _errores_de_registro(
     registrado_en: datetime, fecha_registro: date, fecha: date, ahora: datetime
 ) -> list[ErrorRegla]:

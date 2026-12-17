@@ -1911,10 +1911,259 @@
           }
         ]
       }
+    },
+    "/avisos/comprobar": {
+      "post": {
+        "tags": [
+          "avisos"
+        ],
+        "summary": "Comprobar un borrador sin guardarlo (REQ-80 a REQ-86; R84)",
+        "description": "Mismos datos que POST /tratamientos (el id y registradoEn son opcionales). No guarda nada ni cuenta para el límite. Lo usan el formulario al pulsar «Guardar» y la 006.",
+        "operationId": "comprobar_borrador_avisos_comprobar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Borrador"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListaAvisos"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos no válidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidacion"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ]
+      }
+    },
+    "/tratamientos/{id}/avisos": {
+      "get": {
+        "tags": [
+          "avisos"
+        ],
+        "summary": "Avisos de un tratamiento guardado (REQ-80, REQ-87)",
+        "operationId": "avisos_de_tratamiento_tratamientos__id__avisos_get",
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvisosTratamiento"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe en la explotación del usuario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/avisos": {
+      "get": {
+        "tags": [
+          "avisos"
+        ],
+        "summary": "Avisos abiertos de la explotación, por tratamiento (REQ-80)",
+        "operationId": "avisos_de_la_explotacion_avisos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AvisosTratamiento"
+                  },
+                  "type": "array",
+                  "title": "Response Avisos De La Explotacion Avisos Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ]
+      }
     }
   },
   "components": {
     "schemas": {
+      "Aviso": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "falta_eficacia",
+              "eficacia_vencida",
+              "producto_no_figura",
+              "producto_cancelado",
+              "producto_caducado",
+              "faltan_datos_listado",
+              "cultivo_no_autorizado",
+              "plaga_no_autorizada",
+              "dosis_superior",
+              "intervalo_menor"
+            ],
+            "title": "Tipo"
+          },
+          "gravedad": {
+            "type": "string",
+            "enum": [
+              "falta",
+              "posible_incumplimiento"
+            ],
+            "title": "Gravedad"
+          },
+          "parcelaId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parcelaid"
+          },
+          "mensaje": {
+            "type": "string",
+            "title": "Mensaje"
+          },
+          "queHacer": {
+            "type": "string",
+            "title": "Quehacer"
+          },
+          "fechaListado": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fechalistado",
+            "description": "Fecha del listado con que se calculó; null en los de la eficacia"
+          },
+          "fuentes": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/FuenteUso"
+                },
+                {
+                  "$ref": "#/components/schemas/FuenteNorma"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "tipo",
+                "mapping": {
+                  "norma": "#/components/schemas/FuenteNorma",
+                  "uso": "#/components/schemas/FuenteUso"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Fuentes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "gravedad",
+          "mensaje",
+          "queHacer",
+          "fuentes"
+        ],
+        "title": "Aviso"
+      },
+      "AvisosTratamiento": {
+        "properties": {
+          "tratamientoId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Tratamientoid"
+          },
+          "avisos": {
+            "items": {
+              "$ref": "#/components/schemas/Aviso"
+            },
+            "type": "array",
+            "title": "Avisos",
+            "description": "Solo de reglas (REQ-80)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tratamientoId",
+          "avisos"
+        ],
+        "title": "AvisosTratamiento"
+      },
       "Bloque": {
         "properties": {
           "texto": {
@@ -1936,6 +2185,136 @@
           "citas"
         ],
         "title": "Bloque"
+      },
+      "Borrador": {
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha",
+            "description": "≤ hoy (REQ-04)"
+          },
+          "problema": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Problema"
+          },
+          "codigoPlaga": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigoplaga",
+            "description": "Código del catálogo de plagas; null si es «otra» (REQ-91)"
+          },
+          "aplicadorId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Aplicadorid"
+          },
+          "asesorId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asesorid"
+          },
+          "equipoId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Equipoid"
+          },
+          "parcelas": {
+            "items": {
+              "$ref": "#/components/schemas/ParcelaTratadaNueva"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Parcelas"
+          },
+          "productos": {
+            "items": {
+              "$ref": "#/components/schemas/ProductoAplicadoNuevo"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Productos"
+          },
+          "eficacia": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "buena",
+                  "regular",
+                  "mala"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eficacia"
+          },
+          "observaciones": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observaciones"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "registradoEn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registradoen"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha",
+          "problema",
+          "aplicadorId",
+          "equipoId",
+          "parcelas",
+          "productos"
+        ],
+        "title": "Borrador",
+        "description": "Datos de POST /tratamientos sin guardar: el id y registradoEn son opcionales (R84)."
       },
       "Cita": {
         "properties": {
@@ -2256,6 +2635,150 @@
         "title": "EsperaAcceso",
         "description": "Respuesta 429 del inicio de sesión (REQ-22)."
       },
+      "FuenteNorma": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "const": "norma",
+            "title": "Tipo",
+            "default": "norma"
+          },
+          "cita": {
+            "$ref": "#/components/schemas/Cita"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cita"
+        ],
+        "title": "FuenteNorma",
+        "description": "Fragmento literal de la norma del corpus, como una cita de la 002 (REQ-87)."
+      },
+      "FuenteUso": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "const": "uso",
+            "title": "Tipo",
+            "default": "uso"
+          },
+          "numeroRegistro": {
+            "type": "string",
+            "title": "Numeroregistro"
+          },
+          "producto": {
+            "type": "string",
+            "title": "Producto"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          },
+          "fechaListado": {
+            "type": "string",
+            "format": "date",
+            "title": "Fechalistado"
+          },
+          "cultivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cultivo"
+          },
+          "plaga": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plaga"
+          },
+          "dosisMin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dosismin"
+          },
+          "dosisMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dosismax"
+          },
+          "unidadDosis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidaddosis"
+          },
+          "aplicaciones": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aplicaciones"
+          },
+          "intervalo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intervalo"
+          },
+          "condicionamiento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condicionamiento",
+            "description": "Literal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "numeroRegistro",
+          "producto",
+          "estado",
+          "fechaListado"
+        ],
+        "title": "FuenteUso",
+        "description": "Datos del producto en el listado y, si el aviso es de un uso, la fila literal (REQ-87)."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -2307,6 +2830,22 @@
           "disponibleEn"
         ],
         "title": "LimiteAlcanzado"
+      },
+      "ListaAvisos": {
+        "properties": {
+          "avisos": {
+            "items": {
+              "$ref": "#/components/schemas/Aviso"
+            },
+            "type": "array",
+            "title": "Avisos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "avisos"
+        ],
+        "title": "ListaAvisos"
       },
       "Mensaje": {
         "properties": {
