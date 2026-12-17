@@ -1,7 +1,7 @@
 """Pruebas del plazo de un mes del aviso de eficacia (T-211; REQ-81; research R89).
 
-El plazo se computa de fecha a fecha y, si el día no existe en el mes siguiente, vence el último día de ese mes
-(REQ-07 de la 001; Código Civil, art. 5.1).
+El plazo se computa de fecha a fecha y, si el día no existe en el mes siguiente, vence el último
+día de ese mes (REQ-07 de la 001; Código Civil, art. 5.1).
 """
 
 from datetime import date
@@ -24,5 +24,5 @@ from cuaderno.avisos.plazo import vencimiento_eficacia
     ],
 )
 def test_req81_vence_un_mes_despues_de_fecha_a_fecha(fecha: date, vence: date) -> None:
-    """REQ-81: de fecha a fecha; el último día del mes si el día no existe (también al cambiar de año)."""
+    """REQ-81: de fecha a fecha; el último día del mes si el día no existe, también en enero."""
     assert vencimiento_eficacia(fecha) == vence
