@@ -357,7 +357,10 @@ def test_req91_un_codigo_que_deja_de_aparecer_sale_del_catalogo(
     Que se conserve si un tratamiento lo usa se prueba con las columnas de T-205.
     """
     datos = _datos_muestra()
-    quitado = next(p for p in datos["Productos"] if p["DATOSPRODUCTO"]["Num_Registro"] == "11312")
+    # ES-01124 ACTLET F tiene dos cultivos que no están en ningún otro producto de la muestra.
+    quitado = next(
+        p for p in datos["Productos"] if p["DATOSPRODUCTO"]["Num_Registro"] == "ES-01124"
+    )
     datos["Productos"].remove(quitado)
     resto = {u["CodigoCultivo"] for p in datos["Productos"] for u in p.get("USOS", [])}
     solo_suyos = {u["CodigoCultivo"] for u in quitado["USOS"]} - resto

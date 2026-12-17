@@ -47,7 +47,7 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
   `dosis_max` (NUMERIC(12,4), NULL), `unidad_dosis`, `aplicaciones` e `intervalo` literales, `intervalo_min_dias` (SMALLINT, NULL, CHECK > 0) y
   `fecha_cancelacion`; la fecha del listado se guarda como en la 002 (R91); se crean `cultivo_listado` y `plaga_listado` con los códigos de los usos; un código que deja de aparecer y está en un
   tratamiento se conserva; importar dos veces no duplica. (REQ-82, REQ-83, REQ-84, REQ-85, REQ-91; R81)
-- [ ] T-202 [US4] Implementar `avisos/listado.py`, la migración de las columnas y tablas de T-201 (incluido el índice (`numero_registro`,
+- [X] T-202 [US4] Implementar `avisos/listado.py`, la migración de las columnas y tablas de T-201 (incluido el índice (`numero_registro`,
   `codigo_cultivo`, `codigo_plaga`) y el cambio de nombre de `agente` a `plaga`) y ampliar `scripts/importar_productos.py`. Pasan las pruebas
   de T-201. (REQ-82 a REQ-85, REQ-91; R81)
 - [ ] T-203 [P] [US4] Escribir las pruebas (deben fallar) de la jerarquía en `backend/tests/unit/test_codigos.py`: «Vid»
