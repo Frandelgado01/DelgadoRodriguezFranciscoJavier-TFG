@@ -8,5 +8,6 @@ def test_req80_operaciones_de_los_avisos_cumplen_el_contrato() -> None:
         ("POST", "/avisos/comprobar"),
         ("GET", "/tratamientos/{id}/avisos"),
         ("GET", "/avisos"),
+        ("PATCH", "/tratamientos/{id}"),  # completar la eficacia (T-217; REQ-93)
     ]
     assert comprobar_operaciones(openapi_generado(), operaciones, funcionalidad="008") == []
