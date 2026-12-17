@@ -15,7 +15,7 @@ tratamientos:
 - id: C01
   caso: 'AMPEXIO en vid de vinificación contra el mildiu a la dosis máxima (0,5 kg/ha): el uso para «Vid» cubre la vid de
     vinificación y la dosis igual a la máxima no la supera.'
-  revisada: false
+  revisada: true
   fecha: '2026-06-10'
   eficacia: buena
   plaga: 8.48.5.3
@@ -33,7 +33,7 @@ tratamientos:
 - id: C02
   caso: 'AMPEXIO con otro tratamiento del mismo producto en la parcela justo a 8 días, que es el intervalo del uso («8»):
     no es menor.'
-  revisada: false
+  revisada: true
   fecha: '2026-06-18'
   eficacia: buena
   plaga: 8.48.5.3
@@ -56,7 +56,7 @@ tratamientos:
 - id: C03
   caso: 'HIDRÓXIDO 50WP VALLÉS en olivo contra el repilo: su dosis está en «%», que no se compara (REQ-84), y el tratamiento
     anterior está a 30 días, más que el intervalo de 18.'
-  revisada: false
+  revisada: true
   fecha: '2026-11-05'
   eficacia: buena
   plaga: 8.83.1.4
@@ -79,7 +79,7 @@ tratamientos:
 - id: C04
   caso: 'TRIUMPH el día antes de su cancelación (01/06/2026) en manzano para reducir el russeting: aún no estaba cancelado
     y su dosis en g/Hl no se compara.'
-  revisada: false
+  revisada: true
   fecha: '2026-05-31'
   eficacia: buena
   plaga: '12.29'
@@ -97,7 +97,7 @@ tratamientos:
 - id: C05
   caso: 'ACTLET F en vid de vinificación contra el mildiu (2 kg/ha) con otro tratamiento a 3 días: su intervalo es «-», que
     no es un número de días, así que no se compara (REQ-85).'
-  revisada: false
+  revisada: true
   fecha: '2026-05-20'
   eficacia: buena
   plaga: 8.48.5.3
@@ -119,7 +119,7 @@ tratamientos:
   esperados: []
 - id: C06
   caso: 'BRITEX TI el mismo día de su fecha de caducidad en el listado (31/12/2024): no es anterior al tratamiento.'
-  revisada: false
+  revisada: true
   fecha: '2024-12-31'
   eficacia: buena
   plaga: '8.4'
@@ -137,7 +137,7 @@ tratamientos:
 - id: C07
   caso: 'AMPEXIO anotado en litros cuando la dosis del uso está en kg/ha: unidades distintas, no se compara (REQ-84), aunque
     el número sea mayor.'
-  revisada: false
+  revisada: true
   fecha: '2026-06-12'
   eficacia: buena
   plaga: 8.48.5.3
@@ -157,7 +157,7 @@ tratamientos:
     que es general y contiene ese código, así que lo cubre (REQ-83). 9.9.2 es el único código concreto de bacteriosis que
     hay en la muestra copiada del listado: los de las bacteriosis del tomate (por ejemplo, Xanthomonas vesicatoria) figuran
     en el listado, pero su código no está en el equipo. Dosis de 2 kg/ha, por debajo de la máxima (2,5).'
-  revisada: false
+  revisada: true
   fecha: '2026-07-10'
   eficacia: buena
   plaga: 9.9.2
@@ -174,7 +174,7 @@ tratamientos:
   esperados: []
 - id: E01
   caso: Sin la eficacia, a más de dos semanas de que venza el plazo de un mes (01/01/2027).
-  revisada: false
+  revisada: true
   fecha: '2026-12-01'
   eficacia: null
   plaga: 8.83.1.4
@@ -192,7 +192,7 @@ tratamientos:
   - tipo: falta_eficacia
 - id: E02
   caso: 'Sin la eficacia, el último día del plazo (vence hoy, 17/12/2026): todavía no ha vencido.'
-  revisada: false
+  revisada: true
   fecha: '2026-11-17'
   eficacia: null
   plaga: 8.83.1.4
@@ -210,7 +210,7 @@ tratamientos:
   - tipo: falta_eficacia
 - id: E03
   caso: Sin la eficacia, un día después de vencer el plazo (venció el 16/12/2026).
-  revisada: false
+  revisada: true
   fecha: '2026-11-16'
   eficacia: null
   plaga: 8.83.1.4
@@ -228,7 +228,7 @@ tratamientos:
   - tipo: eficacia_vencida
 - id: E04
   caso: 'Sin la eficacia, tratamiento del 31/10/2026: el plazo vence el 30/11/2026 (noviembre no tiene día 31) y ya ha vencido.'
-  revisada: false
+  revisada: true
   fecha: '2026-10-31'
   eficacia: null
   plaga: 8.83.1.4
@@ -247,7 +247,7 @@ tratamientos:
 - id: N01
   caso: 'Número de registro mal escrito («ES-0288», con un cero menos que el de AMPEXIO): no figura en el listado. Ese formato,
     con cuatro cifras, no existe en el listado.'
-  revisada: false
+  revisada: true
   fecha: '2026-06-10'
   eficacia: buena
   plaga: 8.48.5.3
@@ -265,7 +265,7 @@ tratamientos:
   - tipo: producto_no_figura
 - id: N02
   caso: 'Número de registro mal escrito («ES-1124», sin el cero de ACTLET F): no figura en el listado.'
-  revisada: false
+  revisada: true
   fecha: '2026-05-20'
   eficacia: buena
   plaga: 8.48.5.3
@@ -283,7 +283,7 @@ tratamientos:
   - tipo: producto_no_figura
 - id: K01
   caso: TRIUMPH dos semanas después de su fecha de cancelación en el listado (01/06/2026).
-  revisada: false
+  revisada: true
   fecha: '2026-06-15'
   eficacia: buena
   plaga: '12.29'
@@ -301,7 +301,7 @@ tratamientos:
   - tipo: producto_cancelado
 - id: K02
   caso: 'TRIUMPH el mismo día de su cancelación: ya figura como cancelado en la fecha del tratamiento.'
-  revisada: false
+  revisada: true
   fecha: '2026-06-01'
   eficacia: buena
   plaga: '12.29'
@@ -320,7 +320,7 @@ tratamientos:
 - id: D01
   caso: 'BRITEX TI figura como «Vigente» pero con fecha de caducidad 31/12/2024, anterior al tratamiento: se avisa sin afirmar
     que esté caducado (puede estar en renovación).'
-  revisada: false
+  revisada: true
   fecha: '2026-11-02'
   eficacia: buena
   plaga: '8.4'
@@ -338,7 +338,7 @@ tratamientos:
   - tipo: producto_caducado
 - id: D02
   caso: BRITEX TI el día siguiente a su fecha de caducidad en el listado.
-  revisada: false
+  revisada: true
   fecha: '2025-01-01'
   eficacia: buena
   plaga: '8.4'
@@ -357,7 +357,7 @@ tratamientos:
 - id: U01
   caso: 'ACTLET F en «Vid» (el cultivo general): el listado solo lo autoriza en vid de mesa y vid de vinificación, y un uso
     concreto no cubre el general.'
-  revisada: false
+  revisada: true
   fecha: '2026-05-20'
   eficacia: buena
   plaga: 8.48.5.3
@@ -376,7 +376,7 @@ tratamientos:
     parcela: P1
 - id: U02
   caso: 'AMPEXIO en dos parcelas, una de vid de vinificación y otra de olivo: solo la de olivo no está autorizada.'
-  revisada: false
+  revisada: true
   fecha: '2026-06-10'
   eficacia: buena
   plaga: 8.48.5.3
@@ -398,7 +398,7 @@ tratamientos:
     parcela: P2
 - id: U03
   caso: POTTOK figura en el listado como «Vigente» pero sin ningún uso autorizado.
-  revisada: false
+  revisada: true
   fecha: '2026-11-05'
   eficacia: buena
   plaga: 8.83.1.4
@@ -417,7 +417,7 @@ tratamientos:
     parcela: P1
 - id: P01
   caso: 'AMPEXIO en vid contra la polilla del racimo: en vid solo está autorizado contra el mildiu.'
-  revisada: false
+  revisada: true
   fecha: '2026-06-10'
   eficacia: buena
   plaga: 6.2.4.22.14
@@ -437,7 +437,7 @@ tratamientos:
 - id: P02
   caso: 'HIDRÓXIDO 50WP VALLÉS en olivo contra royas: está autorizado contra royas en otros cultivos (coníferas, frondosas…),
     pero en olivo solo contra el repilo y la tuberculosis.'
-  revisada: false
+  revisada: true
   fecha: '2026-11-05'
   eficacia: buena
   plaga: '8.62'
@@ -456,7 +456,7 @@ tratamientos:
     parcela: P1
 - id: S01
   caso: 'AMPEXIO a 0,75 kg/ha (1,5 kg en 2 ha) en vid de vinificación: la máxima del uso es 0,5 kg/ha.'
-  revisada: false
+  revisada: true
   fecha: '2026-06-10'
   eficacia: buena
   plaga: 8.48.5.3
@@ -474,7 +474,7 @@ tratamientos:
   - tipo: dosis_superior
 - id: S02
   caso: 'HIDRO 40 WG a 3 kg/ha (12 kg en 4 ha) en olivo contra el repilo: la máxima del uso es 2,5 kg/ha.'
-  revisada: false
+  revisada: true
   fecha: '2026-11-05'
   eficacia: buena
   plaga: 8.83.1.4
@@ -492,7 +492,7 @@ tratamientos:
   - tipo: dosis_superior
 - id: I01
   caso: 'AMPEXIO en la misma parcela 5 días después de otro tratamiento con AMPEXIO: el intervalo del uso es de 8 días.'
-  revisada: false
+  revisada: true
   fecha: '2026-06-15'
   eficacia: buena
   plaga: 8.48.5.3
@@ -517,7 +517,7 @@ tratamientos:
 - id: I02
   caso: 'HIDRÓXIDO 50WP VALLÉS en olivo con otro tratamiento del mismo producto 10 días después, registrado antes que este:
     el intervalo es de 18 días y cuenta también hacia delante.'
-  revisada: false
+  revisada: true
   fecha: '2026-10-01'
   eficacia: buena
   plaga: 8.83.1.4
@@ -542,7 +542,7 @@ tratamientos:
 - id: I03
   caso: 'HIDRO 40 WG en tomate contra el mildiu con otro tratamiento del mismo producto 5 días antes: el intervalo del uso
     es «7-14» días y se toma el menor (7), así que 5 es menor (REQ-85). Dosis de 2 kg/ha, por debajo de la máxima (2,5).'
-  revisada: false
+  revisada: true
   fecha: '2026-07-10'
   eficacia: buena
   plaga: 8.48.4.5
