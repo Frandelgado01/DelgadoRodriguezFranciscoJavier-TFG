@@ -70,7 +70,34 @@ describe("esquema local (Dexie)", () => {
         autoincremento: false,
         indices: [],
       },
+      // Última respuesta de GET /avisos, por tratamiento, para verlos sin conexión (T-221; REQ-80; data-model de la 008).
+      avisos: { clave: "tratamientoId", autoincremento: false, indices: [] },
     });
+  });
+
+  it("REQ-80: al pasar a la versión 3 conserva los catálogos de la versión 2", async () => {
+    contador += 1;
+    const nombre = `cuaderno-prueba-${contador}`;
+    const anterior = new Dexie(nombre);
+    anterior.version(2).stores({
+      parcelas: "id, estado",
+      personas: "id, estado",
+      equipos: "id, estado",
+      productos: "id, estado",
+      tratamientos: "id, fecha, estadoSincronizacion, *parcelaIds, *productoIds",
+      cola: "++orden, &idOperacion, entidadId, estado",
+      meta: "clave",
+      cultivosListado: "codigo",
+      plagasListado: "codigo",
+      productosListado: "numeroRegistro",
+      usosExplotacion: "[numeroRegistro+codigoCultivo+codigoPlaga]",
+    });
+    await anterior.table("cultivosListado").put({ codigo: "0101020700000000", nombre: "Vid" });
+    anterior.close();
+
+    base = new BaseLocal(nombre);
+    expect(await base.cultivosListado.toArray()).toEqual([{ codigo: "0101020700000000", nombre: "Vid" }]);
+    expect(await base.avisos.count()).toBe(0);
   });
 
   it("REQ-91: al pasar a la versión 2 conserva los datos de la versión 1", async () => {

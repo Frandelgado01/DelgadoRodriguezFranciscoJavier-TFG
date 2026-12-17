@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // Pruebas de componentes del cuaderno (T-42 y T-77; REQ-01, REQ-06 y REQ-23, escenarios 6, 7, 9 y 10; research R15
-// y R16), y completar la eficacia desde el detalle (T-219; REQ-93 de la 008).
+// y R16), completar la eficacia desde el detalle (T-219; REQ-93 de la 008) y los avisos de cada tratamiento con su
+// fuente (T-221; REQ-80 y REQ-87 de la 008).
 import "fake-indexeddb/auto";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -425,6 +426,156 @@ describe("completar la eficacia desde el detalle (REQ-93; historia 1, escenarios
 
     await waitFor(async () => expect(await base.cola.count()).toBe(0));
     expect(await base.tratamientos.get(t.id)).toMatchObject({ eficacia: null, estadoSincronizacion: "sincronizado" });
+  });
+});
+
+describe("avisos del cuaderno (REQ-80, REQ-87; historia 1, escenario 11; historia 2, escenarios 1, 2 y 7)", () => {
+  const INFORMATIVO =
+    "Este aviso es informativo y no es asesoramiento vinculante. Ante cualquier duda, prevalecen la etiqueta del " +
+    "producto y el listado oficial.";
+  const TEXTO_16 =
+    "3. Cada explotación agraria mantendrá actualizado el registro de tratamientos fitosanitarios.\nSe conservará tres años.";
+  const CITA = {
+    norma: "RD 1311/2012",
+    unidad: "artículo 16",
+    apartado: "3",
+    extracto: "Cada explotación agraria mantendrá actualizado el registro de tratamientos fitosanitarios",
+    texto: TEXTO_16,
+    fechaActualizacion: "2025-12-19",
+    organismo: "Agencia Estatal Boletín Oficial del Estado",
+    urlOficial: "https://www.boe.es/buscar/act.php?id=BOE-A-2012-11605",
+  };
+  const DOSIS = {
+    tipo: "dosis_superior",
+    gravedad: "posible_incumplimiento",
+    parcelaId: null,
+    mensaje: "La dosis de «NORDOX 75 WG» (nº ES-00123) es de 3 kg/ha, mayor que la máxima autorizada (2 kg/ha).",
+    queHacer: "Revisa la etiqueta del producto o consulta a tu asesor.",
+    fechaListado: "2026-11-23",
+    numeroRegistro: "ES-00123",
+    fuentes: [
+      {
+        tipo: "uso",
+        numeroRegistro: "ES-00123",
+        producto: "NORDOX 75 WG",
+        estado: "Vigente",
+        fechaListado: "2026-11-23",
+        cultivo: "Vid",
+        plaga: "Mildiu",
+        dosisMin: 1.5,
+        dosisMax: 2,
+        unidadDosis: "Kg/ha",
+        aplicaciones: "3",
+        intervalo: "10 días",
+        condicionamiento: "No aplicar con temperaturas superiores a 30 ºC.",
+      },
+    ],
+  };
+  const EFICACIA = {
+    tipo: "falta_eficacia",
+    gravedad: "falta",
+    parcelaId: null,
+    mensaje: "Falta anotar la eficacia de este tratamiento. El plazo para hacerlo vence el 15/04/2026.",
+    queHacer: "Anota si el tratamiento fue eficaz desde su detalle.",
+    fechaListado: null,
+    fuentes: [{ tipo: "norma", cita: CITA }],
+  };
+  const INTERVALO = {
+    ...DOSIS,
+    tipo: "intervalo_menor",
+    mensaje:
+      "Entre dos aplicaciones de «NORDOX 75 WG» (nº ES-00123) en la parcela 1 han pasado 4 días; el mínimo es 10.",
+    queHacer: "Espera el intervalo indicado en la etiqueta antes de volver a aplicarlo.",
+  };
+  const AL_ENVIARLO = "Los avisos de este tratamiento se mostrarán cuando se envíe.";
+
+  /** Tres tratamientos enviados: con dos avisos, con uno y sin ninguno. */
+  async function conAvisos() {
+    const mildiu = await poner(tratamiento(), "sincronizado");
+    const oidio = await poner(tratamiento({ problema: "Oídio", fecha: "2026-03-14" }), "sincronizado");
+    await poner(tratamiento({ problema: "Polilla", fecha: "2026-03-13" }), "sincronizado");
+    await base.avisos.bulkPut([
+      { tratamientoId: mildiu.id, avisos: [DOSIS, EFICACIA] },
+      { tratamientoId: oidio.id, avisos: [INTERVALO] },
+    ]);
+    render(<Cuaderno />);
+    await screen.findByText("15/03/2026 · Mildiu");
+    return within(screen.getByRole("region", { name: "Avisos de la explotación" }));
+  }
+
+  it("escenario 11: cada tratamiento dice cuántos avisos tiene, también sin conexión", async () => {
+    await conAvisos();
+    expect((await elemento("15/03/2026 · Mildiu")).getByText("2 avisos")).toBeTruthy();
+    expect((await elemento("14/03/2026 · Oídio")).getByText("1 aviso")).toBeTruthy();
+    expect((await elemento("13/03/2026 · Polilla")).queryByText(/aviso/)).toBeNull();
+  });
+
+  it("escenario 11: hay una lista con todos los avisos de la explotación, con su tratamiento", async () => {
+    const lista = await conAvisos();
+    expect(lista.getAllByRole("listitem").filter((li) => li.classList.contains("aviso"))).toHaveLength(3);
+    for (const aviso of [DOSIS, EFICACIA, INTERVALO]) expect(lista.getByText(aviso.mensaje)).toBeTruthy();
+    expect(lista.getByText("Tratamiento del 15/03/2026 · Mildiu")).toBeTruthy();
+    expect(lista.getByText("Tratamiento del 14/03/2026 · Oídio")).toBeTruthy();
+  });
+
+  it("sin avisos no hay lista", async () => {
+    await poner(tratamiento(), "sincronizado");
+    render(<Cuaderno />);
+    await screen.findByText("15/03/2026 · Mildiu");
+    expect(screen.queryByRole("region", { name: "Avisos de la explotación" })).toBeNull();
+  });
+
+  it("los avisos se ven también en el detalle del tratamiento (REQ-80)", async () => {
+    await conAvisos();
+    const item = await abrirDetalle("15/03/2026 · Mildiu");
+    expect(item.getByText(DOSIS.mensaje)).toBeTruthy();
+    expect(item.getByText(EFICACIA.mensaje)).toBeTruthy();
+    expect(item.queryByText(INTERVALO.mensaje)).toBeNull();
+  });
+
+  it("escenario 7: cada aviso con qué ocurre, qué hacer y el texto informativo", async () => {
+    const lista = await conAvisos();
+    for (const aviso of [DOSIS, EFICACIA, INTERVALO]) {
+      const tarjeta = within(lista.getByText(aviso.mensaje).closest("li") as HTMLElement);
+      expect(tarjeta.getByText(aviso.queHacer)).toBeTruthy();
+      expect(tarjeta.getByText(INFORMATIVO)).toBeTruthy();
+    }
+  });
+
+  it("escenario 1: la fuente de un uso es su fila del listado con todos sus campos y la fecha del listado", async () => {
+    const lista = await conAvisos();
+    const tarjeta = within(lista.getByText(DOSIS.mensaje).closest("li") as HTMLElement);
+    await userEvent.click(tarjeta.getByRole("button", { name: "Ver la fuente" }));
+
+    const fuente = tarjeta.getByRole("region", { name: "Uso autorizado en el listado del MAPA del 23/11/2026" });
+    for (const texto of ["NORDOX 75 WG", "ES-00123", "Vigente", "Vid", "Mildiu", "1,5", "2 Kg/ha", "3", "10 días"]) {
+      expect(fuente.textContent).toContain(texto);
+    }
+    expect(fuente.textContent).toContain("No aplicar con temperaturas superiores a 30 ºC.");
+  });
+
+  it("escenario 2: la fuente de una norma es el fragmento literal con su fecha y su enlace, como en la 002", async () => {
+    const lista = await conAvisos();
+    const tarjeta = within(lista.getByText(EFICACIA.mensaje).closest("li") as HTMLElement);
+    await userEvent.click(tarjeta.getByRole("button", { name: "Ver la fuente" }));
+
+    const cita = tarjeta.getByRole("region", { name: /RD 1311\/2012, artículo 16, apartado 3/ });
+    expect(cita.querySelector("blockquote")?.textContent).toBe(TEXTO_16);
+    expect(cita.querySelector("mark")?.textContent).toBe(CITA.extracto);
+    expect(cita.textContent).toContain("19/12/2025");
+    expect(cita.textContent).toContain(CITA.organismo);
+    const enlace = within(cita).getByRole("link", { name: /texto oficial/i }) as HTMLAnchorElement;
+    expect(enlace.href).toBe(CITA.urlOficial);
+  });
+
+  it("un tratamiento pendiente dice que sus avisos llegarán al enviarlo y no muestra los antiguos", async () => {
+    const t = await poner(tratamiento(), "pendiente");
+    await base.avisos.put({ tratamientoId: t.id, avisos: [EFICACIA] });
+    render(<Cuaderno />);
+    const item = await elemento("15/03/2026 · Mildiu");
+    expect(item.getByText(AL_ENVIARLO)).toBeTruthy();
+    expect(item.queryByText(/aviso$/)).toBeNull();
+    expect(screen.queryByText(EFICACIA.mensaje)).toBeNull();
   });
 });
 
