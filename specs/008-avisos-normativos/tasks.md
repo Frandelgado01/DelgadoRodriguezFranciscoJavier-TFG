@@ -54,7 +54,7 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
   `0101020700000000` cubre «Vid de vinificación» `0101020702000000` y no al revés; un código se cubre a sí mismo; «Oídios» `8.30` cubre
   «Oídio de la vid» `8.30.2.6`; `8.3` no cubre `8.30`; cadenas vacías o mal formadas no cubren nada. (REQ-83; R82)
 - [X] T-204 [US4] Implementar `avisos/codigos.py`. Pasan las pruebas de T-203. (REQ-83; R82)
-- [ ] T-205 [US4] Escribir las pruebas (deben fallar) del registro con códigos en `backend/tests/integration/test_registrar_tratamiento.py` y
+- [X] T-205 [US4] Escribir las pruebas (deben fallar) del registro con códigos en `backend/tests/integration/test_registrar_tratamiento.py` y
   el contrato: cada parcela de `POST /tratamientos` exige `codigoCultivo` del catálogo (falta o desconocido → 422 con mensaje llano);
   `codigoPlaga` es opcional (null es «otra») y uno desconocido da 422; los dos se devuelven en `GET /tratamientos/{id}` y en la lista, y entran
   en la instantánea del cambio `creacion`, así que un reintento con otro código da 409. (REQ-91)

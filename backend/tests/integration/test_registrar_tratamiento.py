@@ -1,5 +1,8 @@
 """Pruebas del registro de tratamientos (T-35; REQ-01, REQ-02, REQ-03, REQ-04, REQ-05, REQ-17).
 
+Desde la 008 (T-205; REQ-91), cada parcela lleva el cultivo del catálogo del listado y el
+tratamiento puede llevar la plaga: las pruebas usan el catálogo mínimo del fixture `catalogo`.
+
 Escenarios 1 a 4 de la historia 1 de la spec, con los datos de la sección B de la parte I del anexo
 III del RD 1311/2012, y las comprobaciones contra la base de datos (data-model, "tratamiento").
 """
@@ -7,13 +10,21 @@ III del RD 1311/2012, y las comprobaciones contra la base de datos (data-model, 
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
+from pathlib import Path
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
-from tests.conftest import RelojFijo
+from cuaderno.servicios.productos_autorizados import importar, leer_listado
+from tests.conftest import (
+    CULTIVO_VID,
+    CULTIVO_VID_VINIFICACION,
+    PLAGA_MILDIU_VID,
+    PLAGA_POLILLA_RACIMO,
+    RelojFijo,
+)
 from tests.integration.test_bajas import dar_de_baja
 from tests.integration.test_cuenta_sesion import consultar
 from tests.integration.test_parcelas import (
@@ -26,6 +37,8 @@ from tests.integration.test_parcelas import (
 )
 from tests.integration.test_personas_equipos import alta_equipo, alta_persona
 from tests.integration.test_productos import alta_producto, producto_valido
+
+pytestmark = pytest.mark.usefixtures("catalogo")
 
 HOY = date(2026, 3, 15)  # "hoy" del reloj fijo de las pruebas (conftest), a las 12:00 de Madrid
 REGISTRADO_EN = "2026-03-15T10:30:00Z"
@@ -69,6 +82,7 @@ def linea_parcela(parcela: dict[str, Any], superficie: float, **cambios: Any) ->
         "cultivoEspecie": "Vitis vinifera",
         "cultivoVariedad": "Airén",
         "productoSemilla": None,
+        "codigoCultivo": CULTIVO_VID,
     }
     return linea | cambios
 
@@ -84,6 +98,7 @@ def tratamiento_valido(m: Maestros, **cambios: Any) -> dict[str, Any]:
         "registradoEn": REGISTRADO_EN,
         "fecha": HOY.isoformat(),
         "problema": "Mildiu",
+        "codigoPlaga": PLAGA_MILDIU_VID,
         "aplicadorId": m.aplicador["id"],
         "asesorId": None,
         "equipoId": m.equipo["id"],
@@ -139,13 +154,13 @@ def test_req01_escenario_1_registra_y_devuelve_todos_los_datos(cliente: TestClie
 def test_req02_los_datos_opcionales_se_pueden_omitir(cliente: TestClient) -> None:
     m = preparar(cliente)
     datos = tratamiento_valido(m)
-    for opcional in ("asesorId", "eficacia", "observaciones"):
+    for opcional in ("asesorId", "eficacia", "observaciones", "codigoPlaga"):
         del datos[opcional]
     del datos["parcelas"][0]["productoSemilla"]
     respuesta = registrar(cliente, datos)
     assert respuesta.status_code == 201, respuesta.text
     t = respuesta.json()
-    assert (t["asesorId"], t["eficacia"], t["observaciones"]) == (None, None, None)
+    assert (t["asesorId"], t["eficacia"], t["observaciones"], t["codigoPlaga"]) == (None,) * 4
     assert t["parcelas"][0]["productoSemilla"] is None
 
 
@@ -571,3 +586,116 @@ def test_req01_si_algo_falla_no_se_guarda_nada(cliente: TestClient, bd: Engine) 
     assert set(errores_de(registrar(cliente, datos))) == {"productos.1.productoId"}
     for tabla in ("tratamiento", "tratamiento_parcela", "tratamiento_producto", "cambio"):
         assert contar(bd, tabla) == 0
+
+
+# --- Cultivo y plaga del listado (T-205 de la 008; REQ-91) ---
+
+MUESTRA_LISTADO = Path(__file__).resolve().parents[1] / "datos/productos/muestra_listado.json"
+
+
+def test_req91_cultivo_y_plaga_del_listado_se_guardan_y_se_devuelven(cliente: TestClient) -> None:
+    """REQ-91 (H4-1, H4-2): el código del cultivo de cada parcela y el de la plaga."""
+    m = preparar(cliente)
+    datos = tratamiento_valido(
+        m,
+        codigoPlaga=PLAGA_POLILLA_RACIMO,
+        parcelas=[
+            linea_parcela(m.parcela, 3.5, codigoCultivo=CULTIVO_VID_VINIFICACION),
+            linea_parcela(m.otra_parcela, 1),
+        ],
+    )
+    t = registrar(cliente, datos).json()
+    assert t["codigoPlaga"] == PLAGA_POLILLA_RACIMO
+    assert [p["codigoCultivo"] for p in t["parcelas"]] == [CULTIVO_VID_VINIFICACION, CULTIVO_VID]
+    assert cliente.get(f"/api/tratamientos/{datos['id']}").json() == t
+    (en_lista,) = cliente.get("/api/tratamientos").json()["elementos"]
+    assert en_lista == t
+
+
+def test_req91_la_plaga_otra_se_guarda_sin_codigo(cliente: TestClient) -> None:
+    """REQ-91 (H4-2): «otra» es una plaga sin código; queda el texto del problema."""
+    m = preparar(cliente)
+    respuesta = registrar(cliente, tratamiento_valido(m, codigoPlaga=None, problema="Caracoles"))
+    assert respuesta.status_code == 201, respuesta.text
+    assert (respuesta.json()["codigoPlaga"], respuesta.json()["problema"]) == (None, "Caracoles")
+
+
+def test_req91_cada_parcela_exige_el_cultivo_del_listado(cliente: TestClient, bd: Engine) -> None:
+    """REQ-91: sin el código del cultivo, el registro se rechaza y no se guarda nada."""
+    m = preparar(cliente)
+    linea = linea_parcela(m.parcela, 3.5)
+    del linea["codigoCultivo"]
+    respuesta = registrar(cliente, tratamiento_valido(m, parcelas=[linea]))
+    assert errores_de(respuesta)["parcelas.0.codigoCultivo"]["mensaje"] == "Falta este dato."
+    nulo = linea_parcela(m.parcela, 3.5, codigoCultivo=None)
+    assert "parcelas.0.codigoCultivo" in errores_de(
+        registrar(cliente, tratamiento_valido(m, parcelas=[nulo]))
+    )
+    assert contar(bd, "tratamiento") == 0
+
+
+def test_req91_un_cultivo_o_una_plaga_que_no_estan_en_el_listado_se_rechazan(
+    cliente: TestClient, bd: Engine
+) -> None:
+    """REQ-91: un código desconocido da 422 con un mensaje llano en su campo."""
+    m = preparar(cliente)
+    datos = tratamiento_valido(
+        m,
+        codigoPlaga="99.99",
+        parcelas=[
+            linea_parcela(m.parcela, 3.5),
+            linea_parcela(m.otra_parcela, 1, codigoCultivo="9999999999999999"),
+        ],
+    )
+    errores = errores_de(registrar(cliente, datos))
+    assert set(errores) == {"parcelas.1.codigoCultivo", "codigoPlaga"}
+    assert "cultivo" in errores["parcelas.1.codigoCultivo"]["mensaje"]
+    assert "plaga" in errores["codigoPlaga"]["mensaje"]
+    assert errores["codigoPlaga"]["req"] == errores["parcelas.1.codigoCultivo"]["req"] == "REQ-91"
+    assert contar(bd, "tratamiento") == 0
+
+
+def test_req91_los_codigos_entran_en_la_instantanea_de_la_creacion(
+    cliente: TestClient, bd: Engine
+) -> None:
+    """REQ-91, REQ-06: un reintento con otro cultivo u otra plaga no es el mismo registro (409)."""
+    m = preparar(cliente)
+    datos = tratamiento_valido(m)
+    assert registrar(cliente, datos).status_code == 201
+    (cambio,) = consultar(bd, "SELECT datos_nuevos FROM cambio")
+    assert cambio.datos_nuevos["codigoPlaga"] == PLAGA_MILDIU_VID
+    assert cambio.datos_nuevos["parcelas"][0]["codigoCultivo"] == CULTIVO_VID
+    assert registrar(cliente, datos).status_code == 200
+    otro_cultivo = datos | {
+        "parcelas": [linea_parcela(m.parcela, 3.5, codigoCultivo=CULTIVO_VID_VINIFICACION)]
+    }
+    assert registrar(cliente, otro_cultivo).status_code == 409
+    assert registrar(cliente, datos | {"codigoPlaga": PLAGA_POLILLA_RACIMO}).status_code == 409
+
+
+def test_req91_un_codigo_que_usa_un_tratamiento_se_conserva_al_importar(
+    cliente: TestClient, bd: Engine
+) -> None:
+    """REQ-91: un código que deja de aparecer en el listado nuevo se conserva si lo usa un
+    tratamiento (los que no usa ninguno se borran: test_importar_productos)."""
+    m = preparar(cliente)
+    datos = tratamiento_valido(
+        m,
+        codigoPlaga=PLAGA_POLILLA_RACIMO,
+        parcelas=[linea_parcela(m.parcela, 3.5, codigoCultivo=CULTIVO_VID_VINIFICACION)],
+    )
+    assert registrar(cliente, datos).status_code == 201
+    listado = [
+        p
+        for p in leer_listado(MUESTRA_LISTADO)
+        if all(
+            CULTIVO_VID_VINIFICACION != u.codigo_cultivo and PLAGA_POLILLA_RACIMO != u.codigo_plaga
+            for u in p.usos
+        )
+    ]
+    importar(bd, listado, date(2026, 12, 7))
+    cultivos = {f.codigo for f in consultar(bd, "SELECT codigo FROM cultivo_listado")}
+    plagas = {f.codigo for f in consultar(bd, "SELECT codigo FROM plaga_listado")}
+    assert CULTIVO_VID_VINIFICACION in cultivos
+    assert PLAGA_POLILLA_RACIMO in plagas
+    assert PLAGA_MILDIU_VID not in plagas  # del fixture, sin tratamientos que lo usen

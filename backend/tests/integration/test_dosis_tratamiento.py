@@ -7,6 +7,7 @@ suma de las superficies tratadas. Escenarios 6 y 7 de la historia 1.
 import json
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
@@ -18,6 +19,8 @@ from tests.integration.test_registrar_tratamiento import (
     registrar,
     tratamiento_valido,
 )
+
+pytestmark = pytest.mark.usefixtures("catalogo")  # REQ-91: cultivo del listado
 
 
 def dosis_de(tratamiento: dict[str, Any]) -> dict[str, tuple[float, str]]:
