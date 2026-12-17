@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Pruebas de componentes del cuaderno (T-42 y T-77; REQ-01, REQ-06 y REQ-23, escenarios 6, 7, 9 y 10; research R15
-// y R16).
+// y R16), y completar la eficacia desde el detalle (T-219; REQ-93 de la 008).
 import "fake-indexeddb/auto";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -357,6 +357,74 @@ describe("registros rechazados (REQ-06, escenarios 9 y 10; R16)", () => {
     await screen.findByText("15/03/2026 · Mildiu");
     expect(screen.queryByRole("link", { name: "Corregir" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Descartar" })).toBeNull();
+  });
+});
+
+describe("completar la eficacia desde el detalle (REQ-93; historia 1, escenarios 12 y 13)", () => {
+  it("escenario 12: un tratamiento enviado sin eficacia la anota sin conexión y queda pendiente de enviar", async () => {
+    const t = tratamiento();
+    await base.tratamientos.put({
+      ...t,
+      estadoSincronizacion: "sincronizado",
+      parcelaIds: ["par-1"],
+      productoIds: ["pro-1"],
+      version: 1,
+    });
+    render(<Cuaderno />);
+    const item = await abrirDetalle("15/03/2026 · Mildiu");
+    await userEvent.selectOptions(item.getByLabelText("Eficacia del tratamiento"), "Buena");
+    await userEvent.click(item.getByRole("button", { name: "Anotar la eficacia" }));
+
+    await waitFor(async () =>
+      expect(await base.cola.toArray()).toMatchObject([
+        { tipo: "corregir_tratamiento", entidadId: t.id, versionBase: 1 },
+      ]),
+    );
+    expect(await base.tratamientos.get(t.id)).toMatchObject({ eficacia: "buena", estadoSincronizacion: "pendiente" });
+    await waitFor(() => expect(dato(item, "Eficacia")).toEqual(["Buena"]));
+  });
+
+  it("solo se ofrece en los enviados que aún no la tienen", async () => {
+    await poner(tratamiento(), "pendiente");
+    await poner(tratamiento({ problema: "Oídio", eficacia: "regular" }), "sincronizado");
+    render(<Cuaderno />);
+    for (const texto of ["15/03/2026 · Mildiu", "15/03/2026 · Oídio"]) {
+      const item = await abrirDetalle(texto);
+      expect(item.queryByRole("button", { name: "Anotar la eficacia" })).toBeNull();
+    }
+  });
+
+  it("escenario 13: si se rechaza, muestra el motivo y se puede descartar", async () => {
+    const MOTIVO = "Este tratamiento ya tiene la eficacia anotada desde otro dispositivo: no se ha sobrescrito.";
+    const t = tratamiento({ problema: "Oídio" });
+    await base.tratamientos.put({
+      ...t,
+      eficacia: "buena",
+      estadoSincronizacion: "rechazado",
+      parcelaIds: ["par-1"],
+      productoIds: ["pro-1"],
+      version: 1,
+    });
+    await base.cola.add({
+      idOperacion: crypto.randomUUID(),
+      tipo: "corregir_tratamiento",
+      entidadId: t.id,
+      versionBase: 1,
+      cuerpo: { idOperacion: "x", versionBase: 1, eficacia: "buena" },
+      creadaEn: "2026-03-15T10:00:00Z",
+      intentos: 1,
+      estado: "rechazada",
+      errores: [{ campo: "", mensaje: MOTIVO }],
+      codigoRechazo: 409,
+    });
+    render(<Cuaderno />);
+    const item = await elemento("15/03/2026 · Oídio");
+    expect(item.getByText(MOTIVO)).toBeTruthy();
+    await userEvent.click(item.getByRole("button", { name: "Descartar" }));
+    await userEvent.click(item.getByRole("button", { name: "Sí, descartar" }));
+
+    await waitFor(async () => expect(await base.cola.count()).toBe(0));
+    expect(await base.tratamientos.get(t.id)).toMatchObject({ eficacia: null, estadoSincronizacion: "sincronizado" });
   });
 });
 

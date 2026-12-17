@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // Pruebas de componentes del formulario de registro (T-41; REQ-01 a REQ-06 y REQ-16; research R3 y R16), con el
-// cultivo, la plaga y el producto del listado de la 008 (T-209; REQ-91; historia 4; research R87).
+// cultivo, la plaga y el producto del listado de la 008 (T-209; REQ-91; historia 4; research R87) y los avisos
+// antes de guardar (T-219; REQ-80 y REQ-87; research R84).
 import "fake-indexeddb/auto";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -8,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../src/App";
 import { abrirBase } from "../../src/db/base";
 import type { BaseLocal } from "../../src/db/esquema";
+import { Cuaderno } from "../../src/paginas/cuaderno/Cuaderno";
 import { Tratamiento } from "../../src/paginas/tratamiento/Tratamiento";
 import { guardarSesion } from "../../src/sesion";
 import { guardarProducto, guardarTratamiento, type TratamientoNuevo } from "../../src/sync/cola";
@@ -608,6 +610,122 @@ describe("producto nuevo con el listado (REQ-91, REQ-16; historia 4)", () => {
     expect(alta.getByText(/No figura en el listado del MAPA/)).toBeTruthy();
     await userEvent.click(alta.getByRole("button", { name: "Dar de alta" }));
     await waitFor(async () => expect(await enCola()).toMatchObject([{ tipo: "crear_producto" }]));
+  });
+});
+
+describe("avisos antes de guardar (REQ-80, REQ-87; historia 1, escenarios 9 y 10; historia 2, escenario 7)", () => {
+  const AVISO = {
+    tipo: "dosis_superior",
+    gravedad: "posible_incumplimiento",
+    parcelaId: null,
+    mensaje: "La dosis de «NORDOX 75 WG» (nº ES-00123) es de 3 kg/ha, mayor que la máxima autorizada (2 kg/ha).",
+    queHacer: "Revisa la etiqueta del producto o consulta a tu asesor.",
+    fechaListado: "2026-11-23",
+    fuentes: [],
+  };
+  const INFORMATIVO =
+    /es informativo y no es asesoramiento vinculante.*prevalecen la etiqueta del producto y el listado oficial/;
+  const LLEGARAN = "Guardado en el dispositivo. Los avisos de este tratamiento se mostrarán cuando se envíe.";
+
+  afterEach(() => vi.restoreAllMocks());
+
+  /** API que responde a la comprobación del borrador; lo demás, sin conexión. */
+  function comprobacion(respuesta: () => Response) {
+    const enviados: unknown[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, opciones: RequestInit) => {
+        if (`${opciones.method} ${url}` !== "POST /api/avisos/comprobar") throw new TypeError("Failed to fetch");
+        enviados.push(JSON.parse(String(opciones.body)));
+        return respuesta();
+      }),
+    );
+    return enviados;
+  }
+  const json = (estado: number, cuerpo: unknown) =>
+    new Response(JSON.stringify(cuerpo), { status: estado, headers: { "Content-Type": "application/json" } });
+
+  it("escenario 10: con conexión comprueba el borrador y muestra los avisos antes de guardar", async () => {
+    const enviados = comprobacion(() => json(200, { avisos: [AVISO] }));
+    await abrir();
+    await rellenar();
+    await pulsar("Guardar el tratamiento");
+
+    const avisos = within(await screen.findByRole("region", { name: "Antes de guardar, revisa estos avisos" }));
+    expect(avisos.getByText(AVISO.mensaje)).toBeTruthy();
+    expect(avisos.getByText(AVISO.queHacer)).toBeTruthy();
+    expect(avisos.getByText(INFORMATIVO)).toBeTruthy();
+    expect(enviados).toMatchObject([{ parcelas: [{ parcelaId: "par-1", codigoCultivo: VID }] }]);
+    expect(await enCola()).toEqual([]);
+    expect(window.location.pathname).toBe("/tratamiento/nuevo");
+  });
+
+  it("escenario 10: «Corregir» vuelve al formulario sin guardar y con los datos", async () => {
+    comprobacion(() => json(200, { avisos: [AVISO] }));
+    await abrir();
+    await rellenar();
+    await pulsar("Guardar el tratamiento");
+    await userEvent.click(await screen.findByRole("button", { name: "Corregir" }));
+
+    expect(screen.queryByRole("region", { name: "Antes de guardar, revisa estos avisos" })).toBeNull();
+    expect(screen.getByLabelText("Cantidad")).toHaveProperty("value", "2");
+    expect(await enCola()).toEqual([]);
+  });
+
+  it("escenario 10: «Guardar igualmente» lo guarda igual que sin avisos", async () => {
+    comprobacion(() => json(200, { avisos: [AVISO] }));
+    await abrir();
+    await rellenar();
+    await pulsar("Guardar el tratamiento");
+    await userEvent.click(await screen.findByRole("button", { name: "Guardar igualmente" }));
+
+    await waitFor(() => expect(window.location.pathname).toBe("/"));
+    expect(await enCola()).toMatchObject([{ tipo: "crear_tratamiento" }]);
+  });
+
+  it("sin avisos guarda directamente", async () => {
+    const enviados = comprobacion(() => json(200, { avisos: [] }));
+    await abrir();
+    await rellenar();
+    await pulsar("Guardar el tratamiento");
+
+    await waitFor(() => expect(window.location.pathname).toBe("/"));
+    expect(enviados).toHaveLength(1);
+    expect(await enCola()).toHaveLength(1);
+    render(<Cuaderno />);
+    await screen.findByRole("heading", { level: 1, name: "Cuaderno" });
+    expect(screen.queryByText(LLEGARAN)).toBeNull();
+  });
+
+  it("escenario 9: sin conexión no comprueba, guarda y dice que los avisos llegarán al enviarlo", async () => {
+    const enviados = comprobacion(() => json(200, { avisos: [AVISO] }));
+    vi.spyOn(window.navigator, "onLine", "get").mockReturnValue(false);
+    await abrir();
+    await rellenar();
+    await pulsar("Guardar el tratamiento");
+
+    await waitFor(() => expect(window.location.pathname).toBe("/"));
+    expect(enviados).toEqual([]);
+    expect(await enCola()).toHaveLength(1);
+    cleanup();
+    render(<Cuaderno />);
+    expect(await screen.findByText(LLEGARAN)).toBeTruthy();
+  });
+
+  it.each([
+    ["sin cobertura", () => Promise.reject(new TypeError("Failed to fetch"))],
+    ["error del servidor", () => json(503, { mensaje: "No disponible" })],
+  ])("si falla la comprobación (%s) guarda igual y lo dice", async (_caso, respuesta) => {
+    comprobacion(respuesta as () => Response);
+    await abrir();
+    await rellenar();
+    await pulsar("Guardar el tratamiento");
+
+    await waitFor(() => expect(window.location.pathname).toBe("/"));
+    expect(await enCola()).toHaveLength(1);
+    cleanup();
+    render(<Cuaderno />);
+    expect(await screen.findByText(LLEGARAN)).toBeTruthy();
   });
 });
 
