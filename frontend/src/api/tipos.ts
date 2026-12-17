@@ -767,6 +767,11 @@ export interface components {
             /** Productosemilla */
             productoSemilla?: string | null;
             /**
+             * Codigocultivo
+             * @description Código del catálogo de cultivos; null en los anteriores a la 008 (REQ-91)
+             */
+            codigoCultivo: string | null;
+            /**
              * Numeroorden
              * @description Número de orden de la parcela (REQ-01 b)
              */
@@ -790,6 +795,11 @@ export interface components {
             cultivoVariedad: string;
             /** Productosemilla */
             productoSemilla?: string | null;
+            /**
+             * Codigocultivo
+             * @description Código del catálogo de cultivos (REQ-91)
+             */
+            codigoCultivo: string;
         };
         /** Persona */
         Persona: {
@@ -1017,6 +1027,11 @@ export interface components {
             /** Problema */
             problema: string;
             /**
+             * Codigoplaga
+             * @description Código del catálogo de plagas; null si es «otra» (REQ-91)
+             */
+            codigoPlaga?: string | null;
+            /**
              * Aplicadorid
              * Format: uuid
              */
@@ -1063,6 +1078,11 @@ export interface components {
             fecha: string;
             /** Problema */
             problema: string;
+            /**
+             * Codigoplaga
+             * @description Código del catálogo de plagas; null si es «otra» (REQ-91)
+             */
+            codigoPlaga?: string | null;
             /**
              * Aplicadorid
              * Format: uuid

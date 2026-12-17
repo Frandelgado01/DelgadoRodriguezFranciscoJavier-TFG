@@ -58,7 +58,7 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
   el contrato: cada parcela de `POST /tratamientos` exige `codigoCultivo` del catálogo (falta o desconocido → 422 con mensaje llano);
   `codigoPlaga` es opcional (null es «otra») y uno desconocido da 422; los dos se devuelven en `GET /tratamientos/{id}` y en la lista, y entran
   en la instantánea del cambio `creacion`, así que un reintento con otro código da 409. (REQ-91)
-- [ ] T-206 [US4] Escribir la migración (`tratamiento_parcela.codigo_cultivo` TEXT NULL, FK → `cultivo_listado`; `tratamiento.codigo_plaga` TEXT
+- [X] T-206 [US4] Escribir la migración (`tratamiento_parcela.codigo_cultivo` TEXT NULL, FK → `cultivo_listado`; `tratamiento.codigo_plaga` TEXT
   NULL, FK → `plaga_listado`), los modelos, los esquemas y el servicio; regenerar `frontend/src/api/openapi.json` y los tipos. Pasan las pruebas de
   T-205. (REQ-91)
 - [ ] T-207 [P] [US4] Escribir las pruebas (deben fallar) de los catálogos en `backend/tests/integration/test_catalogo.py` y el contrato:

@@ -2579,6 +2579,18 @@
             ],
             "title": "Productosemilla"
           },
+          "codigoCultivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigocultivo",
+            "description": "Código del catálogo de cultivos; null en los anteriores a la 008 (REQ-91)"
+          },
           "numeroOrden": {
             "type": "integer",
             "minimum": 1.0,
@@ -2592,6 +2604,7 @@
           "superficieTratada",
           "cultivoEspecie",
           "cultivoVariedad",
+          "codigoCultivo",
           "numeroOrden"
         ],
         "title": "ParcelaTratada"
@@ -2633,6 +2646,13 @@
               }
             ],
             "title": "Productosemilla"
+          },
+          "codigoCultivo": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Codigocultivo",
+            "description": "Código del catálogo de cultivos (REQ-91)"
           }
         },
         "type": "object",
@@ -2640,7 +2660,8 @@
           "parcelaId",
           "superficieTratada",
           "cultivoEspecie",
-          "cultivoVariedad"
+          "cultivoVariedad",
+          "codigoCultivo"
         ],
         "title": "ParcelaTratadaNueva"
       },
@@ -3201,6 +3222,19 @@
             "minLength": 1,
             "title": "Problema"
           },
+          "codigoPlaga": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigoplaga",
+            "description": "Código del catálogo de plagas; null si es «otra» (REQ-91)"
+          },
           "aplicadorId": {
             "type": "string",
             "format": "uuid",
@@ -3316,6 +3350,19 @@
             "maxLength": 200,
             "minLength": 1,
             "title": "Problema"
+          },
+          "codigoPlaga": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigoplaga",
+            "description": "Código del catálogo de plagas; null si es «otra» (REQ-91)"
           },
           "aplicadorId": {
             "type": "string",

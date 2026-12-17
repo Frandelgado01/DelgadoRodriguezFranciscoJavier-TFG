@@ -97,6 +97,30 @@ def _errores_de_la_base(
     return [error for error in candidatos if error is not None]
 
 
+MENSAJE_CULTIVO = "Este cultivo no está en el listado del MAPA: elígelo de la lista."
+MENSAJE_PLAGA = "Esta plaga no está en el listado del MAPA: elígela de la lista o elige «otra»."
+
+
+def _errores_del_listado(s: Session, datos: DatosTratamiento) -> list[ErrorRegla]:
+    """Cultivos y plaga que no están en los catálogos del listado del MAPA (REQ-91)."""
+    pedidos = {linea.codigo_cultivo for linea in datos.parcelas}
+    cultivos = set(
+        s.exec(
+            select(modelos.CultivoListado.codigo).where(
+                col(modelos.CultivoListado.codigo).in_(pedidos)
+            )
+        )
+    )
+    errores: list[ErrorRegla] = [
+        {"campo": f"parcelas.{i}.codigoCultivo", "mensaje": MENSAJE_CULTIVO, "req": "REQ-91"}
+        for i, linea in enumerate(datos.parcelas)
+        if linea.codigo_cultivo not in cultivos
+    ]
+    if datos.codigo_plaga is not None and s.get(modelos.PlagaListado, datos.codigo_plaga) is None:
+        errores.append({"campo": "codigoPlaga", "mensaje": MENSAJE_PLAGA, "req": "REQ-91"})
+    return errores
+
+
 def _errores_de_registro(
     registrado_en: datetime, fecha_registro: date, fecha: date, ahora: datetime
 ) -> list[ErrorRegla]:
@@ -169,6 +193,7 @@ def registrar(
     if not any(error["campo"] == "fecha" for error in errores):
         errores += _errores_de_registro(datos.registrado_en, fecha_registro, datos.fecha, ahora)
     errores += _errores_de_la_base(s, datos, explotacion_id, parcelas)
+    errores += _errores_del_listado(s, datos)
     if errores:
         raise DatosNoValidos(errores)
 
@@ -243,6 +268,7 @@ def a_esquemas(s: Session, filas: Sequence[modelos.Tratamiento]) -> list[Tratami
                 cultivo_especie=linea.cultivo_especie,
                 cultivo_variedad=linea.cultivo_variedad,
                 producto_semilla=linea.producto_semilla,
+                codigo_cultivo=linea.codigo_cultivo,
             )
         )
     productos: dict[uuid.UUID, list[ProductoAplicado]] = {id_: [] for id_ in ids}
@@ -271,6 +297,7 @@ def a_esquemas(s: Session, filas: Sequence[modelos.Tratamiento]) -> list[Tratami
             registrado_en=t.registrado_en.astimezone(UTC),
             fecha=t.fecha,
             problema=t.problema,
+            codigo_plaga=t.codigo_plaga,
             aplicador_id=t.aplicador_id,
             asesor_id=t.asesor_id,
             equipo_id=t.equipo_id,

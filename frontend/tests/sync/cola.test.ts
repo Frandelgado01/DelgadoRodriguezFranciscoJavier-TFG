@@ -114,6 +114,7 @@ function tratamiento(cambios: Partial<TratamientoNuevo> = {}): TratamientoNuevo 
         cultivoEspecie: "Vitis vinifera",
         cultivoVariedad: "Airén",
         productoSemilla: null,
+        codigoCultivo: "0101020700000000",
       },
     ],
     productos: [{ productoId: "44444444-0000-4000-8000-000000000001", cantidad: 2, unidadMedida: "kg" }],

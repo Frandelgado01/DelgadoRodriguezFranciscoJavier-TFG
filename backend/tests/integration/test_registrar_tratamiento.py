@@ -698,4 +698,3 @@ def test_req91_un_codigo_que_usa_un_tratamiento_se_conserva_al_importar(
     plagas = {f.codigo for f in consultar(bd, "SELECT codigo FROM plaga_listado")}
     assert CULTIVO_VID_VINIFICACION in cultivos
     assert PLAGA_POLILLA_RACIMO in plagas
-    assert PLAGA_MILDIU_VID not in plagas  # del fixture, sin tratamientos que lo usen

@@ -390,7 +390,7 @@ describe("corregir un registro rechazado (REQ-06, escenario 10; R16)", () => {
     asesorId: "per-2",
     equipoId: "equ-1",
     parcelas: [
-      { parcelaId: "par-3", superficieTratada: 1.5, cultivoEspecie: "Vitis", cultivoVariedad: "Bobal", productoSemilla: "T" },
+      { parcelaId: "par-3", superficieTratada: 1.5, cultivoEspecie: "Vitis", cultivoVariedad: "Bobal", productoSemilla: "T", codigoCultivo: "0101020700000000" },
     ],
     productos: [{ productoId: "pro-2", cantidad: 1.5, unidadMedida: "L" }],
     eficacia: "buena",

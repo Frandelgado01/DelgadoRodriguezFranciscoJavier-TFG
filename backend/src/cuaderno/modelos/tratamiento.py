@@ -24,6 +24,10 @@ class Tratamiento(SQLModel, table=True):
     explotacion_id: uuid.UUID = Field(foreign_key="explotacion.id", ondelete="RESTRICT")
     fecha: date  # B.a (SIEX CUE 8.1 y 8.2)
     problema: str  # B.c, 1–200 car.
+    # Plaga del listado del MAPA; NULL si es «otra» o es anterior a la 008 (REQ-91).
+    codigo_plaga: str | None = Field(
+        default=None, foreign_key="plaga_listado.codigo", ondelete="RESTRICT"
+    )
     aplicador_id: uuid.UUID = Field(foreign_key="persona.id", ondelete="RESTRICT")  # B.d
     asesor_id: uuid.UUID | None = Field(default=None, foreign_key="persona.id", ondelete="RESTRICT")
     equipo_id: uuid.UUID = Field(foreign_key="equipo.id", ondelete="RESTRICT")  # B.h
@@ -51,6 +55,10 @@ class TratamientoParcela(SQLModel, table=True):
     cultivo_especie: str
     cultivo_variedad: str
     producto_semilla: str | None = None
+    # Cultivo del listado del MAPA; NULL solo en los anteriores a la 008 (REQ-91).
+    codigo_cultivo: str | None = Field(
+        default=None, foreign_key="cultivo_listado.codigo", ondelete="RESTRICT"
+    )
 
 
 class TratamientoProducto(SQLModel, table=True):

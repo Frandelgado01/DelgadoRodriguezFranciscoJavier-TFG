@@ -21,13 +21,14 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import Engine, Table, delete, insert
+from sqlalchemy import Engine, Table, delete, insert, select
 from sqlalchemy.dialects.postgresql import insert as insert_pg
 from sqlalchemy.exc import SQLAlchemyError
 
 from cuaderno.avisos.listado import intervalo_min_dias
 from cuaderno.modelos.catalogo import CultivoListado, PlagaListado
 from cuaderno.modelos.producto_autorizado import ProductoAutorizado, UsoAutorizado
+from cuaderno.modelos.tratamiento import Tratamiento, TratamientoParcela
 
 
 class ErrorListado(Exception):
@@ -181,6 +182,13 @@ def leer_listado(ruta: Path) -> list[ProductoListado]:
 # --- Importación ---
 
 
+_USOS_CATALOGO: list[tuple[Table, str]] = [
+    (TratamientoParcela.__table__, "codigo_cultivo"),  # type: ignore[attr-defined]
+    (Tratamiento.__table__, "codigo_plaga"),  # type: ignore[attr-defined]
+]
+"""Columnas de los tratamientos que usan cada catálogo, en el orden de `importar`."""
+
+
 def _catalogo(productos: list[ProductoListado], codigo: str, nombre: str) -> dict[str, str]:
     """Códigos de los usos con el primer nombre con que aparecen (cultivos o plagas)."""
     catalogo: dict[str, str] = {}
@@ -224,8 +232,14 @@ def importar(
                 conexion.execute(insert(tabla_producto), filas_producto)
             if filas_uso:
                 conexion.execute(insert(tabla_uso), filas_uso)
-            for tabla, catalogo in catalogos:
-                conexion.execute(delete(tabla).where(tabla.c.codigo.not_in(list(catalogo))))
+            for (tabla, catalogo), (usada_en, columna) in zip(
+                catalogos, _USOS_CATALOGO, strict=True
+            ):
+                # Un código que ya no aparece se borra, salvo que lo use un tratamiento (REQ-91).
+                en_uso = select(usada_en.c[columna]).where(usada_en.c[columna] == tabla.c.codigo)
+                conexion.execute(
+                    delete(tabla).where(tabla.c.codigo.not_in(list(catalogo)), ~en_uso.exists())
+                )
     except SQLAlchemyError as error:
         raise ErrorListado(
             f"No se ha podido guardar el listado: {str(error).splitlines()[0]}"
