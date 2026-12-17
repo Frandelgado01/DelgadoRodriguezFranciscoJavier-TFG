@@ -36,7 +36,7 @@ La constitución se redactó el 23 de octubre de 2026 con el comando \texttt{/sp
 	\end{tabularx}
 \end{table}
 
-La constitución ha tenido cuatro versiones. La 1.0.0 fue la inicial. La 1.1.0 incorporó los umbrales de rendimiento al planificar la primera funcionalidad, y la 1.1.1 fijó el límite de tres intentos de corrección por tarea, ambas el 27 de octubre. La 2.0.0, del 9 de noviembre, redefinió dos principios a raíz de la tutoría: el tutor pasa a dar su visto bueno a la especificación y al plan de cada funcionalidad, y el alcance del producto se reduce al registro de tratamientos, las consultas con RAG y el registro en lenguaje natural. \pendiente{enmienda del principio IV para incluir la funcionalidad 008 y la versión mínima de la 006: necesita el visto bueno del tutor}
+La constitución ha tenido seis versiones. La 1.0.0 fue la inicial. La 1.1.0 incorporó los umbrales de rendimiento al planificar la primera funcionalidad, y la 1.1.1 fijó el límite de tres intentos de corrección por tarea, ambas el 27 de octubre. La 2.0.0, del 9 de noviembre, redefinió dos principios a raíz de la tutoría: el tutor pasa a dar su visto bueno a la especificación y al plan de cada funcionalidad, y el alcance del producto se reduce al registro de tratamientos, las consultas con RAG y el registro en lenguaje natural. El 16 de diciembre hubo dos más. La 2.1.0 sustituyó un pendiente por los criterios con que se mide el asistente (SC-101 a SC-106 y SC-108); al no cambiar ningún principio, la aprobó el alumno, como permite la propia constitución. La 3.0.0 amplió el principio IV con los avisos de la 008, que se calculan con reglas y en los que la IA solo explica, y con la versión mínima de la 006, en la que la IA rellena un borrador que el agricultor confirma. Esta la aprobó el tutor, porque cambia un principio.
 
 \subsection{Arquitectura}\label{subsec:Arquitectura}
 
@@ -217,7 +217,7 @@ La tabla~\ref{tab:Hitos} recoge los hitos trabajados. Cada tarea es un \emph{com
 \begin{table}[htbp]
 	\centering
 	\small
-	\caption{Hitos trabajados hasta el 10 de diciembre de 2026, en orden de ejecución. Elaboración propia a partir del registro del proceso.}
+	\caption{Hitos trabajados hasta el 14 de diciembre de 2026, en orden de ejecución. Elaboración propia a partir del registro del proceso.}
 	\label{tab:Hitos}
 	\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrllrrr@{}}
 		\toprule
@@ -231,12 +231,12 @@ La tabla~\ref{tab:Hitos} recoge los hitos trabajados. Cada tarea es un \emph{com
 		H4. Tratamientos (001) & 27 & 25/11 & 01/12 & 5 & 3\,565 & 3\,943 \\
 		H8. Corpus y búsqueda (002) & 15 & 02/12 & 09/12 & 6 & 1\,900 & 1\,400 \\
 		H10. Productos (002) & 6 & 09/12 & 09/12 & 1 & 777 & 865 \\
-		H9. Respuestas (002) & 13 & 09--10/12 & En curso & 10 & 1\,176 & 1\,983 \\
+		H9. Respuestas (002) & 13 & 09--10/12 & 14/12 & 10 & 1\,176 & 1\,983 \\
 		\bottomrule
 	\end{tabularx}
 \end{table}
 
-Los intentos son las correcciones que el agente necesitó tras la primera ejecución fallida de cada tarea. Ninguna tarea alcanzó el límite de tres, que obliga a detenerse. El recuento de líneas empezó en el hito H2 y excluye los ficheros generados, los de bloqueo y los datos copiados de las fuentes oficiales. Los hitos H4 y H9 incluyen sus correcciones posteriores; las del H3 no se midieron. Desde que se mide, todo el código lo ha escrito el agente: el alumno no ha modificado ninguna línea a mano, y su intervención ha consistido en especificar, decidir, revisar y aprobar. \pendiente{actualizar al cerrar el hito H9}
+Los intentos son las correcciones que el agente necesitó tras la primera ejecución fallida de cada tarea. Ninguna tarea alcanzó el límite de tres, que obliga a detenerse. El recuento de líneas empezó en el hito H2 y excluye los ficheros generados, los de bloqueo y los datos copiados de las fuentes oficiales. Los hitos H4 y H9 incluyen sus correcciones posteriores; las del H3 no se midieron. Desde que se mide, todo el código lo ha escrito el agente: el alumno no ha modificado ninguna línea a mano, y su intervención ha consistido en especificar, decidir, revisar y aprobar. \pendiente{añadir a la tabla el hito H11 de la 002 y los de la 008 al cerrar la implementación}
 
 \subsubsection{El registro de tratamientos}
 
@@ -276,7 +276,17 @@ El hueco de la primera corrección no fue un fallo de programación. El agente q
 
 Con la regla definitiva se repitió la pregunta una sola vez. El sistema mostró la respuesta, <<al menos los cinco años siguientes a la última anotación>>, con la cita del anexo I del Decreto 80/2025 \citep{decreto80-2025clm}. El gasto acumulado en el modelo real quedó en 0,029 dólares. El alumno decidió no seguir ampliando la regla y declarar como limitación las expresiones que no detecta.
 
-\pendiente{punto de control del hito H9 en el móvil y capturas de pantalla}
+\subsubsection{El punto de control en el móvil}
+
+El hito H9 se comprobó el 14 de diciembre en un iPhone, conectado al portátil por la wifi, y no en el móvil Android previsto. Este, con Android 6, no se pudo conectar a las herramientas de depuración y su navegador era probablemente demasiado antiguo para la aplicación. Para abrir la aplicación desde la wifi hubo que ajustar el servidor web: un navegador que abre una dirección IP no indica a qué sitio quiere entrar, y el servidor no sabía qué certificado darle. El agente lo resolvió con un sitio por defecto.
+
+Tres preguntas del conjunto de ajuste dieron el resultado esperado y el límite diario funcionó con una segunda cuenta. El gasto fue de unos 0,006 dólares. La prueba encontró además un fallo que ninguna prueba automática podía ver: el modelo de búsqueda se cargaba con la primera pregunta, que tardaba entre uno y tres minutos y podía gastar una consulta sin respuesta. El alumno aprobó el hito y pidió corregirlo antes de la demostración. La corrección carga el modelo al arrancar, en segundo plano, y mientras tanto responde que el asistente se está preparando, sin contar la consulta. La carga tarda entre 83 y 94 segundos en el contenedor, y 101 en la validación manual del cierre.
+
+\pendiente{capturas de pantalla del punto de control}
+
+\subsubsection{Ajuste de la instrucción}
+
+Antes de medir con el conjunto final se hicieron tres pasadas completas con el de ajuste, de 15 preguntas, con un gasto de 0,25 dólares. La segunda y la tercera probaban una instrucción nueva. Los resultados variaron mucho entre pasadas con el mismo sistema: la fidelidad pasó del 78 al 91\,\% y las citas correctas, de 8 a 7 de 12. Por eso la regla para quedarse con la instrucción nueva se fijó antes de la tercera pasada. No la cumplió, y se volvió a la instrucción anterior. La variación entre pasadas es una limitación de medir con una sola ejecución, y se declara en las conclusiones.
 
 \pendiente{implementación de la funcionalidad 008 (hitos H12 a H14)}
 
@@ -284,12 +294,12 @@ Con la regla definitiva se repitió la pregunta una sola vez. El sistema mostró
 
 \subsection{Pipeline}\label{subsec:Pipeline}
 
-El pipeline de GitHub Actions se ejecuta en cada cambio de la PR y consta de dos trabajos (tabla~\ref{tab:Pipeline}). El del \emph{backend} levanta PostgreSQL y Mailpit con las mismas imágenes que el entorno local, por lo que las pruebas de integración no simulan la base de datos ni el correo.
+El pipeline de GitHub Actions se ejecuta en cada cambio de la PR y consta de tres trabajos (tabla~\ref{tab:Pipeline}). El tercero, añadido en el cierre de la 002, ejecuta las pruebas de extremo a extremo (apartado~\ref{subsec:E2E}). El del \emph{backend} levanta PostgreSQL y Mailpit con las mismas imágenes que el entorno local, por lo que las pruebas de integración no simulan la base de datos ni el correo.
 
 \begin{table}[htbp]
 	\centering
 	\small
-	\caption{Comprobaciones del pipeline a 10 de diciembre de 2026. Elaboración propia.}
+	\caption{Comprobaciones del pipeline a 16 de diciembre de 2026. Elaboración propia.}
 	\label{tab:Pipeline}
 	\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 		\toprule
@@ -299,13 +309,14 @@ El pipeline de GitHub Actions se ejecuta en cada cambio de la PR y consta de dos
 		Tipos & mypy estricto & TypeScript estricto \\
 		Dependencias & pip-audit (falla con cualquier vulnerabilidad conocida) & npm audit (falla con altas o críticas) \\
 		Pruebas & pytest & Vitest \\
+		Extremo a extremo & -- & Playwright, en Chrome para Android emulado \\
 		Evaluación & Recuperación del RAG (SC-101) con el conjunto de ajuste & -- \\
 		Coherencia & El OpenAPI versionado es el que genera la API & Los tipos versionados corresponden al OpenAPI \\
 		\bottomrule
 	\end{tabularx}
 \end{table}
 
-La auditoría de dependencias tuvo un efecto real: entre el 14 y el 23 de noviembre el pipeline estuvo en rojo por una vulnerabilidad publicada en una dependencia indirecta (\texttt{opentelemetry-api}), sin relación con los cambios de esos días, que solo afectaban a documentos. No se advirtió hasta empezar el hito H2, cuando se actualizó la dependencia (\texttt{62e619d}). El episodio muestra que una puerta automática solo es útil si alguien atiende a su resultado. Volvió a ocurrir en diciembre con \texttt{cross-spawn}, por una vulnerabilidad crítica, y con \texttt{filelock}, que acumulaba 30; en ambos casos bastó con actualizar la dependencia.
+La auditoría de dependencias tuvo un efecto real: entre el 14 y el 23 de noviembre el pipeline estuvo en rojo por una vulnerabilidad publicada en una dependencia indirecta (\texttt{opentelemetry-api}), sin relación con los cambios de esos días, que solo afectaban a documentos. No se advirtió hasta empezar el hito H2, cuando se actualizó la dependencia (\texttt{62e619d}). El episodio muestra que una puerta automática solo es útil si alguien atiende a su resultado. Volvió a ocurrir en diciembre con \texttt{cross-spawn}, por una vulnerabilidad crítica, y con \texttt{filelock}, que acumulaba 30; en ambos casos bastó con actualizar la dependencia. La última vez fue el 16 de diciembre, al cerrar la 002: un aviso crítico nuevo para Vite, la herramienta que compila la aplicación web, puso en rojo las ramas abiertas. Según el aviso (GHSA-p4f5-76q4-ffq7), afectaba al servidor de desarrollo, que la demostración no usa. Aun así se actualizó Vite a la versión 8.4.4 en la rama de la 001 y desde ella en las demás, para no aceptar una vulnerabilidad crítica en el pipeline.
 
 El pipeline también dejó de ejecutarse dos veces sin que nada fallara, en los hitos H3 y H10. GitHub no lanza el pipeline de una PR que tiene conflictos con su rama base, y los provocaron cambios que otra sesión había subido a esa rama en ficheros comunes, como el registro del proceso. Es un coste de trabajar con dos sesiones en paralelo. En el hito H8, una caída de GitHub Actions dejó sin ejecución a casi todos los \emph{commits}; se sustituyó por las comprobaciones locales hasta que el servicio se recuperó y el resultado final pasó en verde.
 
@@ -382,7 +393,43 @@ Con el conjunto de ajuste, la búsqueda recupera el artículo esperado en 11 de 
 
 Estas cifras son provisionales, porque proceden de las preguntas con las que se ajusta el sistema. El resultado válido será el del conjunto final, que se medirá una sola vez. Hay además una incidencia que declarar: durante el hito H8, el agente que programaba vio sin querer las primeras filas de ese conjunto en el documento de revisión. Quedó anotado en el registro y no se ajustó nada a partir de ellas.
 
-\pendiente{pruebas E2E con Playwright, rendimiento con k6, evaluación final de la 002 (SC-101 a SC-108) y evaluación de los avisos de la 008 (SC-801 a SC-807)}
+\subsection{Evaluación final de las consultas}\label{subsec:EvaluacionFinal002}
+
+El conjunto final tiene 40 preguntas: 30 cuya respuesta está en el corpus y 10 que no la tienen. Se midió una sola vez, el 15 de diciembre, con la búsqueda híbrida y con una línea base que busca solo por vectores. Un segundo modelo, Claude Sonnet, hizo de juez de la fidelidad y de las citas. La tabla~\ref{tab:EvaluacionFinal002} recoge los resultados.
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\caption{Evaluación final de las consultas normativas (conjunto final, una sola pasada). Elaboración propia a partir de los informes de evaluación del repositorio.}
+	\label{tab:EvaluacionFinal002}
+	\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xlll@{}}
+		\toprule
+		\textbf{Criterio} & \textbf{Híbrida} & \textbf{Solo vectores} & \textbf{¿Cumple?} \\
+		\midrule
+		SC-101. Recupera el artículo esperado & 90,0\,\% (27/30) & 86,7\,\% & Sí \\
+		SC-102. Afirmaciones respaldadas por la cita & 95,8\,\% (46/48) & 85,2\,\% & Sí \\
+		SC-103. Cita correcta & 66,7\,\% (20/30) & 76,7\,\% & No \\
+		SC-104. Se abstiene sin respuesta en el corpus & 10 de 10 & 10 de 10 & Sí \\
+		SC-104. Se abstiene teniendo la respuesta & 10 de 30 & 7 de 30 & No \\
+		SC-105 y SC-106. Citas visibles y tiempo & 40 de 40 & 40 de 40 & Sí \\
+		SC-108. Gasto de la evaluación & 0,18 USD & 0,19 USD & Sí \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+La búsqueda híbrida justifica su complejidad en la recuperación y en la fidelidad, pero no en las citas. Las diez abstenciones con respuesta tienen tres causas: en tres preguntas la búsqueda no trajo el artículo; en cuatro, el modelo lo tenía y prefirió no responder; y en tres, la regla de las cantidades (apartado~\ref{subsubsec:ReglaCifras}) descartó una frase con una cifra sin cita. El sistema prefiere callar a afirmar sin fuente, que es lo que pide el principio IV, pero lo hace más de lo deseable. El alumno decidió no cambiar el sistema después de ver el conjunto final y declarar ambos incumplimientos como limitación.
+
+\subsubsection{¿Se puede confiar en el juez?}
+
+Para comprobarlo, el alumno etiquetó a mano 24 afirmaciones de 10 respuestas, sin ver el veredicto del juez salvo en una de ellas, que se declara. Coincidieron en 20 de 24 (83,3\,\%), con una kappa de Cohen de 0,28. Las cuatro discrepancias son afirmaciones que el juez dio por respaldadas y el alumno no. El juez es, por tanto, más indulgente, y la fidelidad del 95,8\,\% está probablemente sobrestimada. Un juez más estricto queda para los próximos pasos. \pendiente{referencia para interpretar la kappa}
+
+\subsection{Pruebas de extremo a extremo y validación manual}\label{subsec:E2E}
+
+Las pruebas de extremo a extremo con Playwright recorren la aplicación compilada en un Chrome para Android emulado, con la API simulada. Las cuatro primeras fallaron todas por la misma causa, ajena a lo que probaban: al entrar desde la página inicial, la aplicación se quedaba en la pantalla de acceso hasta recargar. Era un fallo de la 001 que las pruebas unitarias no veían, porque cada una monta su página por separado. Se corrigió en la rama de la 001 y se llevó a la 002.
+
+Después, el alumno recorrió a mano los once escenarios de la guía de validación con el modelo real, por 0,012 dólares. Diez dieron el resultado esperado; en el cuarto, el sistema se abstuvo teniendo la respuesta, el mismo comportamiento que mide SC-104. Se omitió el de quitar la clave de la API, que cubren las pruebas automáticas. La prueba de privacidad merece un comentario: la primera palabra elegida como marca, <<girasol>>, aparecía en el corpus y en el listado de productos, y la búsqueda en los registros no probaba nada. Se repitió con una marca inventada, que no apareció ni en los registros ni en la base de datos.
+
+\pendiente{rendimiento con k6 y evaluación de los avisos de la 008 (SC-801 a SC-807)}
 
 \section{Resultados del proceso}\label{sec:ResultadosProceso}
 % Métricas del registro y del repositorio: iteraciones, código corregido,
