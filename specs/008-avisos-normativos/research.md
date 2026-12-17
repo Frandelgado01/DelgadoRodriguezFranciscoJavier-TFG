@@ -126,8 +126,9 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
 
 - **Decisión** (2026-12-16, comentarios del tutor): `evaluacion/tratamientos.yaml` con tratamientos de referencia construidos por el agente a
   partir de usos reales del listado del 23/11/2026 y **revisados por el alumno**: al menos dos por cada tipo de REQ-81 a REQ-85 y algunos
-  correctos, sin avisos. Cada uno lleva sus datos, los datos y los usos de su producto copiados del listado y los avisos esperados (tipo y, si
-  es de una parcela, cuál).
+  correctos, sin avisos. Cada uno lleva sus datos y los avisos esperados (tipo y, si es de una parcela, cuál); los datos y los usos de los
+  productos, copiados sin cambios del listado, van una sola vez en una sección común del fichero, para no repetirlos en cada tratamiento
+  (decisión del alumno, 2026-12-17). Una fecha `hoy` fija hace repetible el plazo de la eficacia.
   - **SC-801**: `backend/scripts/evaluar_avisos.py` lee el fichero, calcula los avisos con las funciones puras de R83, **sin base de datos, sin
     red y sin llamar a Claude**, y escribe una tabla en Markdown con cada tratamiento, los avisos esperados, los obtenidos y si coinciden. Termina
     con código 1 si alguno no coincide o si hay tratamientos sin revisar. El CI lo ejecuta en cada PR, en el trabajo del backend, y falla por

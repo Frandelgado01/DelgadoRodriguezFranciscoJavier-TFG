@@ -152,6 +152,26 @@ tratamientos:
     unidad: L
   otros: []
   esperados: []
+- id: C08
+  caso: 'HIDRO 40 WG en tomate contra la tuberculosis del olivo (9.9.2): en tomate está autorizado contra «Bacteriosis» (9),
+    que es general y contiene ese código, así que lo cubre (REQ-83). 9.9.2 es el único código concreto de bacteriosis que
+    hay en la muestra copiada del listado: los de las bacteriosis del tomate (por ejemplo, Xanthomonas vesicatoria) figuran
+    en el listado, pero su código no está en el equipo. Dosis de 2 kg/ha, por debajo de la máxima (2,5).'
+  revisada: false
+  fecha: '2026-07-10'
+  eficacia: buena
+  plaga: 9.9.2
+  parcelas:
+  - id: P1
+    cultivo: '0103010301000000'
+    superficie: 2
+  productos:
+  - numero_registro: '25269'
+    nombre: HIDRO 40 WG
+    cantidad: 4
+    unidad: kg
+  otros: []
+  esperados: []
 - id: E01
   caso: Sin la eficacia, a más de dos semanas de que venza el plazo de un mes (01/01/2027).
   revisada: false
@@ -516,6 +536,31 @@ tratamientos:
     - P1
     productos:
     - '21874'
+  esperados:
+  - tipo: intervalo_menor
+    parcela: P1
+- id: I03
+  caso: 'HIDRO 40 WG en tomate contra el mildiu con otro tratamiento del mismo producto 5 días antes: el intervalo del uso
+    es «7-14» días y se toma el menor (7), así que 5 es menor (REQ-85). Dosis de 2 kg/ha, por debajo de la máxima (2,5).'
+  revisada: false
+  fecha: '2026-07-10'
+  eficacia: buena
+  plaga: 8.48.4.5
+  parcelas:
+  - id: P1
+    cultivo: '0103010301000000'
+    superficie: 2
+  productos:
+  - numero_registro: '25269'
+    nombre: HIDRO 40 WG
+    cantidad: 4
+    unidad: kg
+  otros:
+  - fecha: '2026-07-05'
+    parcelas:
+    - P1
+    productos:
+    - '25269'
   esperados:
   - tipo: intervalo_menor
     parcela: P1

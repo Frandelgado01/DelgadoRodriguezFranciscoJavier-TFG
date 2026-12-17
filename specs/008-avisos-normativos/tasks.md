@@ -126,8 +126,8 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
 - [ ] T-222 [US2] Implementar los avisos del cuaderno en `frontend/src/paginas/cuaderno/` y su descarga en `frontend/src/sync/`. Pasan las pruebas
   de T-221. (REQ-80, REQ-87)
 - [ ] T-223 [US1] Redactar `evaluacion/tratamientos.yaml` a partir de usos reales del listado del 23/11/2026: al menos dos tratamientos por cada
-  tipo de REQ-81 a REQ-85 y cuatro correctos, sin avisos, cada uno con sus datos, los datos y los usos de su producto copiados del listado y los
-  avisos esperados. **El alumno los revisa** (campo `revisada`). Se puede hacer desde el principio del hito. (REQ-92; R88)
+  tipo de REQ-81 a REQ-85 y cuatro correctos, sin avisos, cada uno con sus datos y los avisos esperados; los datos y los usos de los productos,
+  copiados del listado, en una sección común (R88). **El alumno los revisa** (campo `revisada`). Se puede hacer desde el principio del hito. (REQ-92; R88)
 - [ ] T-224 [US1] Escribir las pruebas (deben fallar) de la evaluación en `backend/tests/unit/test_evaluar_avisos.py`, con un fichero de muestra:
   calcula los avisos con las reglas de T-214 sin base de datos ni red (sin cliente de Claude); la tabla tiene una fila por tratamiento con los
   avisos esperados, los obtenidos y si coinciden, y el total; termina con código 1 si alguno no coincide o hay tratamientos sin revisar.
