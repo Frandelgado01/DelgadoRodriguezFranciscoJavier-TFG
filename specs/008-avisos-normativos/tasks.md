@@ -50,7 +50,7 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
 - [X] T-202 [US4] Implementar `avisos/listado.py`, la migración de las columnas y tablas de T-201 (incluido el índice (`numero_registro`,
   `codigo_cultivo`, `codigo_plaga`) y el cambio de nombre de `agente` a `plaga`) y ampliar `scripts/importar_productos.py`. Pasan las pruebas
   de T-201. (REQ-82 a REQ-85, REQ-91; R81)
-- [ ] T-203 [P] [US4] Escribir las pruebas (deben fallar) de la jerarquía en `backend/tests/unit/test_codigos.py`: «Vid»
+- [X] T-203 [P] [US4] Escribir las pruebas (deben fallar) de la jerarquía en `backend/tests/unit/test_codigos.py`: «Vid»
   `0101020700000000` cubre «Vid de vinificación» `0101020702000000` y no al revés; un código se cubre a sí mismo; «Oídios» `8.30` cubre
   «Oídio de la vid» `8.30.2.6`; `8.3` no cubre `8.30`; cadenas vacías o mal formadas no cubren nada. (REQ-83; R82)
 - [ ] T-204 [US4] Implementar `avisos/codigos.py`. Pasan las pruebas de T-203. (REQ-83; R82)
