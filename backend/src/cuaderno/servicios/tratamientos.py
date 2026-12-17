@@ -20,6 +20,7 @@ from cuaderno.config import ZONA_HORARIA
 from cuaderno.dominio.dosis import calcular_dosis
 from cuaderno.dominio.validacion import DatosNoValidos, ErrorRegla, validar_tratamiento
 from cuaderno.esquemas.tratamiento import (
+    CompletarEficacia,
     DatosTratamiento,
     PaginaTratamientos,
     ParcelaTratada,
@@ -257,6 +258,71 @@ def registrar(
     )
     s.commit()
     return s.get_one(modelos.Tratamiento, datos.id), True
+
+
+MENSAJE_YA_TIENE_EFICACIA = (
+    "Este tratamiento ya tiene la eficacia anotada, quizá desde otro dispositivo: "
+    "no se ha cambiado."
+)
+MENSAJE_OTRA_VERSION = (
+    "Este tratamiento ha cambiado desde que lo descargaste: no se ha cambiado la eficacia."
+)
+
+
+def completar_eficacia(
+    s: Session,
+    tratamiento_id: uuid.UUID,
+    datos: CompletarEficacia,
+    explotacion_id: uuid.UUID,
+    ahora: datetime,
+) -> modelos.Tratamiento:
+    """Guarda la eficacia de un tratamiento que no la tiene (REQ-93; R90 de la 008).
+
+    Idempotente por `idOperacion`: un reintento encuentra el cambio y no lo aplica otra vez (R4). Si
+    la versión no coincide o ya hay eficacia responde 409 sin sobrescribir ni marcar conflicto.
+    """
+    tratamiento = s.exec(
+        select(modelos.Tratamiento)
+        .where(col(modelos.Tratamiento.id) == tratamiento_id)
+        .with_for_update()
+    ).first()
+    if tratamiento is None or tratamiento.explotacion_id != explotacion_id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No existe en tu explotación.")
+    hecho = s.get(modelos.Cambio, datos.id_operacion)
+    if hecho is not None:
+        if hecho.tratamiento_id != tratamiento_id:
+            raise HTTPException(status.HTTP_409_CONFLICT, MENSAJE_ID_OCUPADO)
+        return tratamiento
+    if tratamiento.eficacia is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, MENSAJE_YA_TIENE_EFICACIA)
+    if tratamiento.version != datos.version_base:
+        raise HTTPException(status.HTTP_409_CONFLICT, MENSAJE_OTRA_VERSION)
+    ultimo = s.exec(
+        select(modelos.Cambio)
+        .where(col(modelos.Cambio.tratamiento_id) == tratamiento_id)
+        .order_by(col(modelos.Cambio.version_base).desc())
+    ).first()
+    assert ultimo is not None  # noqa: S101 (todo tratamiento tiene su cambio de creación)
+    anterior = ultimo.datos_nuevos
+    tratamiento.eficacia = datos.eficacia
+    tratamiento.version += 1
+    s.add(tratamiento)
+    s.add(
+        modelos.Cambio(
+            id=datos.id_operacion,
+            tratamiento_id=tratamiento_id,
+            tipo="correccion",
+            version_base=datos.version_base,
+            version_resultante=tratamiento.version,
+            datos_anteriores=anterior,
+            datos_nuevos=anterior | {"eficacia": datos.eficacia},
+            realizado_en=ahora,
+            recibido_en=ahora,
+        )
+    )
+    s.commit()
+    s.refresh(tratamiento)
+    return tratamiento
 
 
 def a_esquema(s: Session, t: modelos.Tratamiento) -> Tratamiento:

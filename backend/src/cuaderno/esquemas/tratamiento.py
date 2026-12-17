@@ -118,6 +118,16 @@ class Tratamiento(TratamientoNuevo):
     en_conflicto: bool
 
 
+class CompletarEficacia(Esquema):
+    """PATCH reducido de la 008: solo la eficacia, si el tratamiento no la tiene (REQ-93; R90)."""
+
+    model_config = Esquema.model_config | {"extra": "forbid"}
+
+    id_operacion: uuid.UUID = Field(description="Idempotencia (R4 de la 001)")
+    version_base: int = Field(ge=1)
+    eficacia: Literal["buena", "regular", "mala"]
+
+
 class PaginaTratamientos(Esquema):
     elementos: list[Tratamiento]
     total: int = Field(ge=0)

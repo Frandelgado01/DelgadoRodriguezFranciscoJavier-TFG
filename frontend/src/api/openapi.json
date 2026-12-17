@@ -1324,6 +1324,83 @@
       }
     },
     "/tratamientos/{id}": {
+      "patch": {
+        "tags": [
+          "tratamientos"
+        ],
+        "summary": "Completar la eficacia de un tratamiento guardado (REQ-93; R90 de la 008)",
+        "description": "Versión reducida del PATCH de la 001: solo la eficacia, y solo si el tratamiento no la tiene. Idempotente por `idOperacion`.",
+        "operationId": "completar_eficacia_tratamientos__id__patch",
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompletarEficacia"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tratamiento"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe en la explotación del usuario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "La versión ha cambiado o ya tiene eficacia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos no válidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidacion"
+                }
+              }
+            }
+          }
+        }
+      },
       "get": {
         "tags": [
           "tratamientos"
@@ -2392,6 +2469,39 @@
         ],
         "title": "Codigo",
         "description": "Cultivo o plaga del listado, con su código y su nombre literal."
+      },
+      "CompletarEficacia": {
+        "properties": {
+          "idOperacion": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Idoperacion",
+            "description": "Idempotencia (R4 de la 001)"
+          },
+          "versionBase": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Versionbase"
+          },
+          "eficacia": {
+            "type": "string",
+            "enum": [
+              "buena",
+              "regular",
+              "mala"
+            ],
+            "title": "Eficacia"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "idOperacion",
+          "versionBase",
+          "eficacia"
+        ],
+        "title": "CompletarEficacia",
+        "description": "PATCH reducido de la 008: solo la eficacia, si el tratamiento no la tiene (REQ-93; R90)."
       },
       "ConfirmacionRecuperacion": {
         "properties": {

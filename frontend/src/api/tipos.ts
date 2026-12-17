@@ -325,7 +325,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Completar la eficacia de un tratamiento guardado (REQ-93; R90 de la 008)
+         * @description Versión reducida del PATCH de la 001: solo la eficacia, y solo si el tratamiento no la tiene. Idempotente por `idOperacion`.
+         */
+        patch: operations["completar_eficacia_tratamientos__id__patch"];
         trace?: never;
     };
     "/productos-autorizados": {
@@ -694,6 +698,25 @@ export interface components {
             codigo: string;
             /** Nombre */
             nombre: string;
+        };
+        /**
+         * CompletarEficacia
+         * @description PATCH reducido de la 008: solo la eficacia, si el tratamiento no la tiene (REQ-93; R90).
+         */
+        CompletarEficacia: {
+            /**
+             * Idoperacion
+             * Format: uuid
+             * @description Idempotencia (R4 de la 001)
+             */
+            idOperacion: string;
+            /** Versionbase */
+            versionBase: number;
+            /**
+             * Eficacia
+             * @enum {string}
+             */
+            eficacia: "buena" | "regular" | "mala";
         };
         /** ConfirmacionRecuperacion */
         ConfirmacionRecuperacion: {
@@ -2377,6 +2400,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    completar_eficacia_tratamientos__id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompletarEficacia"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tratamiento"];
+                };
+            };
+            /** @description No existe en la explotación del usuario */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+            /** @description La versión ha cambiado o ya tiene eficacia */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+            /** @description Datos no válidos */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorValidacion"];
                 };
             };
         };
