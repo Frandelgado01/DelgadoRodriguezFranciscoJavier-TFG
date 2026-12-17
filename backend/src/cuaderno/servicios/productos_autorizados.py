@@ -176,7 +176,16 @@ def leer_listado(ruta: Path) -> list[ProductoListado]:
         raise ErrorListado(f"No se puede leer el listado: {error}") from error
     if not isinstance(datos, dict) or not isinstance(datos.get("Productos"), list):
         raise ErrorListado("El fichero no tiene la lista «Productos»")
-    return [_producto(p, i) for i, p in enumerate(datos["Productos"], start=1)]
+    return leer_productos(datos["Productos"])
+
+
+def leer_productos(productos: list[Any]) -> list[ProductoListado]:
+    """Productos tal como vienen en el listado, con la interpretación de la importación.
+
+    La usa también la evaluación de los avisos (T-225 de la 008), que copia los productos del
+    listado en `evaluacion/tratamientos.yaml`.
+    """
+    return [_producto(p, i) for i, p in enumerate(productos, start=1)]
 
 
 # --- Importación ---

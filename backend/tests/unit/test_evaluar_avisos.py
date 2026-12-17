@@ -98,11 +98,11 @@ INTERVALO = _tratamiento(
 SIN_EFICACIA = _tratamiento("E01", [{"tipo": "falta_eficacia"}], fecha="2026-11-17", eficacia=None)
 
 
-def _fichero(tmp_path: Path, tratamientos: list[dict[str, Any]], **cambios: Any) -> Path:
+def _fichero(tmp_path: Path, casos: list[dict[str, Any]], **cambios: Any) -> Path:
     documento = {
         "fecha_listado": "2026-11-23",
         "hoy": "2026-12-17",
-        "tratamientos": tratamientos,
+        "tratamientos": casos,
         "productos": [PRODUCTO],
         **cambios,
     }
