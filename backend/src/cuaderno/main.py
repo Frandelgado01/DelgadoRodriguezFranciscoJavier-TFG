@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from cuaderno.api import (
+    catalogo,
     consultas,
     cuenta,
     equipos,
@@ -37,6 +38,7 @@ api.include_router(productos.router)
 api.include_router(tratamientos.router)
 api.include_router(productos_autorizados.router)
 api.include_router(consultas.router)
+api.include_router(catalogo.router)
 
 
 @asynccontextmanager

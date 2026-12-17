@@ -4,6 +4,7 @@ La PWA los descarga con los datos maestros para elegir cultivo, plaga y producto
 cargan con la muestra real del listado del 23/11/2026 (`tests/datos/productos`).
 """
 
+import unicodedata
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -25,6 +26,10 @@ def con_listado(cliente: TestClient, bd: Engine) -> TestClient:
     importar(bd, leer_listado(MUESTRA), date(2026, 11, 23))
     entrar(cliente)
     return cliente
+
+
+def _sin_tildes(texto: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", texto) if not unicodedata.combining(c))
 
 
 def _get(cliente: TestClient, ruta: str) -> list[dict[str, Any]]:
@@ -49,7 +54,8 @@ def test_req91_catalogo_de_cultivos(con_listado: TestClient) -> None:
     esperados = {(u.codigo_cultivo, u.cultivo) for p in leer_listado(MUESTRA) for u in p.usos}
     assert {(c["codigo"], c["nombre"]) for c in cultivos} == esperados
     assert len(cultivos) == 18
-    assert [c["nombre"] for c in cultivos] == sorted(c["nombre"] for c in cultivos)
+    nombres = [c["nombre"] for c in cultivos]
+    assert nombres == sorted(nombres, key=_sin_tildes)  # por nombre, como en español
 
 
 def test_req91_catalogo_de_plagas(con_listado: TestClient) -> None:

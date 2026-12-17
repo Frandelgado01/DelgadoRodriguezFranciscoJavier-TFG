@@ -1751,6 +1751,166 @@
           }
         ]
       }
+    },
+    "/catalogo/cultivos": {
+      "get": {
+        "tags": [
+          "catalogo"
+        ],
+        "summary": "Catálogo de cultivos del listado (REQ-91)",
+        "operationId": "listar_cultivos_catalogo_cultivos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Codigo"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Cultivos Catalogo Cultivos Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ]
+      }
+    },
+    "/catalogo/plagas": {
+      "get": {
+        "tags": [
+          "catalogo"
+        ],
+        "summary": "Catálogo de plagas del listado (REQ-91)",
+        "operationId": "listar_plagas_catalogo_plagas_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Codigo"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Plagas Catalogo Plagas Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ]
+      }
+    },
+    "/catalogo/productos": {
+      "get": {
+        "tags": [
+          "catalogo"
+        ],
+        "summary": "Productos del listado, para proponer el nombre y el estado al dar de alta uno (REQ-91)",
+        "operationId": "listar_productos_catalogo_productos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProductoCatalogo"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Productos Catalogo Productos Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ]
+      }
+    },
+    "/catalogo/usos-explotacion": {
+      "get": {
+        "tags": [
+          "catalogo"
+        ],
+        "summary": "Pares cultivo–plaga autorizados de los productos de la explotación, para ordenar la lista de plagas (REQ-91; R87)",
+        "operationId": "listar_usos_explotacion_catalogo_usos_explotacion_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UsoExplotacion"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Usos Explotacion Catalogo Usos Explotacion Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1834,6 +1994,25 @@
           "urlOficial"
         ],
         "title": "Cita"
+      },
+      "Codigo": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "nombre"
+        ],
+        "title": "Codigo",
+        "description": "Cultivo o plaga del listado, con su código y su nombre literal."
       },
       "ConfirmacionRecuperacion": {
         "properties": {
@@ -2967,6 +3146,30 @@
         ],
         "title": "ProductoAutorizado"
       },
+      "ProductoCatalogo": {
+        "properties": {
+          "numeroRegistro": {
+            "type": "string",
+            "title": "Numeroregistro"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "numeroRegistro",
+          "nombre",
+          "estado"
+        ],
+        "title": "ProductoCatalogo",
+        "description": "Producto del listado, para proponer el nombre oficial y el estado al dar de alta uno."
+      },
       "ProductoConCultivos": {
         "properties": {
           "numeroRegistro": {
@@ -3538,6 +3741,30 @@
           "tipoUsuario"
         ],
         "title": "UsoAutorizado"
+      },
+      "UsoExplotacion": {
+        "properties": {
+          "numeroRegistro": {
+            "type": "string",
+            "title": "Numeroregistro"
+          },
+          "codigoCultivo": {
+            "type": "string",
+            "title": "Codigocultivo"
+          },
+          "codigoPlaga": {
+            "type": "string",
+            "title": "Codigoplaga"
+          }
+        },
+        "type": "object",
+        "required": [
+          "numeroRegistro",
+          "codigoCultivo",
+          "codigoPlaga"
+        ],
+        "title": "UsoExplotacion",
+        "description": "Par cultivo–plaga autorizado de un producto de la explotación (con el número del listado)."
       },
       "ValidationError": {
         "properties": {

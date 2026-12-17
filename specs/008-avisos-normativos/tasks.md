@@ -65,7 +65,7 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
   `GET /catalogo/cultivos`, `/catalogo/plagas` y `/catalogo/productos`; `/catalogo/usos-explotacion` devuelve solo los pares de los productos de
   la explotación; el enlace es exacto tras quitar espacios y pasar a mayúsculas (« es-00123 » enlaza con `ES-00123`; `00123` no); sin sesión,
   401. (REQ-91; R87)
-- [ ] T-208 [US4] Implementar `api/catalogo.py` y `modelos/catalogo.py`. Pasan las pruebas de T-207. (REQ-91; R87)
+- [X] T-208 [US4] Implementar `api/catalogo.py` y `modelos/catalogo.py`. Pasan las pruebas de T-207. (REQ-91; R87)
 - [ ] T-209 [US4] Escribir las pruebas (deben fallar) de la PWA en `frontend/tests/sync/catalogo.test.ts` y
   `frontend/tests/paginas/tratamiento.test.tsx`: los catálogos se descargan con los datos maestros a los almacenes `cultivosListado`,
   `plagasListado`, `productosListado` y `usosExplotacion` y se usan sin conexión (H4-5); cada parcela pide el cultivo del catálogo, propuesto con
