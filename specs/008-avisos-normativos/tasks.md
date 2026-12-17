@@ -61,7 +61,7 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
 - [X] T-206 [US4] Escribir la migración (`tratamiento_parcela.codigo_cultivo` TEXT NULL, FK → `cultivo_listado`; `tratamiento.codigo_plaga` TEXT
   NULL, FK → `plaga_listado`), los modelos, los esquemas y el servicio; regenerar `frontend/src/api/openapi.json` y los tipos. Pasan las pruebas de
   T-205. (REQ-91)
-- [ ] T-207 [P] [US4] Escribir las pruebas (deben fallar) de los catálogos en `backend/tests/integration/test_catalogo.py` y el contrato:
+- [X] T-207 [P] [US4] Escribir las pruebas (deben fallar) de los catálogos en `backend/tests/integration/test_catalogo.py` y el contrato:
   `GET /catalogo/cultivos`, `/catalogo/plagas` y `/catalogo/productos`; `/catalogo/usos-explotacion` devuelve solo los pares de los productos de
   la explotación; el enlace es exacto tras quitar espacios y pasar a mayúsculas (« es-00123 » enlaza con `ES-00123`; `00123` no); sin sesión,
   401. (REQ-91; R87)
