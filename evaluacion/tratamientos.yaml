@@ -153,14 +153,14 @@ tratamientos:
   otros: []
   esperados: []
 - id: C08
-  caso: 'HIDRO 40 WG en tomate contra la tuberculosis del olivo (9.9.2): en tomate está autorizado contra «Bacteriosis» (9),
-    que es general y contiene ese código, así que lo cubre (REQ-83). 9.9.2 es el único código concreto de bacteriosis que
-    hay en la muestra copiada del listado: los de las bacteriosis del tomate (por ejemplo, Xanthomonas vesicatoria) figuran
-    en el listado, pero su código no está en el equipo. Dosis de 2 kg/ha, por debajo de la máxima (2,5).'
-  revisada: true
+  caso: 'HIDRO 40 WG en tomate contra la mancha bacteriana del tomate, Xanthomonas vesicatoria (9.11.7): en tomate está
+    autorizado contra «Bacteriosis» (9), que es general y contiene ese código, así que lo cubre (REQ-83). El código 9.11.7
+    sale del catálogo de plagas del listado del 18/12/2026; los productos y usos de este fichero siguen siendo los del
+    23/11/2026. Dosis de 2 kg/ha, por debajo de la máxima (2,5).'
+  revisada: false
   fecha: '2026-07-10'
   eficacia: buena
-  plaga: 9.9.2
+  plaga: 9.11.7
   parcelas:
   - id: P1
     cultivo: '0103010301000000'
