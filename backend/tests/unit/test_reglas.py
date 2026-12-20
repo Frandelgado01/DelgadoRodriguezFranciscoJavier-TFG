@@ -88,6 +88,7 @@ def avisos(
     otros: list[OtroTratamiento] | None = None,
     fecha_listado: date | None = LISTADO,
     hoy: date = HOY,
+    guardado: bool = False,
 ) -> list[Aviso]:
     datos = productos if productos is not None else [producto()]
     return calcular_avisos(
@@ -96,6 +97,7 @@ def avisos(
         otros or [],
         fecha_listado=fecha_listado,
         hoy=hoy,
+        guardado=guardado,
     )
 
 
@@ -432,6 +434,35 @@ def test_req83_varias_parcelas_el_cultivo_por_parcela() -> None:
 
 
 # --- Datos que faltan ---
+
+
+def test_req87_antes_de_guardar_aconseja_corregir_y_guardado_no() -> None:
+    """REQ-87: lo que puede hacer el agricultor tiene que existir: un tratamiento ya guardado no
+    se puede corregir en la aplicación (solo completar la eficacia, REQ-93)."""
+    dosis_alta = (ProductoAplicado("ES-00123", "Cobre", Decimal("3"), "kg"),)
+    en_trigo = (Parcela(parcela_id="par-1", codigo_cultivo=TRIGO, superficie=Decimal("1")),)
+    sin_cultivo = (Parcela(parcela_id="par-1", codigo_cultivo=None, superficie=Decimal("1")),)
+    casos: list[tuple[str, Tratamiento, list[OtroTratamiento]]] = [
+        ("dosis_superior", tratamiento(productos=dosis_alta), []),
+        ("cultivo_no_autorizado", tratamiento(parcelas=en_trigo), []),
+        ("plaga_no_autorizada", tratamiento(codigo_plaga=POLILLA), []),
+        (
+            "intervalo_menor",
+            tratamiento(),
+            [OtroTratamiento(date(2026, 3, 9), frozenset({"par-1"}), frozenset({"ES-00123"}))],
+        ),
+        ("faltan_datos_listado", tratamiento(parcelas=sin_cultivo), []),
+    ]
+    for tipo, t, otros in casos:
+        [borrador] = avisos(t, otros=otros)
+        [guardado] = avisos(t, otros=otros, guardado=True)
+        assert borrador.tipo == guardado.tipo == tipo
+        assert "corrige el tratamiento" in borrador.que_hacer
+        assert "corrige el tratamiento" not in guardado.que_hacer
+        assert "no se puede corregir en la aplicación" in guardado.que_hacer
+        assert "etiqueta" in guardado.que_hacer and "asesor" in guardado.que_hacer
+        # Solo cambia el consejo: el aviso es el mismo.
+        assert replace(guardado, que_hacer=borrador.que_hacer) == borrador
 
 
 def test_tratamiento_sin_codigos_solo_avisa_de_que_faltan_datos() -> None:

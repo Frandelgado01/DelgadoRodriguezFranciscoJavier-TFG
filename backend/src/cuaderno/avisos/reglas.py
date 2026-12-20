@@ -13,10 +13,12 @@ resultado (REQ-86). Los mensajes salen de plantillas en lenguaje llano.
 - Intervalo (REQ-85), por parcela, con otros tratamientos del mismo producto antes o después.
 - Con varios usos aplicables se compara con el más permisivo (REQ-86).
 - Sin el cultivo del listado (tratamientos anteriores a la 008) solo se avisa de que faltan datos.
+- El consejo (REQ-87) solo dice «corrige el tratamiento» antes de guardarlo: uno ya guardado no se
+  puede corregir en la aplicación, solo completar su eficacia (REQ-93).
 """
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
 from typing import Literal
@@ -189,6 +191,18 @@ QUE_HACER_LISTADO = (
     "Revisa la etiqueta del producto o consulta a tu asesor. "
     "Si te equivocaste al anotarlo, corrige el tratamiento."
 )
+QUE_HACER_SIN_CULTIVO = "Si quieres comprobarlo, corrige el tratamiento y elige el cultivo."
+# Los mismos consejos cuando el tratamiento ya está guardado.
+QUE_HACER_GUARDADO = {
+    QUE_HACER_LISTADO: (
+        "Revisa la etiqueta del producto o consulta a tu asesor. "
+        "Un tratamiento ya guardado no se puede corregir en la aplicación."
+    ),
+    QUE_HACER_SIN_CULTIVO: (
+        "Compruébalo tú en la etiqueta del producto o consulta a tu asesor. "
+        "Un tratamiento ya guardado no se puede corregir en la aplicación."
+    ),
+}
 
 
 # --- Reglas ---
@@ -423,7 +437,7 @@ def _del_listado(
                     "Este tratamiento no tiene el cultivo del listado del MAPA, así que no se "
                     "puede comprobar con los usos autorizados."
                 ),
-                que_hacer="Si quieres comprobarlo, corrige el tratamiento y elige el cultivo.",
+                que_hacer=QUE_HACER_SIN_CULTIVO,
                 fuentes=(FuenteNorma(NORMA_RLG7),),
             )
         ]
@@ -478,9 +492,17 @@ def calcular_avisos(
     *,
     fecha_listado: date | None,
     hoy: date,
+    guardado: bool = False,
 ) -> list[Aviso]:
-    """Avisos del tratamiento en orden fijo. Sin listado importado, solo los de la eficacia."""
+    """Avisos del tratamiento en orden fijo. Sin listado importado, solo los de la eficacia.
+
+    Con `guardado`, los consejos no proponen corregirlo.
+    """
     avisos = _eficacia(tratamiento, hoy)
     if fecha_listado is not None:
         avisos += _del_listado(tratamiento, productos, otros, fecha_listado)
+    if guardado:
+        avisos = [
+            replace(a, que_hacer=QUE_HACER_GUARDADO.get(a.que_hacer, a.que_hacer)) for a in avisos
+        ]
     return sorted(avisos, key=_clave)

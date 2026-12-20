@@ -268,6 +268,8 @@ def _calcular(
     guardados: Sequence[_Guardado],
     excluido: uuid.UUID | None,
     hoy: date,
+    *,
+    guardado: bool,
 ) -> list[reglas.Aviso]:
     return reglas.calcular_avisos(
         datos,
@@ -275,6 +277,7 @@ def _calcular(
         _otros(guardados, excluido),
         fecha_listado=_fecha_listado(s),
         hoy=hoy,
+        guardado=guardado,
     )
 
 
@@ -310,7 +313,7 @@ def comprobar(s: Session, borrador: Borrador, explotacion_id: uuid.UUID, hoy: da
         ),
     )
     guardados = _guardados(s, explotacion_id)
-    avisos = _calcular(s, datos, guardados, borrador.id, hoy)
+    avisos = _calcular(s, datos, guardados, borrador.id, hoy, guardado=False)
     return ListaAvisos(avisos=_a_esquemas(s, avisos))
 
 
@@ -322,7 +325,7 @@ def de_tratamiento(
     este = next((g for g in guardados if g.id == tratamiento_id), None)
     if este is None:
         return AvisosTratamiento(tratamiento_id=tratamiento_id, avisos=[])
-    avisos = _calcular(s, este.datos, guardados, este.id, hoy)
+    avisos = _calcular(s, este.datos, guardados, este.id, hoy, guardado=True)
     return AvisosTratamiento(tratamiento_id=tratamiento_id, avisos=_a_esquemas(s, avisos))
 
 
@@ -331,7 +334,7 @@ def de_explotacion(s: Session, explotacion_id: uuid.UUID, hoy: date) -> list[Avi
     guardados = _guardados(s, explotacion_id)
     resultado = []
     for g in guardados:
-        avisos = _calcular(s, g.datos, guardados, g.id, hoy)
+        avisos = _calcular(s, g.datos, guardados, g.id, hoy, guardado=True)
         if avisos:
             resultado.append(AvisosTratamiento(tratamiento_id=g.id, avisos=_a_esquemas(s, avisos)))
     return resultado

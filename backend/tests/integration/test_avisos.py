@@ -207,13 +207,17 @@ def test_req80_comprobar_pide_sesion(cliente: TestClient) -> None:
 
 @pytest.mark.usefixtures("listado")
 def test_req80_avisos_de_un_tratamiento_guardado(cliente: TestClient) -> None:
-    """REQ-80: los del borrador y los del tratamiento guardado son los mismos."""
+    """REQ-80: los del borrador y los del tratamiento guardado son los mismos, salvo el consejo:
+    solo el borrador se puede corregir (REQ-87)."""
     m = preparar(cliente)
     datos = tratamiento_valido(m, codigoPlaga=PLAGA_POLILLA_RACIMO)
     esperados = comprobar(cliente, datos).json()["avisos"]
     assert registrar(cliente, datos).status_code == 201
     avisos = avisos_de(cliente, datos["id"])
-    assert avisos == esperados
+    assert "corrige el tratamiento" in esperados[0]["queHacer"]
+    assert "corrige el tratamiento" not in avisos[0]["queHacer"]
+    assert cliente.get("/api/avisos").json()[0]["avisos"] == avisos
+    assert [a | {"queHacer": ""} for a in avisos] == [a | {"queHacer": ""} for a in esperados]
     assert tipos(avisos) == ["plaga_no_autorizada", "falta_eficacia"]
     assert avisos[0]["parcelaId"] == m.parcela["id"]
     assert avisos[0]["gravedad"] == "posible_incumplimiento"
