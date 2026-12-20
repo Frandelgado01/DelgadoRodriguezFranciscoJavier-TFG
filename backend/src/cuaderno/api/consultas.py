@@ -21,7 +21,7 @@ from cuaderno.consultas import limite
 from cuaderno.consultas.carga import CargaCodificador, Estado
 from cuaderno.consultas.codificador import Codificador, ModeloNoValido, cargar_e5
 from cuaderno.consultas.generar import ClienteClaude, NoDisponible, crear_cliente
-from cuaderno.consultas.servicio import Consulta, normas, responder
+from cuaderno.consultas.servicio import Consulta, Contexto, normas, responder
 from cuaderno.esquemas.base import Mensaje
 from cuaderno.esquemas.consulta import (
     Bloque,
@@ -47,6 +47,14 @@ MENSAJE_LIMITE = (
 _NO_AUTENTICADO: dict[str, Any] = {"model": Mensaje, "description": "Sin sesión"}
 
 UsuarioActual = Annotated[modelos.Usuario, Depends(usuario_actual)]
+LIMITE_Y_FALLOS: dict[int | str, dict[str, Any]] = {
+    429: {"model": LimiteAlcanzado, "description": "Se ha llegado al límite diario (REQ-36)"},
+    503: {
+        "model": Mensaje,
+        "description": "No se ha podido buscar o redactar la respuesta; se puede reintentar "
+        "(REQ-37)",
+    },
+}
 
 
 def cargar_modelo() -> Codificador:
@@ -117,12 +125,7 @@ def _respuesta(consulta: Consulta) -> Respuesta:
     responses={
         401: _NO_AUTENTICADO,
         422: VALIDACION,
-        429: {"model": LimiteAlcanzado, "description": "Se ha llegado al límite diario (REQ-36)"},
-        503: {
-            "model": Mensaje,
-            "description": "No se ha podido buscar o redactar la respuesta; se puede reintentar "
-            "(REQ-37)",
-        },
+        **LIMITE_Y_FALLOS,
     },
 )
 def preguntar(
@@ -133,8 +136,26 @@ def preguntar(
     codificador: Annotated[Codificador | None, Depends(obtener_codificador)],
     cliente: Annotated[ClienteClaude | None, Depends(obtener_cliente_claude)],
 ) -> Any:
+    return atender(s, usuario, datos.pregunta, reloj, codificador, cliente)
+
+
+Codificador_ = Annotated[Codificador | None, Depends(obtener_codificador)]
+ClienteClaude_ = Annotated[ClienteClaude | None, Depends(obtener_cliente_claude)]
+
+
+def atender(
+    s: SesionBD,
+    usuario: modelos.Usuario,
+    pregunta: str,
+    reloj: RelojAPI,
+    codificador: Codificador | None,
+    cliente: ClienteClaude | None,
+    contexto: Contexto = Contexto(),  # noqa: B008  (inmutable)
+) -> Any:
+    """Responde como POST /consultas: la respuesta validada, 429 con el límite o 503 (REQ-36,
+    REQ-37). También lo usan las preguntas desde un aviso de la 008 (REQ-88)."""
     try:
-        consulta = responder(s, usuario.id, datos.pregunta, reloj.ahora(), codificador, cliente)
+        consulta = responder(s, usuario.id, pregunta, reloj.ahora(), codificador, cliente, contexto)
     except limite.LimiteAlcanzado as error:
         cuerpo = LimiteAlcanzado(mensaje=MENSAJE_LIMITE, disponible_en=error.disponible_en)
         return JSONResponse(

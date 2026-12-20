@@ -565,6 +565,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/avisos/pregunta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preguntar al asistente por un aviso (REQ-88; R86)
+         * @description Responde como POST /consultas de la 002 y cuenta para el mismo límite. Solo salen del servidor el producto, el cultivo, la plaga, la fecha, la dosis, el aviso y sus fuentes.
+         */
+        post: operations["preguntar_por_un_aviso_avisos_pregunta_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -583,6 +603,11 @@ export interface components {
             gravedad: "falta" | "posible_incumplimiento";
             /** Parcelaid */
             parcelaId?: string | null;
+            /**
+             * Numeroregistro
+             * @description Producto del aviso; null en los que son de todo el tratamiento
+             */
+            numeroRegistro?: string | null;
             /** Mensaje */
             mensaje: string;
             /** Quehacer */
@@ -1136,6 +1161,29 @@ export interface components {
         Pregunta: {
             /** Pregunta */
             pregunta: string;
+        };
+        /**
+         * PreguntaAviso
+         * @description El aviso por el que se pregunta: se vuelve a calcular en el servidor (R86).
+         */
+        PreguntaAviso: {
+            /**
+             * Tratamientoid
+             * Format: uuid
+             */
+            tratamientoId: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "falta_eficacia" | "eficacia_vencida" | "producto_no_figura" | "producto_cancelado" | "producto_caducado" | "faltan_datos_listado" | "cultivo_no_autorizado" | "plaga_no_autorizada" | "dosis_superior" | "intervalo_menor";
+            /** Parcelaid */
+            parcelaId?: string | null;
+            /**
+             * Numeroregistro
+             * @description El del aviso: distingue dos avisos iguales de productos distintos
+             */
+            numeroRegistro?: string | null;
         };
         /** Producto */
         Producto: {
@@ -2920,6 +2968,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AvisosTratamiento"][];
+                };
+            };
+        };
+    };
+    preguntar_por_un_aviso_avisos_pregunta_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreguntaAviso"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Respuesta"];
+                };
+            };
+            /** @description No existe en la explotación del usuario */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+            /** @description Datos no válidos */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorValidacion"];
+                };
+            };
+            /** @description Se ha llegado al límite diario (REQ-36) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LimiteAlcanzado"];
+                };
+            };
+            /** @description No se ha podido buscar o redactar la respuesta; se puede reintentar (REQ-37) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
                 };
             };
         };

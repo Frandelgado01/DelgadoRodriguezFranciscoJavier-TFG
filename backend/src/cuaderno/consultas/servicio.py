@@ -5,6 +5,10 @@
    y lanza `NoDisponible` (REQ-37).
 3. Suma los tokens al consumo y valida la respuesta (R25).
 
+Una pregunta desde un aviso de la 008 (R86) trae además sus propias fuentes: van primero entre los
+resultados de búsqueda, citables como los demás, y sus «normas» (el listado del MAPA) dan la fecha y
+el organismo de sus citas.
+
 No guarda ni registra la pregunta ni la respuesta (REQ-35) y no toca las tablas del cuaderno
 (REQ-38): solo escribe en `consumo_consulta`.
 """
@@ -27,6 +31,14 @@ from cuaderno.modelos.corpus import Norma
 _ORDEN_AMBITO = case(
     {"europeo": 0, "estatal": 1, "autonomico": 2}, value=col(Norma.ambito), else_=3
 )
+
+
+@dataclass(frozen=True)
+class Contexto:
+    """Fuentes que se añaden a las de la búsqueda (preguntas desde un aviso de la 008)."""
+
+    fragmentos: Sequence[Resultado] = ()
+    normas: Sequence[Norma] = ()
 
 
 @dataclass(frozen=True)
@@ -66,6 +78,7 @@ def _redactar(
     pregunta: str,
     codificador: Codificador | None,
     cliente: ClienteClaude | None,
+    contexto: Contexto,
 ) -> tuple[list[Resultado], Generacion]:
     if codificador is None or cliente is None:
         raise NoDisponible("Falta el modelo de búsqueda o la clave de la API")
@@ -74,6 +87,8 @@ def _redactar(
     except Exception as error:  # cualquier fallo de la búsqueda se informa igual (REQ-37)
         s.rollback()
         raise NoDisponible(type(error).__name__) from error
+    propios = {f.fragmento_id for f in contexto.fragmentos}
+    fragmentos = [*contexto.fragmentos, *(f for f in fragmentos if f.fragmento_id not in propios)]
     return fragmentos, generar(cliente, pregunta, fragmentos)
 
 
@@ -84,16 +99,17 @@ def responder(
     ahora: datetime,
     codificador: Codificador | None,
     cliente: ClienteClaude | None,
+    contexto: Contexto = Contexto(),  # noqa: B008  (inmutable)
 ) -> Consulta:
     dia = limite.reservar(s, usuario_id, ahora)
     try:
-        fragmentos, generacion = _redactar(s, pregunta, codificador, cliente)
+        fragmentos, generacion = _redactar(s, pregunta, codificador, cliente, contexto)
     except NoDisponible:
         limite.devolver(s, usuario_id, dia)
         raise
     limite.anotar_tokens(s, usuario_id, dia, generacion.tokens_entrada, generacion.tokens_salida)
     respuesta = validar(generacion.bloques, fragmentos)
-    todas = normas(s)
+    todas = [*normas(s), *contexto.normas]
     por_id = {n.id: n for n in todas}
     citadas = {c.fragmento.norma_id for c in respuesta.citas}
     fuentes = [n for n in todas if n.id in citadas] if citadas else todas

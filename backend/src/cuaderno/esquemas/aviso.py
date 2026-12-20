@@ -51,12 +51,27 @@ class Aviso(Esquema):
     tipo: TipoAviso
     gravedad: Gravedad
     parcela_id: uuid.UUID | None = None
+    numero_registro: str | None = Field(
+        default=None, description="Producto del aviso; null en los que son de todo el tratamiento"
+    )
     mensaje: str
     que_hacer: str
     fecha_listado: date | None = Field(
         default=None, description="Fecha del listado con que se calculó; null en los de la eficacia"
     )
     fuentes: list[FuenteAviso]
+
+
+class PreguntaAviso(Esquema):
+    """El aviso por el que se pregunta: se vuelve a calcular en el servidor (R86)."""
+
+    tratamiento_id: uuid.UUID
+    tipo: TipoAviso
+    parcela_id: uuid.UUID | None = None
+    numero_registro: str | None = Field(
+        default=None,
+        description="El del aviso: distingue dos avisos iguales de productos distintos",
+    )
 
 
 class ListaAvisos(Esquema):

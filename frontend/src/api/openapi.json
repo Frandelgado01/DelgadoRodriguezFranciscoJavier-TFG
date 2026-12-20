@@ -2123,6 +2123,83 @@
           }
         ]
       }
+    },
+    "/avisos/pregunta": {
+      "post": {
+        "tags": [
+          "avisos"
+        ],
+        "summary": "Preguntar al asistente por un aviso (REQ-88; R86)",
+        "description": "Responde como POST /consultas de la 002 y cuenta para el mismo límite. Solo salen del servidor el producto, el cultivo, la plaga, la fecha, la dosis, el aviso y sus fuentes.",
+        "operationId": "preguntar_por_un_aviso_avisos_pregunta_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreguntaAviso"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Respuesta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe en la explotación del usuario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos no válidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidacion"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Se ha llegado al límite diario (REQ-36)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimiteAlcanzado"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No se ha podido buscar o redactar la respuesta; se puede reintentar (REQ-37)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -2164,6 +2241,18 @@
               }
             ],
             "title": "Parcelaid"
+          },
+          "numeroRegistro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numeroregistro",
+            "description": "Producto del aviso; null en los que son de todo el tratamiento"
           },
           "mensaje": {
             "type": "string",
@@ -3596,6 +3685,62 @@
           "pregunta"
         ],
         "title": "Pregunta"
+      },
+      "PreguntaAviso": {
+        "properties": {
+          "tratamientoId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Tratamientoid"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "falta_eficacia",
+              "eficacia_vencida",
+              "producto_no_figura",
+              "producto_cancelado",
+              "producto_caducado",
+              "faltan_datos_listado",
+              "cultivo_no_autorizado",
+              "plaga_no_autorizada",
+              "dosis_superior",
+              "intervalo_menor"
+            ],
+            "title": "Tipo"
+          },
+          "parcelaId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parcelaid"
+          },
+          "numeroRegistro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numeroregistro",
+            "description": "El del aviso: distingue dos avisos iguales de productos distintos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tratamientoId",
+          "tipo"
+        ],
+        "title": "PreguntaAviso",
+        "description": "El aviso por el que se pregunta: se vuelve a calcular en el servidor (R86)."
       },
       "Producto": {
         "properties": {

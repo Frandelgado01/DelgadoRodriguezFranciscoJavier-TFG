@@ -7,13 +7,21 @@ nada ni cuenta para el límite de consultas de la 002.
 import uuid
 from datetime import date
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, status
 
 from cuaderno import modelos
 from cuaderno.api.comun import NO_ENCONTRADO, VALIDACION, ExplotacionActual, RelojAPI, SesionBD
+from cuaderno.api.consultas import (
+    LIMITE_Y_FALLOS,
+    ClienteClaude_,
+    Codificador_,
+    UsuarioActual,
+    atender,
+)
 from cuaderno.avisos import servicio
 from cuaderno.config import ZONA_HORARIA
-from cuaderno.esquemas.aviso import AvisosTratamiento, Borrador, ListaAvisos
+from cuaderno.esquemas.aviso import AvisosTratamiento, Borrador, ListaAvisos, PreguntaAviso
+from cuaderno.esquemas.consulta import Respuesta
 from cuaderno.servicios.sesiones import buscar_en_explotacion
 from cuaderno.servicios.tratamientos import validar_borrador
 
@@ -55,3 +63,40 @@ def avisos_de_la_explotacion(
     s: SesionBD, explotacion: ExplotacionActual, reloj: RelojAPI
 ) -> list[AvisosTratamiento]:
     return servicio.de_explotacion(s, explotacion.id, _hoy(reloj))
+
+
+AVISO_QUE_YA_NO_ESTA = (
+    "Este aviso ya no está: puede que se haya corregido su causa. Vuelve a abrir el cuaderno."
+)
+
+
+@router.post(
+    "/avisos/pregunta",
+    response_model=Respuesta,
+    summary="Preguntar al asistente por un aviso (REQ-88; R86)",
+    description="Responde como POST /consultas de la 002 y cuenta para el mismo límite. Solo salen "
+    "del servidor el producto, el cultivo, la plaga, la fecha, la dosis, el aviso y sus fuentes.",
+    responses={404: NO_ENCONTRADO, 422: VALIDACION, **LIMITE_Y_FALLOS},
+)
+def preguntar_por_un_aviso(
+    datos: PreguntaAviso,
+    usuario: UsuarioActual,
+    explotacion: ExplotacionActual,
+    s: SesionBD,
+    reloj: RelojAPI,
+    codificador: Codificador_,
+    cliente: ClienteClaude_,
+) -> object:
+    buscar_en_explotacion(s, modelos.Tratamiento, datos.tratamiento_id, explotacion.id)
+    preparada = servicio.para_preguntar(
+        s,
+        datos.tratamiento_id,
+        explotacion.id,
+        _hoy(reloj),
+        datos.tipo,
+        datos.parcela_id,
+        datos.numero_registro,
+    )
+    if preparada is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, AVISO_QUE_YA_NO_ESTA)
+    return atender(s, usuario, preparada.pregunta, reloj, codificador, cliente, preparada.contexto)

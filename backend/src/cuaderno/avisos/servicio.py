@@ -5,6 +5,8 @@ normalizado (R87), los demás tratamientos de la explotación para el intervalo 
 listado, y llama a las reglas puras de `reglas.py`. Los avisos no se guardan: se calculan en cada
 petición, así que un listado nuevo o una corrección los cambian sin más (R91).
 
+`para_preguntar` prepara la pregunta al asistente desde un aviso (T-227; REQ-88; R86).
+
 Las fuentes de norma se buscan en el corpus de la 002: el art. 16 del RD 1311/2012 y el RLG 7 del
 anexo I del RD 1049/2022 (R80). Si no están cargados, el aviso sale solo con la fuente del listado.
 """
@@ -19,7 +21,10 @@ from decimal import Decimal
 from sqlmodel import Session, col, func, select
 
 from cuaderno import modelos
-from cuaderno.avisos import reglas
+from cuaderno.avisos import pregunta, reglas
+from cuaderno.consultas.buscar import Resultado
+from cuaderno.consultas.servicio import Contexto
+from cuaderno.dominio.dosis import calcular_dosis
 from cuaderno.esquemas.aviso import (
     Aviso,
     AvisosTratamiento,
@@ -30,6 +35,7 @@ from cuaderno.esquemas.aviso import (
     ListaAvisos,
 )
 from cuaderno.esquemas.consulta import Cita
+from cuaderno.modelos.catalogo import CultivoListado, PlagaListado
 from cuaderno.modelos.corpus import Fragmento, Norma
 from cuaderno.modelos.producto_autorizado import ProductoAutorizado, UsoAutorizado
 
@@ -59,9 +65,9 @@ CITAS = {
 }
 
 
-def _cita(s: Session, clave: str) -> Cita | None:
+def _fragmento(s: Session, clave: str) -> tuple[Fragmento, Norma] | None:
     donde = CITAS[clave]
-    fila = s.exec(
+    return s.exec(
         select(Fragmento, Norma)
         .join(Norma)
         .where(
@@ -71,6 +77,11 @@ def _cita(s: Session, clave: str) -> Cita | None:
         )
         .order_by(col(Fragmento.orden))
     ).first()
+
+
+def _cita(s: Session, clave: str) -> Cita | None:
+    donde = CITAS[clave]
+    fila = _fragmento(s, clave)
     if fila is None:
         return None
     fragmento, norma = fila
@@ -254,6 +265,7 @@ def _a_esquemas(s: Session, avisos: Sequence[reglas.Aviso]) -> list[Aviso]:
             tipo=a.tipo,
             gravedad=a.gravedad,
             parcela_id=None if a.parcela_id is None else uuid.UUID(a.parcela_id),
+            numero_registro=a.numero_registro,
             mensaje=a.mensaje,
             que_hacer=a.que_hacer,
             fecha_listado=a.fecha_listado,
@@ -339,3 +351,107 @@ def de_explotacion(s: Session, explotacion_id: uuid.UUID, hoy: date) -> list[Avi
         if avisos:
             resultado.append(AvisosTratamiento(tratamiento_id=g.id, avisos=_a_esquemas(s, avisos)))
     return resultado
+
+
+# --- Preguntar al asistente desde un aviso (R86) ---
+
+
+@dataclass(frozen=True)
+class AvisoPreguntado:
+    pregunta: str
+    contexto: Contexto
+
+
+def _es_el_aviso(
+    a: reglas.Aviso, tipo: str, parcela_id: uuid.UUID | None, numero: str | None
+) -> bool:
+    if a.tipo != tipo or a.parcela_id != (None if parcela_id is None else str(parcela_id)):
+        return False
+    if numero is None:
+        return True
+    return a.numero_registro is not None and reglas.numero_comparable(
+        a.numero_registro
+    ) == reglas.numero_comparable(numero)
+
+
+def _fragmentos_de_normas(s: Session, fuentes: Sequence[reglas.Fuente]) -> list[Resultado]:
+    resultado = []
+    for fuente in fuentes:
+        if not isinstance(fuente, reglas.FuenteNorma):
+            continue
+        fila = _fragmento(s, fuente.clave)
+        if fila is None:
+            continue
+        f, norma = fila
+        resultado.append(
+            Resultado(
+                fragmento_id=f.id,
+                norma_id=f.norma_id,
+                titulo_corto=norma.titulo_corto,
+                unidad=f.unidad,
+                apartado=f.apartado,
+                titulo=f.titulo,
+                texto=f.texto,
+                fecha_vigencia=f.fecha_vigencia,
+                url=f.url,
+            )
+        )
+    return resultado
+
+
+def _productos(datos: reglas.Tratamiento, numero: str | None, s: Session) -> list[str]:
+    """«NOMBRE (nº …), dosis de 2,86 kg/ha»: el del aviso, o todos si es de todo el tratamiento."""
+    listado = _listado(s, (p.numero_registro for p in datos.productos))
+    por_numero = {reglas.numero_comparable(n): d for n, d in listado.items()}
+    dosis = calcular_dosis(
+        [(p.cantidad, p.unidad) for p in datos.productos], [x.superficie for x in datos.parcelas]
+    )
+    resultado = []
+    for p, d in zip(datos.productos, dosis, strict=True):
+        comparable = reglas.numero_comparable(p.numero_registro)
+        if numero is not None and comparable != reglas.numero_comparable(numero):
+            continue
+        del_listado = por_numero.get(comparable)
+        nombre = del_listado.nombre if del_listado else p.nombre
+        texto = f"{nombre} (nº {p.numero_registro}), dosis de "
+        resultado.append(texto + f"{reglas.numero_en_espanol(d.por_hectarea)} {d.unidad}")
+    return resultado
+
+
+def para_preguntar(
+    s: Session,
+    tratamiento_id: uuid.UUID,
+    explotacion_id: uuid.UUID,
+    hoy: date,
+    tipo: str,
+    parcela_id: uuid.UUID | None,
+    numero_registro: str | None,
+) -> AvisoPreguntado | None:
+    """La pregunta y las fuentes del aviso; None si el tratamiento ya no lo tiene (REQ-88)."""
+    guardados = _guardados(s, explotacion_id)
+    este = next((g for g in guardados if g.id == tratamiento_id), None)
+    if este is None:
+        return None
+    avisos = _calcular(s, este.datos, guardados, este.id, hoy, guardado=True)
+    aviso = next((a for a in avisos if _es_el_aviso(a, tipo, parcela_id, numero_registro)), None)
+    if aviso is None:
+        return None
+    datos = este.datos
+    parcelas = [p for p in datos.parcelas if aviso.parcela_id in (None, p.parcela_id)]
+    codigos = [p.codigo_cultivo for p in parcelas if p.codigo_cultivo]
+    cultivos = s.exec(
+        select(CultivoListado.nombre).where(col(CultivoListado.codigo).in_(codigos))
+    ).all()
+    plaga = None if datos.codigo_plaga is None else s.get(PlagaListado, datos.codigo_plaga)
+    usos = [f for f in aviso.fuentes if isinstance(f, reglas.FuenteListado)]
+    texto = pregunta.componer(
+        aviso.mensaje,
+        datos.fecha,
+        sorted(set(cultivos)),
+        None if plaga is None else plaga.nombre,
+        _productos(datos, aviso.numero_registro, s),
+        usos_totales=len(usos),
+    )
+    fragmentos = [*pregunta.fragmentos_de_usos(usos), *_fragmentos_de_normas(s, aviso.fuentes)]
+    normas = [pregunta.norma_listado(aviso.fecha_listado)] if aviso.fecha_listado else []
+    return AvisoPreguntado(texto, Contexto(fragmentos, normas))

@@ -175,7 +175,8 @@ def _fecha(valor: date) -> str:
     return valor.strftime("%d/%m/%Y")
 
 
-def _numero(valor: Decimal) -> str:
+def numero_en_espanol(valor: Decimal) -> str:
+    """«2,5» o «0,5»: con coma y sin ceros de más."""
     texto = format(valor.normalize(), "f")
     return texto.replace(".", ",")
 
@@ -370,8 +371,8 @@ def _dosis(
             gravedad="posible_incumplimiento",
             mensaje=(
                 f"La dosis de «{d.nombre}» (nº {d.numero_registro}) es de "
-                f"{_numero(dosis.por_hectarea)} {dosis.unidad}, mayor que la máxima autorizada "
-                f"para este uso ({_numero(maxima)} {dosis.unidad})."
+                f"{numero_en_espanol(dosis.por_hectarea)} {dosis.unidad}, mayor que la máxima "
+                f"autorizada para este uso ({numero_en_espanol(maxima)} {dosis.unidad})."
             ),
             que_hacer=QUE_HACER_LISTADO,
             fuentes=_con_usos(d, comparables, fecha_listado),

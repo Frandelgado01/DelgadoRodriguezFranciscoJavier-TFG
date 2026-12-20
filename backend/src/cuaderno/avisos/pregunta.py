@@ -1,0 +1,122 @@
+"""Pregunta al asistente desde un aviso (T-227; REQ-88; research R86; SC-804).
+
+Funciones puras que preparan lo que se envía al asistente de la 002:
+
+- La pregunta, con solo los datos que permite REQ-88: el aviso, la fecha, el cultivo y la plaga del
+  listado, y el producto con su dosis. Nunca nombres de la explotación, de las parcelas o de las
+  personas, ni el correo, ni los textos libres del agricultor (el problema y las observaciones):
+  con la plaga «otra» se dice solo eso.
+- Las fuentes del aviso como resultados de búsqueda citables: cada fila de uso del listado es un
+  fragmento con una línea por campo, literal, como una cita de la 002. Como mucho `MAXIMO_USOS`
+  filas, porque hay productos con más de 500 usos.
+"""
+
+import uuid
+from collections.abc import Sequence
+from datetime import date
+from decimal import Decimal
+
+from cuaderno.avisos.reglas import FuenteListado, UsoListado, numero_en_espanol
+from cuaderno.consultas.buscar import Resultado
+from cuaderno.modelos.corpus import Norma
+
+MAXIMO_USOS = 10
+
+LISTADO_ID = "listado-mapa"
+LISTADO = "Listado del MAPA"
+LISTADO_TITULO = "Productos Autorizados para el Cuaderno de Explotaciones Agrarias"
+LISTADO_ORGANISMO = "Ministerio de Agricultura, Pesca y Alimentación"
+LISTADO_URL = "https://servicio.mapa.gob.es/regfiweb"
+
+PLAGA_OTRA = "otra, que no está en el listado"
+
+
+def norma_listado(fecha_listado: date) -> Norma:
+    """El listado como «norma» de las citas, con su fecha (no se guarda)."""
+    return Norma(
+        id=LISTADO_ID,
+        titulo_corto=LISTADO,
+        titulo=LISTADO_TITULO,
+        ambito="estatal",
+        organismo=LISTADO_ORGANISMO,
+        url_oficial=LISTADO_URL,
+        fecha_actualizacion=fecha_listado,
+        fecha_carga=fecha_listado,
+        huella="",
+    )
+
+
+def _dosis(valor: Decimal, unidad: str) -> str:
+    return f"{numero_en_espanol(valor)} {unidad}".strip()
+
+
+def _lineas(fuente: FuenteListado, uso: UsoListado | None) -> list[str]:
+    lineas = [
+        f"Producto: {fuente.producto} (nº {fuente.numero_registro})",
+        f"Estado: {fuente.estado}",
+    ]
+    if uso is None:
+        return lineas
+    campos = [
+        ("Cultivo", uso.cultivo),
+        ("Plaga", uso.plaga),
+        (
+            "Dosis mínima",
+            None if uso.dosis_min is None else _dosis(uso.dosis_min, uso.unidad_dosis),
+        ),
+        (
+            "Dosis máxima",
+            None if uso.dosis_max is None else _dosis(uso.dosis_max, uso.unidad_dosis),
+        ),
+        ("Aplicaciones", uso.aplicaciones),
+        ("Intervalo entre aplicaciones", uso.intervalo),
+        ("Condicionamiento", uso.condicionamiento),
+    ]
+    return lineas + [f"{nombre}: {valor}" for nombre, valor in campos if valor]
+
+
+def fragmentos_de_usos(fuentes: Sequence[FuenteListado]) -> list[Resultado]:
+    """Las fuentes del listado como fragmentos citables, como mucho `MAXIMO_USOS`."""
+    resultado = []
+    for fuente in fuentes[:MAXIMO_USOS]:
+        que = "uso autorizado de" if fuente.uso is not None else "producto"
+        resultado.append(
+            Resultado(
+                fragmento_id=uuid.uuid4(),
+                norma_id=LISTADO_ID,
+                titulo_corto=LISTADO,
+                unidad=f"{que} {fuente.producto} (nº {fuente.numero_registro})",
+                apartado=None,
+                titulo=LISTADO_TITULO,
+                texto="\n".join(_lineas(fuente, fuente.uso)),
+                fecha_vigencia=fuente.fecha_listado,
+                url=LISTADO_URL,
+            )
+        )
+    return resultado
+
+
+def componer(
+    mensaje: str,
+    fecha: date,
+    cultivos: Sequence[str],
+    plaga: str | None,
+    productos: Sequence[str],
+    usos_totales: int,
+) -> str:
+    """La pregunta: el aviso y los datos permitidos del tratamiento (REQ-88)."""
+    lineas = [
+        "Mi cuaderno de campo me da este aviso sobre un tratamiento:",
+        f"«{mensaje}»",
+        "Datos del tratamiento:",
+        f"- Fecha: {fecha:%d/%m/%Y}",
+    ]
+    lineas += [f"- Cultivo: {c}" for c in cultivos]
+    lineas.append(f"- Plaga: {plaga or PLAGA_OTRA}")
+    lineas += [f"- Producto: {p}" for p in productos]
+    if usos_totales > MAXIMO_USOS:
+        lineas.append(
+            f"Solo se incluyen {MAXIMO_USOS} de los {usos_totales} usos autorizados del listado."
+        )
+    lineas.append("¿Por qué me avisa y qué puedo hacer?")
+    return "\n".join(lineas)
