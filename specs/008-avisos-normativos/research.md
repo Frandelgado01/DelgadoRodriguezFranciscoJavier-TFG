@@ -105,6 +105,13 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
 - **Decisión**: `POST /api/avisos/pregunta` con el tratamiento y el aviso. La API compone la pregunta («¿Por qué me avisa de … y qué puedo
   hacer?») con los datos permitidos (REQ-88), recupera fragmentos del corpus como en la 002 y añade la **fila del uso** y el **fragmento del
   RLG 7** como bloques citables más. La respuesta pasa por las mismas comprobaciones de la 002 (R25): sin cita, no se muestra. No se guarda.
+- **Detalle** (2026-12-20, al implementar):
+  - El aviso se identifica por su tipo, su parcela y el **número de registro** del producto: un tratamiento con dos productos puede tener dos
+    avisos del mismo tipo. Se vuelve a calcular en el servidor; si ya no existe, 404.
+  - Se añaden las fuentes del propio aviso: los usos y el RLG 7, o el art. 16 del RD 1311/2012 en los de la eficacia. Como mucho **10 filas** de
+    usos (hay productos con más de 500), y la pregunta dice cuándo no están todas.
+  - La plaga es la del listado. Si es «otra», se dice eso y no se envía lo que escribió el agricultor, porque un texto libre puede llevar
+    nombres (REQ-88, SC-804). Las observaciones tampoco se envían.
 - **Motivo**: reutiliza todo el asistente de la 002; el contexto del tratamiento es lo que lo une al cuaderno.
 - **Alternativas**: un asistente aparte para los avisos (duplicaría la validación de citas).
 

@@ -102,6 +102,7 @@ paths:
                 tratamientoId: { type: string, format: uuid }
                 tipo: { $ref: '#/components/schemas/TipoAviso' }
                 parcelaId: { type: [string, 'null'], format: uuid }
+                numeroRegistro: { type: [string, 'null'], description: 'El del aviso: distingue dos avisos iguales de productos distintos' }
       responses:
         '200': { description: Respuesta de la 002 }
         '404': { description: El tratamiento no existe o ya no tiene ese aviso }
@@ -203,6 +204,7 @@ components:
         tipo: { $ref: '#/components/schemas/TipoAviso' }
         gravedad: { type: string, enum: [falta, posible_incumplimiento] }
         parcelaId: { type: [string, 'null'], format: uuid }
+        numeroRegistro: { type: [string, 'null'], description: 'Producto del aviso; null en los que son de todo el tratamiento' }
         mensaje: { type: string }
         queHacer: { type: string }
         fechaListado: { type: [string, 'null'], format: date, description: 'Fecha del listado con que se calculó; null en los de la eficacia' }

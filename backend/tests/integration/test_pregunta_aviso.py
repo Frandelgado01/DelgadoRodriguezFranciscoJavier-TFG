@@ -1,0 +1,347 @@
+"""Preguntar al asistente desde un aviso (T-226 de la 008; REQ-88; research R86; SC-804).
+
+Con los dobles de la 002: el codificador falso y un cliente de Claude falso que guarda la petición.
+Ninguna prueba llama a la API de Claude. El listado y el corpus son los de las pruebas de avisos.
+"""
+
+import json
+import uuid
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal
+from typing import Any
+
+import anthropic
+import pytest
+from fastapi.testclient import TestClient
+
+from cuaderno.api.consultas import obtener_cliente_claude, obtener_codificador
+from cuaderno.avisos.pregunta import MAXIMO_USOS, fragmentos_de_usos
+from cuaderno.avisos.reglas import FuenteListado, UsoListado
+from cuaderno.consultas.codificador import CodificadorFalso
+from cuaderno.consultas.generar import INSTRUCCION
+from cuaderno.consultas.validar import MENSAJE_SIN_RESPALDO
+from cuaderno.main import api
+from tests.conftest import PLAGA_POLILLA_RACIMO
+from tests.integration.test_api_consultas import (
+    ClaudeFalso,
+    _cita,
+    _error_http,
+    _fijo,
+    _mensaje,
+)
+from tests.integration.test_avisos import corpus, listado  # noqa: F401  (fixtures)
+from tests.integration.test_parcelas import entrar
+from tests.integration.test_registrar_tratamiento import (
+    Maestros,
+    linea_parcela,
+    linea_producto,
+    preparar,
+    registrar,
+    tratamiento_valido,
+)
+
+pytestmark = pytest.mark.usefixtures("catalogo", "listado", "corpus")
+
+RUTA = "/api/avisos/pregunta"
+USO = "Listado del MAPA, uso autorizado de NORDOX 75 WG (nº ES-00123)"
+RLG7 = "RD 1049/2022, anexo I"
+
+
+def explica_la_dosis(peticion: dict[str, Any]) -> Any:
+    """Respuesta que cita la fila del uso."""
+    return _mensaje(
+        [
+            {"type": "text", "text": "ESTADO: RESPONDIDA\nEl listado fija un tope para este uso: "},
+            {
+                "type": "text",
+                "text": "la dosis máxima es de 2 Kg/ha",
+                "citations": [_cita(peticion, USO, "Dosis máxima: 2 Kg/ha")],
+            },
+            {"type": "text", "text": ". Consulta la etiqueta o a tu asesor."},
+        ]
+    )
+
+
+@dataclass
+class Entorno:
+    cliente: TestClient
+    claude: ClaudeFalso
+    m: Maestros
+
+    def guardar(self, **cambios: Any) -> str:
+        datos = tratamiento_valido(self.m, eficacia="buena") | cambios
+        respuesta = registrar(self.cliente, datos)
+        assert respuesta.status_code == 201, respuesta.text
+        return str(datos["id"])
+
+    def con_dosis_alta(self, **cambios: Any) -> str:
+        """10 kg en 3,5 ha: 2,86 kg/ha, con una máxima de 2 kg/ha."""
+        return self.guardar(productos=[linea_producto(self.m.producto, 10)], **cambios)
+
+    def preguntar(self, tratamiento_id: str, tipo: str = "dosis_superior", **cambios: Any) -> Any:
+        """Pregunta por el aviso tal como lo da la API, como hace la PWA."""
+        avisos = self.cliente.get(f"/api/tratamientos/{tratamiento_id}/avisos").json()["avisos"]
+        aviso = next((a for a in avisos if a["tipo"] == tipo), {})
+        datos = {
+            "tratamientoId": tratamiento_id,
+            "tipo": tipo,
+            "parcelaId": aviso.get("parcelaId"),
+            "numeroRegistro": aviso.get("numeroRegistro"),
+        }
+        return self.cliente.post(RUTA, json=datos | cambios)
+
+    def usadas(self) -> int:
+        return int(self.cliente.get("/api/consultas/limite").json()["usadas"])
+
+    def enviado(self) -> tuple[list[dict[str, Any]], str]:
+        """Los bloques citables y la pregunta de la única petición."""
+        (peticion,) = self.claude.peticiones
+        *resultados, pregunta = peticion["messages"][0]["content"]
+        return resultados, pregunta["text"]
+
+
+@pytest.fixture
+def entorno(cliente: TestClient) -> Entorno:
+    claude = ClaudeFalso(explica_la_dosis)
+    api.dependency_overrides[obtener_codificador] = CodificadorFalso
+    api.dependency_overrides[obtener_cliente_claude] = lambda: claude
+    return Entorno(cliente, claude, preparar(cliente))
+
+
+# --- Respuesta con sus fuentes (H2-3) ---
+
+
+def test_req88_h2_3_responde_citando_la_fila_del_uso(entorno: Entorno) -> None:
+    """REQ-88 (H2-3): la cita es la fila del listado, con su fecha, como una cita de la 002."""
+    respuesta = entorno.preguntar(entorno.con_dosis_alta())
+    assert respuesta.status_code == 200, respuesta.text
+    datos = respuesta.json()
+    assert datos["estado"] == "respondida"
+    [cita] = datos["citas"]
+    assert (cita["norma"], cita["unidad"], cita["apartado"]) == (
+        "Listado del MAPA",
+        "uso autorizado de NORDOX 75 WG (nº ES-00123)",
+        None,
+    )
+    assert cita["extracto"] == "Dosis máxima: 2 Kg/ha"
+    assert cita["texto"].splitlines() == [
+        "Producto: NORDOX 75 WG (nº ES-00123)",
+        "Estado: Vigente",
+        "Cultivo: Vid",
+        "Plaga: Mildiu de la vid, Plasmopara viticola",
+        "Dosis mínima: 1 Kg/ha",
+        "Dosis máxima: 2 Kg/ha",
+        "Aplicaciones: 1-3",
+        "Intervalo entre aplicaciones: 10 días",
+        "Condicionamiento: Aplicar con tiempo seco.",
+    ]
+    assert cita["fechaActualizacion"] == "2026-11-23"
+    assert cita["organismo"] == "Ministerio de Agricultura, Pesca y Alimentación"
+    assert cita["urlOficial"].startswith("https://servicio.mapa.gob.es/")
+    # El aviso de la respuesta nombra la fuente citada y su fecha (REQ-33 de la 002).
+    assert "Ministerio de Agricultura" in datos["aviso"] and "23/11/2026" in datos["aviso"]
+    assert datos["restantes"] == 19
+
+
+def test_req88_la_peticion_lleva_el_uso_y_el_rlg7_como_bloques_citables(entorno: Entorno) -> None:
+    """REQ-88 (R86): las fuentes del aviso van primero, citables y sin repetirse."""
+    entorno.preguntar(entorno.con_dosis_alta())
+    resultados, _ = entorno.enviado()
+    assert [r["title"] for r in resultados[:2]] == [USO, RLG7]
+    assert all(r["citations"] == {"enabled": True} for r in resultados)
+    assert [r["title"] for r in resultados].count(RLG7) == 1
+
+
+def test_req88_el_aviso_de_la_eficacia_lleva_el_articulo_16(entorno: Entorno) -> None:
+    """REQ-88: sin usos del listado, la fuente del aviso es la norma."""
+    entorno.claude.respuesta = _fijo("ESTADO: SIN_RESPALDO")
+    respuesta = entorno.preguntar(entorno.guardar(eficacia=None), "falta_eficacia")
+    assert respuesta.status_code == 200, respuesta.text
+    resultados, pregunta = entorno.enviado()
+    assert resultados[0]["title"] == "RD 1311/2012, artículo 16, apartado 1"
+    assert not any("Listado del MAPA" in r["title"] for r in resultados)
+    assert "NORDOX" in pregunta or "ES-00123" in pregunta
+
+
+# --- Solo salen los datos permitidos (H2-4; SC-804) ---
+
+
+def test_req88_sc804_solo_salen_los_datos_permitidos(entorno: Entorno) -> None:
+    """REQ-88 (H2-4; SC-804): producto, cultivo, plaga, fecha, dosis y aviso; ni nombres, ni
+    correo, ni identificadores, ni los textos libres del agricultor."""
+    m = entorno.m
+    tratamiento_id = entorno.con_dosis_alta(
+        problema="Mildiu en la finca de Pedro Sánchez",
+        observaciones="Avisar a ana@example.com",
+        asesorId=m.asesor["id"],
+    )
+    assert entorno.preguntar(tratamiento_id).status_code == 200
+    _, pregunta = entorno.enviado()
+    for dato in (
+        "NORDOX 75 WG",
+        "ES-00123",
+        "2,86 kg/ha",
+        "Vid",
+        "Mildiu de la vid, Plasmopara viticola",
+        "15/03/2026",
+        "mayor que la máxima autorizada",
+    ):
+        assert dato in pregunta
+
+    (peticion,) = entorno.claude.peticiones
+    enviado = json.dumps(peticion, ensure_ascii=False, default=str)
+    prohibidos = [
+        "ana@example.com",
+        "Pedro Sánchez",
+        tratamiento_id,
+        *(p[c] for p in (m.parcela, m.otra_parcela) for c in ("id", "nombre")),
+        *(p[c] for p in (m.aplicador, m.asesor) for c in ("id", "nombre", "numeroCarne")),
+        m.equipo["id"],
+        m.producto["id"],
+    ]
+    for dato in prohibidos:
+        assert dato and dato not in enviado
+    assert peticion["system"] == INSTRUCCION
+    assert set(peticion) == {"model", "max_tokens", "system", "messages", "output_config"}
+
+
+def test_req88_la_plaga_escrita_a_mano_no_sale(entorno: Entorno) -> None:
+    """REQ-88 (SC-804): con «otra» se dice que no es del listado, sin el texto del agricultor."""
+    tratamiento_id = entorno.con_dosis_alta(codigoPlaga=None, problema="Bicho de la Viña Grande")
+    assert entorno.preguntar(tratamiento_id).status_code == 200
+    (peticion,) = entorno.claude.peticiones
+    assert "Viña Grande" not in json.dumps(peticion, ensure_ascii=False)
+    assert "Plaga: otra, que no está en el listado" in entorno.enviado()[1]
+
+
+# --- El aviso por el que se pregunta ---
+
+
+def test_req88_pregunta_por_el_aviso_de_su_parcela(entorno: Entorno) -> None:
+    """REQ-88: con un aviso de parcela, el que se envía es el suyo."""
+    tratamiento_id = entorno.guardar(codigoPlaga=PLAGA_POLILLA_RACIMO)
+    assert entorno.preguntar(tratamiento_id, "plaga_no_autorizada").status_code == 200
+    assert "no figura autorizado contra esta plaga" in entorno.enviado()[1]
+
+
+def test_req88_dos_avisos_del_mismo_tipo_se_distinguen_por_el_producto(entorno: Entorno) -> None:
+    """REQ-88: cada producto que no figura tiene su aviso; se pregunta por el elegido."""
+    otro = entorno.cliente.post(
+        "/api/productos",
+        json={"id": str(uuid.uuid4()), "nombreComercial": "Tercero", "numeroRegistro": "ES-00789"},
+    ).json()
+    tratamiento_id = entorno.guardar(
+        productos=[linea_producto(entorno.m.otro_producto, 1), linea_producto(otro, 1)]
+    )
+    entorno.claude.respuesta = _fijo("ESTADO: SIN_RESPALDO")
+    respuesta = entorno.preguntar(tratamiento_id, "producto_no_figura", numeroRegistro="ES-00789")
+    assert respuesta.status_code == 200, respuesta.text
+    _, pregunta = entorno.enviado()
+    assert "ES-00789" in pregunta and "ES-00456" not in pregunta
+
+
+def test_req88_un_aviso_que_ya_no_existe_da_404_sin_contar(entorno: Entorno) -> None:
+    """REQ-88: el aviso se vuelve a calcular; si ya no sale, 404 y no gasta una consulta."""
+    correcto = entorno.guardar(parcelas=[linea_parcela(entorno.m.otra_parcela, 2)])
+    for respuesta in (
+        entorno.preguntar(correcto),
+        entorno.preguntar(entorno.con_dosis_alta(), parcelaId=entorno.m.parcela["id"]),
+        entorno.cliente.post(
+            RUTA, json={"tratamientoId": str(uuid.uuid4()), "tipo": "dosis_superior"}
+        ),
+    ):
+        assert respuesta.status_code == 404
+        assert respuesta.json()["mensaje"]
+    assert entorno.claude.peticiones == []
+    assert entorno.usadas() == 0
+
+
+def test_req88_no_se_pregunta_por_un_aviso_de_otra_explotacion(entorno: Entorno) -> None:
+    tratamiento_id = entorno.con_dosis_alta()
+    entorno.cliente.cookies.clear()
+    datos = {"tratamientoId": tratamiento_id, "tipo": "dosis_superior"}
+    assert entorno.cliente.post(RUTA, json=datos).status_code == 401
+    entrar(entorno.cliente, "otra@example.com")
+    assert entorno.cliente.post(RUTA, json=datos).status_code == 404
+    assert entorno.claude.peticiones == []
+
+
+# --- Reglas de la 002 (H2-5, H2-6) ---
+
+
+def test_req88_h2_5_sin_cita_sale_como_sin_respaldo(entorno: Entorno) -> None:
+    """REQ-88 (H2-5; REQ-32): una respuesta sin citas no se muestra."""
+    entorno.claude.respuesta = _fijo("ESTADO: RESPONDIDA\nEcha menos producto.")
+    datos = entorno.preguntar(entorno.con_dosis_alta()).json()
+    assert datos["estado"] == "sin_respaldo"
+    assert datos["bloques"] == [{"texto": MENSAJE_SIN_RESPALDO, "citas": []}]
+
+
+def test_req88_cuenta_para_el_mismo_limite_que_las_consultas(entorno: Entorno) -> None:
+    """REQ-88 (REQ-36): 20 entre las consultas y las preguntas desde un aviso."""
+    tratamiento_id = entorno.con_dosis_alta()
+    entorno.claude.respuesta = _fijo("ESTADO: SIN_RESPALDO")
+    for _ in range(19):
+        entorno.cliente.post("/api/consultas", json={"pregunta": "¿Qué registro tengo que llevar?"})
+    assert entorno.preguntar(tratamiento_id).json()["restantes"] == 0
+    respuesta = entorno.preguntar(tratamiento_id)
+    assert respuesta.status_code == 429
+    assert respuesta.json()["mensaje"] and respuesta.json()["disponibleEn"]
+    assert len(entorno.claude.peticiones) == 20
+
+
+@pytest.mark.parametrize(
+    "cliente_claude",
+    [
+        lambda: None,
+        lambda: ClaudeFalso(_error_http(anthropic.InternalServerError, 529)),
+    ],
+    ids=["sin_clave", "error"],
+)
+def test_req88_h2_6_sin_servicio_da_503_y_devuelve_el_cupo(
+    entorno: Entorno, cliente_claude: Callable[[], ClaudeFalso | None]
+) -> None:
+    """REQ-88 (H2-6; REQ-37)."""
+    tratamiento_id = entorno.con_dosis_alta()
+    doble = cliente_claude()
+    api.dependency_overrides[obtener_cliente_claude] = lambda: doble
+    respuesta = entorno.preguntar(tratamiento_id)
+    assert respuesta.status_code == 503
+    assert "inténtalo" in respuesta.json()["mensaje"].lower()
+    assert entorno.usadas() == 0
+
+
+# --- Filas de usos ---
+
+
+def test_req88_como_mucho_diez_filas_de_usos() -> None:
+    """R86: hay productos con más de 500 usos; se envían los primeros y la dosis exacta."""
+    usos = [
+        UsoListado(
+            codigo_cultivo=f"01010{i:02}000000000",
+            cultivo=f"Cultivo {i}",
+            codigo_plaga="1",
+            plaga=None,
+            dosis_min=None,
+            dosis_max=Decimal("0.5000"),
+            unidad_dosis="Kg/ha",
+            aplicaciones="",
+            intervalo="--",
+            intervalo_min_dias=None,
+            condicionamiento=None,
+        )
+        for i in range(MAXIMO_USOS + 5)
+    ]
+    fuentes = [FuenteListado("ES-1", "X", "Vigente", date(2026, 11, 23), u) for u in usos]
+    fragmentos = fragmentos_de_usos(fuentes)
+    assert len(fragmentos) == MAXIMO_USOS == 10
+    assert len({f.fragmento_id for f in fragmentos}) == MAXIMO_USOS
+    assert fragmentos[0].texto.splitlines() == [
+        "Producto: X (nº ES-1)",
+        "Estado: Vigente",
+        "Cultivo: Cultivo 0",
+        "Dosis máxima: 0,5 Kg/ha",
+        "Intervalo entre aplicaciones: --",
+    ]
