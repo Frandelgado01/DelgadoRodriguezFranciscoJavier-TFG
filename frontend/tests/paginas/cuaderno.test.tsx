@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Pruebas de componentes del cuaderno (T-42 y T-77; REQ-01, REQ-06 y REQ-23, escenarios 6, 7, 9 y 10; research R15
 // y R16), completar la eficacia desde el detalle (T-219; REQ-93 de la 008) y los avisos de cada tratamiento con su
-// fuente (T-221; REQ-80 y REQ-87 de la 008).
+// fuente (T-221; REQ-80 y REQ-87 de la 008), y preguntar al asistente desde un aviso (T-228; REQ-88 de la 008).
 import "fake-indexeddb/auto";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -591,6 +591,122 @@ describe("avisos del cuaderno (REQ-80, REQ-87; historia 1, escenario 11; histori
     expect(item.getByText(AL_ENVIARLO)).toBeTruthy();
     expect(item.queryByText(/aviso$/)).toBeNull();
     expect(screen.queryByText(EFICACIA.mensaje)).toBeNull();
+  });
+});
+
+describe("preguntar al asistente desde un aviso (REQ-88; historia 2, escenarios 3 y 6)", () => {
+  const AVISO: Esquemas["Aviso"] = {
+    tipo: "plaga_no_autorizada",
+    gravedad: "posible_incumplimiento",
+    parcelaId: "par-1",
+    numeroRegistro: "ES-00123",
+    mensaje: "«NORDOX 75 WG» (nº ES-00123) no figura autorizado contra esta plaga en el cultivo de esta parcela.",
+    queHacer: "Revisa la etiqueta del producto o consulta a tu asesor.",
+    fechaListado: "2026-11-23",
+    fuentes: [],
+  };
+  const TEXTO_USO = "Producto: NORDOX 75 WG (nº ES-00123)\nCultivo: Vid\nPlaga: Mildiu de la vid";
+  const RESPUESTA: Esquemas["Respuesta"] = {
+    estado: "respondida",
+    bloques: [
+      { texto: "El listado solo lo autoriza contra ", citas: [] },
+      { texto: "el mildiu de la vid", citas: [0] },
+      { texto: ".", citas: [] },
+    ],
+    citas: [
+      {
+        norma: "Listado del MAPA",
+        unidad: "uso autorizado de NORDOX 75 WG (nº ES-00123)",
+        apartado: null,
+        extracto: "Plaga: Mildiu de la vid",
+        texto: TEXTO_USO,
+        fechaActualizacion: "2026-11-23",
+        organismo: "Ministerio de Agricultura, Pesca y Alimentación",
+        urlOficial: "https://servicio.mapa.gob.es/regfiweb",
+      },
+    ],
+    aviso: "Respuesta informativa: no sustituye al asesoramiento de un técnico.",
+    restantes: 12,
+  };
+  const SERVICIO_EXTERNO = /servicio externo \(la API de Claude, de Anthropic\)/;
+
+  let enviados: unknown[];
+  let responder: () => Response | Promise<Response>;
+
+  beforeEach(() => {
+    enviados = [];
+    responder = () => json(200, RESPUESTA);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, opciones?: RequestInit) => {
+        if (`${opciones?.method} ${url}` !== "POST /api/avisos/pregunta") throw new TypeError("Failed to fetch");
+        enviados.push(JSON.parse(String(opciones?.body)));
+        return responder();
+      }),
+    );
+  });
+
+  function json(estado: number, cuerpo: unknown) {
+    return new Response(JSON.stringify(cuerpo), { status: estado, headers: { "Content-Type": "application/json" } });
+  }
+
+  /** La tarjeta del aviso en la lista de la explotación. */
+  async function tarjeta() {
+    const t = await poner(tratamiento(), "sincronizado");
+    await base.avisos.put({ tratamientoId: t.id, avisos: [AVISO] });
+    render(<Cuaderno />);
+    const lista = within(await screen.findByRole("region", { name: "Avisos de la explotación" }));
+    return { t, tarjeta: within(lista.getByText(AVISO.mensaje).closest("li") as HTMLElement) };
+  }
+
+  it("escenario 3: envía solo el aviso y muestra la respuesta con sus citas", async () => {
+    const { t, tarjeta: aviso } = await tarjeta();
+    expect(aviso.getByText(SERVICIO_EXTERNO)).toBeTruthy();
+    await userEvent.click(aviso.getByRole("button", { name: "Preguntar al asistente" }));
+
+    const respuesta = within(await aviso.findByRole("region", { name: "Respuesta" }));
+    expect(respuesta.getByText("el mildiu de la vid")).toBeTruthy();
+    expect(respuesta.getByText(RESPUESTA.aviso)).toBeTruthy();
+    expect(enviados).toEqual([
+      { tratamientoId: t.id, tipo: AVISO.tipo, parcelaId: "par-1", numeroRegistro: "ES-00123" },
+    ]);
+    await userEvent.click(respuesta.getByRole("button", { name: /Listado del MAPA, uso autorizado/ }));
+    const cita = respuesta.getByRole("region", { name: /Listado del MAPA/ });
+    expect(cita.querySelector("mark")?.textContent).toBe("Plaga: Mildiu de la vid");
+    expect(cita.textContent).toContain("23/11/2026");
+    expect(aviso.getByText(AVISO.mensaje)).toBeTruthy();
+  });
+
+  it("escenario 3: mientras espera lo dice y no deja preguntar otra vez", async () => {
+    let contestar: (r: Response) => void = () => undefined;
+    responder = () => new Promise<Response>((r) => (contestar = r));
+    const { tarjeta: aviso } = await tarjeta();
+    await userEvent.click(aviso.getByRole("button", { name: "Preguntar al asistente" }));
+    expect((await aviso.findByRole("status")).textContent).toMatch(/Buscando en la normativa/);
+    expect((aviso.getByRole("button", { name: "Preguntar al asistente" }) as HTMLButtonElement).disabled).toBe(true);
+    contestar(json(200, RESPUESTA));
+    await aviso.findByRole("region", { name: "Respuesta" });
+    expect(enviados).toHaveLength(1);
+  });
+
+  it.each([
+    ["sin conexión", () => Promise.reject(new TypeError("Failed to fetch")), /necesitan conexión/],
+    ["el límite", () => json(429, { mensaje: "Has llegado al máximo.", disponibleEn: "2026-03-15T23:00:00Z" }),
+      /Has llegado al máximo\. Podrás volver a preguntar desde el 16\/03\/2026 a las 0:00/],
+    ["un fallo", () => json(503, { mensaje: "Ahora mismo no se puede." }), /Ahora mismo no se puede/],
+    ["un aviso que ya no está", () => json(404, { mensaje: "Este aviso ya no está." }), /Este aviso ya no está/],
+  ])("escenario 6: con %s lo explica y el aviso se sigue viendo", async (_caso, respuesta, mensaje) => {
+    responder = respuesta as () => Response;
+    const { tarjeta: aviso } = await tarjeta();
+    await userEvent.click(aviso.getByRole("button", { name: "Preguntar al asistente" }));
+    expect((await aviso.findByRole("alert")).textContent).toMatch(mensaje);
+    expect(aviso.getByText(AVISO.mensaje)).toBeTruthy();
+    expect(aviso.queryByRole("region", { name: "Respuesta" })).toBeNull();
+    // Se puede volver a intentar.
+    responder = () => json(200, RESPUESTA);
+    await userEvent.click(aviso.getByRole("button", { name: "Preguntar al asistente" }));
+    expect(await aviso.findByRole("region", { name: "Respuesta" })).toBeTruthy();
+    expect(aviso.queryByRole("alert")).toBeNull();
   });
 });
 
