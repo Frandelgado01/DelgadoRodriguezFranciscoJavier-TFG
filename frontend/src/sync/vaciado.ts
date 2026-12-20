@@ -175,6 +175,9 @@ export function vaciarCola(): Promise<ResultadoVaciado> {
 
 // --- Descarga de los datos del servidor tras vaciar la cola ---
 
+/** Hay una copia local que no es la del servidor y se ha pedido la suya; se repite hasta que llega. */
+let descargaPedida = false;
+
 /** Descarga las copias locales; antes comprueba la cuenta, para no guardar datos de otra (R16). */
 export async function descargarDatos(): Promise<void> {
   const explotacionId = explotacionAbierta();
@@ -182,7 +185,12 @@ export async function descargarDatos(): Promise<void> {
   if (explotacionAbierta() !== explotacionId) return;
   await descargarMaestros();
   if (explotacionAbierta() === explotacionId) await descargarCatalogos();
-  if (explotacionAbierta() === explotacionId) await descargarTratamientos();
+  if (explotacionAbierta() === explotacionId) {
+    const pedida = descargaPedida;
+    descargaPedida = false;
+    const { estado } = await descargarTratamientos();
+    if (estado === "error" && pedida) descargaPedida = true;
+  }
   if (explotacionAbierta() === explotacionId) await descargarAvisos();
 }
 
@@ -191,7 +199,7 @@ let descargas: Promise<void> = Promise.resolve();
 /** Vacía la cola y, si se ha enviado algo o se pide, descarga los datos del servidor. */
 export async function sincronizar(descargar = false): Promise<void> {
   const resultado = await vaciarCola();
-  const hayCambios = aplicadas > 0;
+  const hayCambios = aplicadas > 0 || descargaPedida;
   if (resultado.estado !== "vacia" || !(descargar || hayCambios)) return;
   aplicadas = 0;
   // Las descargas van de una en una: la más reciente es la última en escribir.
@@ -201,9 +209,18 @@ export async function sincronizar(descargar = false): Promise<void> {
   await descargas;
 }
 
+/**
+ * Pide los datos del servidor tras descartar un cambio rechazado (REQ-93 de la 008). Sin conexión, o si la descarga
+ * falla, se repite con el siguiente disparador hasta que llega.
+ */
+export function pedirDescarga(): void {
+  descargaPedida = true;
+  if (navigator.onLine) void sincronizar();
+}
+
 async function sincronizarSiHayPendientes(): Promise<void> {
   const pendientes = (await baseAbierta()?.cola.where("estado").equals("pendiente").count()) ?? 0;
-  if (pendientes > 0) await sincronizar();
+  if (pendientes > 0 || descargaPedida) await sincronizar();
 }
 
 /** Pone en marcha los disparadores con la app abierta. Devuelve la función que los detiene. */

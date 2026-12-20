@@ -911,6 +911,47 @@ describe("completar la eficacia (REQ-93, REQ-06; historia 1, escenarios 12 y 13)
     expect(await base.tratamientos.get(t.id)).toMatchObject({ eficacia: null, estadoSincronizacion: "sincronizado" });
   });
 
+  /** La eficacia «mala» de aquí, rechazada porque otro dispositivo ya anotó «regular» en el servidor. */
+  async function rechazadaPorOtroDispositivo(): Promise<TratamientoNuevo> {
+    const t = await sincronizado();
+    servidor.antes = (l) => (l.clave.startsWith("PATCH") ? json(409, { mensaje: MOTIVO }) : undefined);
+    await sinRed(() => completarEficacia(t.id, "mala"));
+    servidor.tratamientos.set(t.id, { ...servidor.tratamientos.get(t.id), eficacia: "regular", version: 2 });
+    await vaciarCola();
+    expect(await estado(t.id)).toBe("rechazado");
+    return t;
+  }
+
+  const DEL_SERVIDOR = { eficacia: "regular", version: 2, estadoSincronizacion: "sincronizado" };
+
+  it("escenario 13: al descartarla con conexión se ve la eficacia que tiene el servidor", async () => {
+    const t = await rechazadaPorOtroDispositivo();
+    expect(await descartar(t.id)).toEqual({ ok: true });
+    await waitFor(async () => expect(await base.tratamientos.get(t.id)).toMatchObject(DEL_SERVIDOR));
+  });
+
+  it("escenario 13: al descartarla sin conexión, la del servidor llega al recuperarla", async () => {
+    const t = await rechazadaPorOtroDispositivo();
+    detener = iniciarSincronizacion();
+    await sincronizar();
+    await sinRed(async () => {
+      expect(await descartar(t.id)).toEqual({ ok: true });
+    });
+    window.dispatchEvent(new Event("online"));
+    await waitFor(async () => expect(await base.tratamientos.get(t.id)).toMatchObject(DEL_SERVIDOR));
+  });
+
+  it("escenario 13: si la descarga falla al descartar, se repite en la siguiente sincronización", async () => {
+    const t = await rechazadaPorOtroDispositivo();
+    // El navegador dice que hay red, pero el servidor no responde (cobertura mala): no habrá evento online.
+    servidor.conRed = false;
+    expect(await descartar(t.id)).toEqual({ ok: true });
+    await sincronizar();
+    servidor.conRed = true;
+    await sincronizar();
+    expect(await base.tratamientos.get(t.id)).toMatchObject(DEL_SERVIDOR);
+  });
+
   it("no se puede completar si ya tiene eficacia o aún no se ha enviado", async () => {
     servidor.conRed = false;
     const pendiente = tratamiento();

@@ -7,7 +7,7 @@ import type { Esquemas } from "../api/cliente";
 import { baseAbierta, baseActual } from "../db/base";
 import type { BaseLocal, EstadoSincronizacion, OperacionCola, TipoOperacion, TratamientoLocal } from "../db/esquema";
 import { buscarCorregible } from "./pendientes";
-import { sincronizar } from "./vaciado";
+import { pedirDescarga, sincronizar } from "./vaciado";
 
 export type ParcelaTratadaNueva = Omit<Esquemas["ParcelaTratadaNueva"], "productoSemilla"> & {
   productoSemilla: string | null;
@@ -199,13 +199,15 @@ export type ResultadoDescarte = { ok: true } | { ok: false; mensaje: string };
 
 /**
  * Borra un registro rechazado, o que espera a un producto rechazado, y su copia local: nunca llegó al servidor (R16).
- * Si lo rechazado es completar la eficacia, solo se borra ese cambio: el tratamiento vuelve a como lo tiene el
- * servidor, sin la eficacia anotada aquí, y la de otro dispositivo llega al sincronizar (REQ-93). La página pide
+ * Si lo rechazado es completar la eficacia, solo se borra ese cambio y se descarga el tratamiento como lo tiene el
+ * servidor, quizá con la eficacia de otro dispositivo; sin conexión, llega al recuperarla (REQ-93). La página pide
  * confirmación.
  */
 export async function descartar(entidadId: string): Promise<ResultadoDescarte> {
   const base = baseActual();
-  return base.transaction("rw", [base.productos, base.tratamientos, base.cola], async () => {
+  let copiaAntigua = false;
+  const tablas = [base.productos, base.tratamientos, base.cola];
+  const resultado = await base.transaction<ResultadoDescarte>("rw", tablas, async () => {
     const operacion = await buscarCorregible(base, entidadId);
     if (operacion?.orden === undefined) {
       return { ok: false, mensaje: "Solo se puede descartar un registro rechazado o que espera a un producto rechazado." };
@@ -221,12 +223,15 @@ export async function descartar(entidadId: string): Promise<ResultadoDescarte> {
       await base.productos.delete(entidadId);
     } else if (operacion.tipo === "corregir_tratamiento") {
       await base.tratamientos.update(entidadId, { eficacia: null, estadoSincronizacion: "sincronizado" });
+      copiaAntigua = true;
     } else {
       await base.tratamientos.delete(entidadId);
     }
     await base.cola.delete(operacion.orden);
     return { ok: true };
   });
+  if (copiaAntigua) pedirDescarga();
+  return resultado;
 }
 
 /** Operaciones de la cuenta abierta: pendientes de enviar y rechazadas. */
