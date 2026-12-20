@@ -15,6 +15,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
+from cuaderno.avisos.servicio import CITAS
 from cuaderno.servicios.productos_autorizados import importar, leer_listado
 from tests.conftest import (
     CULTIVO_VID,
@@ -36,6 +37,7 @@ from tests.integration.test_registrar_tratamiento import (
 pytestmark = pytest.mark.usefixtures("catalogo")
 
 FECHA_LISTADO = date(2026, 11, 23)
+FRAGMENTOS = Path(__file__).resolve().parents[3] / "corpus" / "fragmentos.jsonl"
 
 USO_MILDIU = {
     "CodigoCultivo": CULTIVO_VID,
@@ -132,7 +134,8 @@ def corpus(bd: Engine) -> Engine:
             "Productos fitosanitarios. | RLG 7 | Reglamento (CE) n.º 1107/2009 | Artículo 55, "
             "frases primera y segunda, relativo a la correcta utilización de productos "
             "fitosanitarios, que incluirá la aplicación de los principios de buenas prácticas "
-            "fitosanitarias y el cumplimiento de las condiciones establecidas en la autorización."
+            "fitosanitarias y el cumplimiento de las condiciones establecidas en la autorización "
+            "de comercialización de productos fitosanitario y especificadas en la etiqueta."
         ),
         fecha_vigencia=date(2023, 1, 1),
         url="https://www.boe.es/buscar/act.php?id=BOE-A-2022-23049#ai",
@@ -297,6 +300,11 @@ def test_req87_h2_1_la_fuente_es_el_uso_literal_con_la_fecha_del_listado(
     cita = norma["cita"]
     assert (cita["norma"], cita["unidad"]) == ("RD 1049/2022", "anexo I")
     assert cita["extracto"] in cita["texto"] and "RLG 7" in cita["texto"]
+    # Se resalta la parte que justifica el aviso, literal, con la errata del BOE («fitosanitario»).
+    assert cita["extracto"] == (
+        "el cumplimiento de las condiciones establecidas en la autorización de comercialización de "
+        "productos fitosanitario y especificadas en la etiqueta"
+    )
     assert cita["fechaActualizacion"] == "2023-01-01"
     assert cita["urlOficial"] == "https://www.boe.es/buscar/act.php?id=BOE-A-2022-23049#ai"
 
@@ -312,6 +320,19 @@ def test_req87_h2_2_la_eficacia_cita_el_articulo_16(cliente: TestClient) -> None
     cita = fuente["cita"]
     assert (cita["norma"], cita["unidad"], cita["apartado"]) == ("RD 1311/2012", "artículo 16", "1")
     assert cita["extracto"] in cita["texto"]
+
+
+@pytest.mark.parametrize("clave", sorted(CITAS))
+def test_req87_lo_resaltado_esta_literal_en_el_corpus(clave: str) -> None:
+    """REQ-87 (SC-803): cada extracto está, una sola vez, en el corpus versionado."""
+    donde = CITAS[clave]
+    lineas = FRAGMENTOS.read_text(encoding="utf-8").splitlines()
+    textos = [
+        f["texto"]
+        for f in map(json.loads, lineas)
+        if (f["norma_id"], f["unidad"]) == (donde.norma_id, donde.unidad)
+    ]
+    assert sum(t.count(donde.extracto) for t in textos) == 1
 
 
 @pytest.mark.usefixtures("listado")

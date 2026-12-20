@@ -52,8 +52,9 @@ CITAS = {
     reglas.NORMA_RLG7: _Cita(
         "BOE-A-2022-23049",
         "anexo I",
-        "Artículo 55, frases primera y segunda, relativo a la correcta utilización de productos "
-        "fitosanitarios",
+        # La errata «productos fitosanitario» es del texto oficial.
+        "el cumplimiento de las condiciones establecidas en la autorización de comercialización de "
+        "productos fitosanitario y especificadas en la etiqueta",
     ),
 }
 
