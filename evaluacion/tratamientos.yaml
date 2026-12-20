@@ -157,7 +157,7 @@ tratamientos:
     autorizado contra «Bacteriosis» (9), que es general y contiene ese código, así que lo cubre (REQ-83). El código 9.11.7
     sale del catálogo de plagas del listado del 18/12/2026; los productos y usos de este fichero siguen siendo los del
     23/11/2026. Dosis de 2 kg/ha, por debajo de la máxima (2,5).'
-  revisada: false
+  revisada: true
   fecha: '2026-07-10'
   eficacia: buena
   plaga: 9.11.7
