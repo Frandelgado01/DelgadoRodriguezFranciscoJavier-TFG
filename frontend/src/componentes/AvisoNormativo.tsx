@@ -2,7 +2,7 @@
 // (T-220 y T-222 de la 008; REQ-87). La fuente es la fila del uso tal como figura en el listado del MAPA, con su
 // fecha, o el fragmento literal de la norma del corpus, como en las consultas de la 002 (REQ-39). Si el aviso es de una
 // parcela, dice cuál: el nombre se pone aquí y no en el mensaje del servidor, que se envía al asistente (REQ-88).
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Esquemas } from "../api/cliente";
 import { enEspanol } from "../dominio/validacion";
 import { fechaCorta } from "../paginas/explotacion/formato";
@@ -51,7 +51,16 @@ function FichaUso({ fuente }: { fuente: FuenteUso }) {
   );
 }
 
-export function AvisoNormativo({ aviso, parcela }: { aviso: Esquemas["Aviso"]; parcela?: string | undefined }) {
+/** `children`: acciones del aviso, como preguntar al asistente desde el cuaderno (REQ-88). */
+export function AvisoNormativo({
+  aviso,
+  parcela,
+  children,
+}: {
+  aviso: Esquemas["Aviso"];
+  parcela?: string | undefined;
+  children?: ReactNode;
+}) {
   const [fuenteAbierta, setFuenteAbierta] = useState(false);
   return (
     <li className={`aviso aviso-${aviso.gravedad}`}>
@@ -68,6 +77,7 @@ export function AvisoNormativo({ aviso, parcela }: { aviso: Esquemas["Aviso"]; p
         aviso.fuentes.map((fuente, i) =>
           fuente.tipo === "uso" ? <FichaUso key={i} fuente={fuente} /> : <FichaCita key={i} cita={fuente.cita} />,
         )}
+      {children}
     </li>
   );
 }

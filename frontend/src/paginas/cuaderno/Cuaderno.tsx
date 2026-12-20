@@ -4,7 +4,8 @@
 // mensaje que deja el formulario al guardar sin comprobar los avisos (REQ-80). Cada tratamiento dice cuántos avisos
 // tiene y hay una lista con todos los de la explotación (T-222 de la 008; REQ-80 y REQ-87; historia 1, escenario 11):
 // los de la última sincronización, que se ven sin conexión. Un tratamiento pendiente no muestra los que tenía, porque
-// pueden haber cambiado: llegarán al enviarlo. Los filtros llegan en H5 y H6.
+// pueden haber cambiado: llegarán al enviarlo. Desde cada aviso se puede preguntar al asistente (T-229; REQ-88). Los
+// filtros llegan en H5 y H6.
 import { useEffect, useId, useState } from "react";
 import type { Esquemas } from "../../api/cliente";
 import { AvisoNormativo } from "../../componentes/AvisoNormativo";
@@ -17,6 +18,7 @@ import { fechaCorta } from "../explotacion/formato";
 import { leerCuaderno, type DatosCuaderno, type TratamientoCuaderno } from "./datos";
 import { Descartar } from "./Descartar";
 import { Detalle, parcelaDe } from "./Detalle";
+import { PreguntarAviso } from "./PreguntarAviso";
 import { ProductosRechazados } from "./ProductosRechazados";
 
 const ESTADOS: Record<EstadoSincronizacion, string> = {
@@ -42,7 +44,9 @@ function ListaAvisos({ tratamiento: t, datos }: { tratamiento: TratamientoCuader
   return (
     <ul>
       {avisosDe(t, datos).map((aviso, i) => (
-        <AvisoNormativo key={`${aviso.tipo} ${aviso.parcelaId ?? ""} ${i}`} aviso={aviso} parcela={parcela(aviso)} />
+        <AvisoNormativo key={`${aviso.tipo} ${aviso.parcelaId ?? ""} ${i}`} aviso={aviso} parcela={parcela(aviso)}>
+          <PreguntarAviso tratamientoId={t.id} aviso={aviso} />
+        </AvisoNormativo>
       ))}
     </ul>
   );

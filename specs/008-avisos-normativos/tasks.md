@@ -146,14 +146,14 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
 
 **Prueba independiente**: con el cliente falso, la pregunta envía solo los datos permitidos y respeta las reglas de la 002.
 
-- [ ] T-226 [US2] Escribir las pruebas (deben fallar) de la pregunta desde un aviso en `backend/tests/integration/test_pregunta_aviso.py`, con el
+- [X] T-226 [US2] Escribir las pruebas (deben fallar) de la pregunta desde un aviso en `backend/tests/integration/test_pregunta_aviso.py`, con el
   cliente falso: la petición lleva solo los datos de REQ-88, la fila del uso y el fragmento del RLG 7 como bloques citables, sin nombres ni correo
   (SC-804, H2-4); la respuesta pasa por las comprobaciones de la 002 y, sin cita, sale como sin respaldo (H2-5); cuenta para el límite; un aviso
   que ya no existe, 404; sin servicio, 503 (H2-6). (REQ-88; R86)
-- [ ] T-227 [US2] Implementar `POST /avisos/pregunta` reutilizando el servicio de consultas de la 002. Pasan las pruebas de T-226. (REQ-88; R86)
-- [ ] T-228 [US2] Escribir las pruebas (deben fallar) de la PWA en `frontend/tests/paginas/cuaderno.test.tsx`: «Preguntar al asistente» muestra la
+- [X] T-227 [US2] Implementar `POST /avisos/pregunta` reutilizando el servicio de consultas de la 002. Pasan las pruebas de T-226. (REQ-88; R86)
+- [X] T-228 [US2] Escribir las pruebas (deben fallar) de la PWA en `frontend/tests/paginas/cuaderno.test.tsx`: «Preguntar al asistente» muestra la
   respuesta con sus citas (H2-3); sin conexión, con el límite o si falla, lo explica sin perder el aviso (H2-6). (REQ-88)
-- [ ] T-229 [US2] Implementar la pregunta en `frontend/src/paginas/cuaderno/`. Pasan las pruebas de T-228. (REQ-88)
+- [X] T-229 [US2] Implementar la pregunta en `frontend/src/paginas/cuaderno/`. Pasan las pruebas de T-228. (REQ-88)
 - [ ] T-230 **Con permiso del alumno**, hacer una pregunta real desde el aviso de dosis del escenario 2 de la guía, para comprobarla con Haiku.
   Máximo 0,10 USD; anotar el gasto. (REQ-88; SC-807)
 
