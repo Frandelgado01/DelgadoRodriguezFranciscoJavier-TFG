@@ -85,10 +85,10 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
 
 **Prueba independiente**: los tratamientos de referencia muestran exactamente los avisos esperados (SC-801), en el CI.
 
-- [ ] T-211 [P] [US1] Escribir las pruebas (deben fallar) del plazo en `backend/tests/unit/test_plazo.py`: 15 de marzo → 15 de abril; 31 de enero →
+- [X] T-211 [P] [US1] Escribir las pruebas (deben fallar) del plazo en `backend/tests/unit/test_plazo.py`: 15 de marzo → 15 de abril; 31 de enero →
   28 de febrero y 29 en bisiesto; 30 de marzo → 30 de abril; 31 de agosto → 30 de septiembre. (REQ-81; R89)
-- [ ] T-212 [US1] Implementar `avisos/plazo.py`. Pasan las pruebas de T-211. (REQ-81; R89)
-- [ ] T-213 [P] [US1] Escribir las pruebas (deben fallar) de las reglas en `backend/tests/unit/test_reglas.py`, sin base de datos: H1-1 sin avisos;
+- [X] T-212 [US1] Implementar `avisos/plazo.py`. Pasan las pruebas de T-211. (REQ-81; R89)
+- [X] T-213 [P] [US1] Escribir las pruebas (deben fallar) de las reglas en `backend/tests/unit/test_reglas.py`, sin base de datos: H1-1 sin avisos;
   H1-2 falta la eficacia con su vencimiento, y vencida; H1-3 cultivo no autorizado con los autorizados; H1-4 plaga no autorizada; H1-5 producto que
   no figura, cancelado (con la cancelación anterior a la fecha del tratamiento sí; posterior, no) y con la fecha de caducidad anterior a la del
   tratamiento, con un texto que no afirma que esté caducado; H1-6 3 kg en 1 ha con máxima de 2 kg/ha; H1-7 dosis en `%` sin aviso; H1-8 intervalo
@@ -96,43 +96,43 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
   intervalo por parcela, dosis única), unidad distinta de la del uso, plaga «otra», producto sin usos, tratamiento sin códigos
   (`faltan_datos_listado` y ningún otro aviso del listado), cultivo más general que el del uso; los avisos del listado llevan su fecha; mismo
   resultado y mismo orden en dos ejecuciones. (REQ-81 a REQ-86; R83)
-- [ ] T-214 [US1] Implementar `avisos/reglas.py`, con los mensajes y el qué hacer en plantillas en lenguaje llano. Pasan las pruebas de T-213.
+- [X] T-214 [US1] Implementar `avisos/reglas.py`, con los mensajes y el qué hacer en plantillas en lenguaje llano. Pasan las pruebas de T-213.
   (REQ-81 a REQ-87; R83)
-- [ ] T-215 [US1] Escribir las pruebas (deben fallar) de la API en `backend/tests/integration/test_avisos.py` y el contrato: `POST /avisos/comprobar`
+- [X] T-215 [US1] Escribir las pruebas (deben fallar) de la API en `backend/tests/integration/test_avisos.py` y el contrato: `POST /avisos/comprobar`
   devuelve los avisos sin guardar nada ni contar para el límite, y 422 si los datos no cumplen REQ-02 o REQ-04; `GET /tratamientos/{id}/avisos` y
   `GET /avisos` con los de cada tratamiento; las fuentes llevan la fila del uso literal con la fecha del listado y la cita del RLG 7 del RD 1049/2022
   o del art. 16 del RD 1311/2012 (H2-1, H2-2); otra explotación, 404; corregir la causa hace desaparecer el aviso; importar un listado nuevo
   cambia los avisos de un tratamiento ya guardado y su `fechaListado` (Supuestos, R91). (REQ-80, REQ-86, REQ-87; R80, R84, R91)
-- [ ] T-216 [US1] Implementar `avisos/servicio.py`, `api/avisos.py` y `esquemas/aviso.py`, localizando en el corpus el fragmento del RLG 7
+- [X] T-216 [US1] Implementar `avisos/servicio.py`, `api/avisos.py` y `esquemas/aviso.py`, localizando en el corpus el fragmento del RLG 7
   (BOE-A-2022-23049, anexo I) y el art. 16 del RD 1311/2012; si no están cargados, el aviso sale solo con la fuente del listado. Regenerar el
   OpenAPI y los tipos. Pasan las pruebas de T-215. (REQ-80, REQ-86, REQ-87; R80, R84, R91)
-- [ ] T-217 [US1] Escribir las pruebas (deben fallar) de completar la eficacia en `backend/tests/integration/test_completar_eficacia.py` y el
+- [X] T-217 [US1] Escribir las pruebas (deben fallar) de completar la eficacia en `backend/tests/integration/test_completar_eficacia.py` y el
   contrato: `PATCH /tratamientos/{id}` con `idOperacion`, `versionBase` y `eficacia` la guarda, sube `version` y guarda un cambio `correccion` con
   `id = idOperacion` y las instantáneas anterior y nueva; el reintento da 200 sin aplicarla otra vez; otro campo, 422; versión distinta o
   eficacia ya puesta, 409 sin sobrescribir ni registrar un conflicto; otra explotación, 404. (REQ-93; R90)
-- [ ] T-218 [US1] Implementar el `PATCH` reducido en `servicios/tratamientos.py` y `api/tratamientos.py`. Pasan las pruebas de T-217. (REQ-93; R90)
-- [ ] T-219 [US1] Escribir las pruebas (deben fallar) de la PWA en `frontend/tests/paginas/tratamiento.test.tsx` y
+- [X] T-218 [US1] Implementar el `PATCH` reducido en `servicios/tratamientos.py` y `api/tratamientos.py`. Pasan las pruebas de T-217. (REQ-93; R90)
+- [X] T-219 [US1] Escribir las pruebas (deben fallar) de la PWA en `frontend/tests/paginas/tratamiento.test.tsx` y
   `frontend/tests/sync/cola.test.ts`: con conexión, «Guardar» comprueba el borrador y, con avisos, los muestra con el texto informativo de REQ-87
   (H2-7), «Corregir» (vuelve sin guardar) y «Guardar igualmente» (guarda); sin avisos guarda directamente; sin conexión o si falla la
   comprobación, guarda y dice que los avisos llegarán al enviarlo (H1-9, H1-10); completar la eficacia encola `corregir_tratamiento` con
   `versionBase`, funciona sin conexión y un 409 queda como rechazo que se puede descartar (H1-12, H1-13). (REQ-80, REQ-87, REQ-93, REQ-06; R84, R90)
-- [ ] T-220 [US1] Implementar la comprobación al guardar en `frontend/src/paginas/tratamiento/`, el componente del texto informativo, completar la
+- [X] T-220 [US1] Implementar la comprobación al guardar en `frontend/src/paginas/tratamiento/`, el componente del texto informativo, completar la
   eficacia en `frontend/src/paginas/cuaderno/Detalle.tsx` y la operación en `frontend/src/sync/`. Pasan las pruebas de T-219. (REQ-80, REQ-87,
   REQ-93)
-- [ ] T-221 [US2] Escribir las pruebas (deben fallar) del cuaderno en `frontend/tests/paginas/cuaderno.test.tsx`: cuántos avisos tiene cada
+- [X] T-221 [US2] Escribir las pruebas (deben fallar) del cuaderno en `frontend/tests/paginas/cuaderno.test.tsx`: cuántos avisos tiene cada
   tratamiento y la lista de todos (H1-11); cada aviso con su mensaje, qué hacer, el texto informativo (H2-7) y su fuente: la fila del uso con todos
   sus campos y la fecha del listado, o la cita como en la 002 (H2-1, H2-2); los avisos se guardan en el almacén `avisos`, se ven sin conexión y se
   renuevan al sincronizar; un tratamiento pendiente dice que sus avisos llegarán al enviarlo. (REQ-80, REQ-87)
-- [ ] T-222 [US2] Implementar los avisos del cuaderno en `frontend/src/paginas/cuaderno/` y su descarga en `frontend/src/sync/`. Pasan las pruebas
+- [X] T-222 [US2] Implementar los avisos del cuaderno en `frontend/src/paginas/cuaderno/` y su descarga en `frontend/src/sync/`. Pasan las pruebas
   de T-221. (REQ-80, REQ-87)
-- [ ] T-223 [US1] Redactar `evaluacion/tratamientos.yaml` a partir de usos reales del listado del 23/11/2026: al menos dos tratamientos por cada
+- [X] T-223 [US1] Redactar `evaluacion/tratamientos.yaml` a partir de usos reales del listado del 23/11/2026: al menos dos tratamientos por cada
   tipo de REQ-81 a REQ-85 y cuatro correctos, sin avisos, cada uno con sus datos y los avisos esperados; los datos y los usos de los productos,
   copiados del listado, en una sección común (R88). **El alumno los revisa** (campo `revisada`). Se puede hacer desde el principio del hito. (REQ-92; R88)
-- [ ] T-224 [US1] Escribir las pruebas (deben fallar) de la evaluación en `backend/tests/unit/test_evaluar_avisos.py`, con un fichero de muestra:
+- [X] T-224 [US1] Escribir las pruebas (deben fallar) de la evaluación en `backend/tests/unit/test_evaluar_avisos.py`, con un fichero de muestra:
   calcula los avisos con las reglas de T-214 sin base de datos ni red (sin cliente de Claude); la tabla tiene una fila por tratamiento con los
   avisos esperados, los obtenidos y si coinciden, y el total; termina con código 1 si alguno no coincide o hay tratamientos sin revisar.
   (REQ-92; R88)
-- [ ] T-225 [US1] Implementar `scripts/evaluar_avisos.py`, añadirlo al trabajo del backend en `.github/workflows/ci.yml` (falla por debajo del
+- [X] T-225 [US1] Implementar `scripts/evaluar_avisos.py`, añadirlo al trabajo del backend en `.github/workflows/ci.yml` (falla por debajo del
   100 %) y versionar en `evaluacion/informes/` la tabla con los tratamientos revisados. Pasan las pruebas de T-224 y SC-801 al 100 %. (REQ-92;
   SC-801)
 
