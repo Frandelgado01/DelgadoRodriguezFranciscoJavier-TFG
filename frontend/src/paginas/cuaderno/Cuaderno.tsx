@@ -16,7 +16,7 @@ import { CerrarSesion } from "../cuenta/CerrarSesion";
 import { fechaCorta } from "../explotacion/formato";
 import { leerCuaderno, type DatosCuaderno, type TratamientoCuaderno } from "./datos";
 import { Descartar } from "./Descartar";
-import { Detalle } from "./Detalle";
+import { Detalle, parcelaDe } from "./Detalle";
 import { ProductosRechazados } from "./ProductosRechazados";
 
 const ESTADOS: Record<EstadoSincronizacion, string> = {
@@ -33,11 +33,16 @@ function avisosDe(t: TratamientoCuaderno, datos: DatosCuaderno): Esquemas["Aviso
   return t.estadoSincronizacion === "pendiente" ? [] : (datos.avisos.get(t.id) ?? []);
 }
 
-function ListaAvisos({ avisos }: { avisos: Esquemas["Aviso"][] }) {
+function ListaAvisos({ tratamiento: t, datos }: { tratamiento: TratamientoCuaderno; datos: DatosCuaderno }) {
+  /** Nombre de la parcela del aviso; nada si es de todo el tratamiento. */
+  const parcela = (aviso: Esquemas["Aviso"]) => {
+    const linea = t.parcelas.find(({ parcelaId }) => parcelaId === aviso.parcelaId);
+    return linea && parcelaDe(datos, linea);
+  };
   return (
     <ul>
-      {avisos.map((aviso, i) => (
-        <AvisoNormativo key={`${aviso.tipo} ${aviso.parcelaId ?? ""} ${i}`} aviso={aviso} />
+      {avisosDe(t, datos).map((aviso, i) => (
+        <AvisoNormativo key={`${aviso.tipo} ${aviso.parcelaId ?? ""} ${i}`} aviso={aviso} parcela={parcela(aviso)} />
       ))}
     </ul>
   );
@@ -57,7 +62,7 @@ function AvisosExplotacion({ datos }: { datos: DatosCuaderno }) {
             <p>
               Tratamiento del {fechaCorta(t.fecha)} · {t.problema}
             </p>
-            <ListaAvisos avisos={avisosDe(t, datos)} />
+            <ListaAvisos tratamiento={t} datos={datos} />
           </li>
         ))}
       </ul>
@@ -103,7 +108,7 @@ function Elemento({ tratamiento: t, datos }: { tratamiento: TratamientoCuaderno;
       {abierto && (
         <>
           <Detalle tratamiento={t} datos={datos} />
-          {avisos.length > 0 && <ListaAvisos avisos={avisos} />}
+          {avisos.length > 0 && <ListaAvisos tratamiento={t} datos={datos} />}
         </>
       )}
     </li>

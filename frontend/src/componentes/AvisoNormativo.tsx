@@ -1,6 +1,7 @@
 // Un aviso normativo en lenguaje llano: qué ocurre, qué puede hacer el agricultor, el texto informativo y su fuente
 // (T-220 y T-222 de la 008; REQ-87). La fuente es la fila del uso tal como figura en el listado del MAPA, con su
-// fecha, o el fragmento literal de la norma del corpus, como en las consultas de la 002 (REQ-39).
+// fecha, o el fragmento literal de la norma del corpus, como en las consultas de la 002 (REQ-39). Si el aviso es de una
+// parcela, dice cuál: el nombre se pone aquí y no en el mensaje del servidor, que se envía al asistente (REQ-88).
 import { useState } from "react";
 import type { Esquemas } from "../api/cliente";
 import { enEspanol } from "../dominio/validacion";
@@ -50,10 +51,11 @@ function FichaUso({ fuente }: { fuente: FuenteUso }) {
   );
 }
 
-export function AvisoNormativo({ aviso }: { aviso: Esquemas["Aviso"] }) {
+export function AvisoNormativo({ aviso, parcela }: { aviso: Esquemas["Aviso"]; parcela?: string | undefined }) {
   const [fuenteAbierta, setFuenteAbierta] = useState(false);
   return (
     <li className={`aviso aviso-${aviso.gravedad}`}>
+      {parcela && <p>{parcela}</p>}
       <p>{aviso.mensaje}</p>
       <p>{aviso.queHacer}</p>
       <TextoInformativo />

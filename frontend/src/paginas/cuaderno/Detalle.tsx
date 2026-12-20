@@ -24,7 +24,7 @@ function Dato({ nombre, children }: { nombre: string; children: React.ReactNode 
   );
 }
 
-function parcelaDe(datos: DatosCuaderno, linea: TratamientoCuaderno["parcelas"][number]): string {
+export function parcelaDe(datos: DatosCuaderno, linea: TratamientoCuaderno["parcelas"][number]): string {
   const parcela = datos.parcelas.get(linea.parcelaId);
   if (parcela) return nombreParcela(parcela);
   return linea.numeroOrden === undefined ? NO_DISPONIBLE : `Parcela ${linea.numeroOrden}`;

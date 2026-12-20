@@ -542,6 +542,21 @@ describe("avisos del cuaderno (REQ-80, REQ-87; historia 1, escenario 11; histori
     }
   });
 
+  it("escenario 7: un aviso de una parcela dice cuál es, en la lista y en el detalle (REQ-87)", async () => {
+    const DE_PARCELA: Esquemas["Aviso"] = { ...INTERVALO, parcelaId: "par-1" };
+    const t = await poner(tratamiento(), "sincronizado");
+    await base.avisos.put({ tratamientoId: t.id, avisos: [DE_PARCELA, EFICACIA] });
+    render(<Cuaderno />);
+    await abrirDetalle("15/03/2026 · Mildiu");
+    const tarjetas = screen.getAllByText(DE_PARCELA.mensaje).map((p) => within(p.closest("li") as HTMLElement));
+    expect(tarjetas).toHaveLength(2);
+    for (const tarjeta of tarjetas) expect(tarjeta.getByText("Parcela 1 · Viña Grande")).toBeTruthy();
+    // El de la eficacia es de todo el tratamiento: no nombra ninguna parcela.
+    for (const p of screen.getAllByText(EFICACIA.mensaje)) {
+      expect(within(p.closest("li") as HTMLElement).queryByText(/^Parcela/)).toBeNull();
+    }
+  });
+
   it("escenario 1: la fuente de un uso es su fila del listado con todos sus campos y la fecha del listado", async () => {
     const lista = await conAvisos();
     const tarjeta = within(lista.getByText(DOSIS.mensaje).closest("li") as HTMLElement);

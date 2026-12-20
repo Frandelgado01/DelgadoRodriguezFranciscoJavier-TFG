@@ -226,12 +226,16 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
   }
 
   if (revision !== null) {
+    const parcelaDe = (a: Esquemas["Aviso"]) => {
+      const parcela = catalogos.parcelas.find((p) => p.id === a.parcelaId);
+      return parcela && nombreParcela(parcela);
+    };
     return (
       <section aria-labelledby={idAvisos}>
         <h2 id={idAvisos}>Antes de guardar, revisa estos avisos</h2>
         <ul>
           {revision.avisos.map((a, i) => (
-            <AvisoNormativo key={`${a.tipo} ${a.parcelaId ?? ""} ${i}`} aviso={a} />
+            <AvisoNormativo key={`${a.tipo} ${a.parcelaId ?? ""} ${i}`} aviso={a} parcela={parcelaDe(a)} />
           ))}
         </ul>
         <button type="button" onClick={() => setRevision(null)}>

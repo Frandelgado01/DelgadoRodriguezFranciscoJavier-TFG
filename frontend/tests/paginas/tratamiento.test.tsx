@@ -660,6 +660,16 @@ describe("avisos antes de guardar (REQ-80, REQ-87; historia 1, escenarios 9 y 10
     expect(window.location.pathname).toBe("/tratamiento/nuevo");
   });
 
+  it("escenario 7: antes de guardar, un aviso de una parcela dice cuál es (REQ-87)", async () => {
+    comprobacion(() => json(200, { avisos: [{ ...AVISO, tipo: "cultivo_no_autorizado", parcelaId: "par-1" }] }));
+    await abrir();
+    await rellenar();
+    await pulsar("Guardar el tratamiento");
+
+    const avisos = within(await screen.findByRole("region", { name: "Antes de guardar, revisa estos avisos" }));
+    expect(avisos.getByText("Parcela 1 · Viña Grande")).toBeTruthy();
+  });
+
   it("escenario 10: «Corregir» vuelve al formulario sin guardar y con los datos", async () => {
     comprobacion(() => json(200, { avisos: [AVISO] }));
     await abrir();
