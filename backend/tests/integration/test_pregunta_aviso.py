@@ -19,6 +19,7 @@ from fastapi.testclient import TestClient
 from cuaderno.api.consultas import obtener_cliente_claude, obtener_codificador
 from cuaderno.avisos.pregunta import (
     MAXIMO_USOS,
+    MENSAJE_SIN_EXPLICACION,
     ProductoPreguntado,
     fragmentos_de_usos,
     valores_admitidos,
@@ -26,7 +27,6 @@ from cuaderno.avisos.pregunta import (
 from cuaderno.avisos.reglas import FuenteListado, UsoListado
 from cuaderno.consultas.codificador import CodificadorFalso
 from cuaderno.consultas.generar import INSTRUCCION
-from cuaderno.consultas.validar import MENSAJE_SIN_RESPALDO
 from cuaderno.main import api
 from tests.conftest import PLAGA_POLILLA_RACIMO
 from tests.integration.test_api_consultas import (
@@ -358,12 +358,24 @@ def test_req88_no_se_pregunta_por_un_aviso_de_otra_explotacion(entorno: Entorno)
 # --- Reglas de la 002 (H2-5, H2-6) ---
 
 
-def test_req88_h2_5_sin_cita_sale_como_sin_respaldo(entorno: Entorno) -> None:
-    """REQ-88 (H2-5; REQ-32): una respuesta sin citas no se muestra."""
-    entorno.claude.respuesta = _fijo("ESTADO: RESPONDIDA\nEcha menos producto.")
+@pytest.mark.parametrize(
+    ("texto", "estado"),
+    [
+        ("ESTADO: RESPONDIDA\nEcha menos producto.", "sin_respaldo"),
+        ("ESTADO: SIN_RESPALDO", "sin_respaldo"),
+        ("ESTADO: FUERA_DE_AMBITO", "fuera_de_ambito"),
+    ],
+)
+def test_req88_h2_5_sin_respuesta_remite_a_la_fuente_del_aviso(
+    entorno: Entorno, texto: str, estado: str
+) -> None:
+    """REQ-88 (H2-5; REQ-32): no se muestra ni se dice que no está en la normativa."""
+    entorno.claude.respuesta = _fijo(texto)
     datos = entorno.preguntar(entorno.con_dosis_alta()).json()
-    assert datos["estado"] == "sin_respaldo"
-    assert datos["bloques"] == [{"texto": MENSAJE_SIN_RESPALDO, "citas": []}]
+    assert datos["estado"] == estado
+    assert datos["bloques"] == [{"texto": MENSAJE_SIN_EXPLICACION, "citas": []}]
+    assert "«Ver la fuente»" in MENSAJE_SIN_EXPLICACION
+    assert "normativa" not in MENSAJE_SIN_EXPLICACION
 
 
 def test_req88_cuenta_para_el_mismo_limite_que_las_consultas(entorno: Entorno) -> None:

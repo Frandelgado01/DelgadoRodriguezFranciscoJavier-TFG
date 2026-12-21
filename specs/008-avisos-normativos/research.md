@@ -130,6 +130,8 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
   - `validar` recibe los **valores admitidos** del aviso (vacío en las consultas de la 002, que no cambian). Se quitan del texto sin cita antes
     de buscar cantidades, casando el valor entero con su unidad: «11,5 kg/ha», «1,5 l» o «1,5 kg/ha/año» no casan con «1,5 kg/ha». Un número de
     registro sin letras solo se admite detrás de «nº» o «número».
+  - Sin respuesta que mostrar («sin respaldo» o «fuera de ámbito»), el mensaje es propio de los avisos: el de la 002 decía que no estaba en la
+    normativa, y el aviso tiene su fuente a la vista. El estado del contrato no cambia.
 - **Gasto en llamadas reales** (SC-807): T-230, 1 llamada, 0,0028 USD; diagnóstico, 3 llamadas, 0,0076 USD. No incluye las de la prueba a mano
   del alumno.
 - **Motivo**: reutiliza todo el asistente de la 002; el contexto del tratamiento es lo que lo une al cuaderno.

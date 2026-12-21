@@ -135,8 +135,8 @@ desde un aviso y comprobar que la respuesta cita y no recibe datos personales.
    producto, el cultivo, la plaga, la fecha y la dosis del tratamiento, citando sus fuentes como en la 002.
 4. **Dado** esa pregunta, **cuando** se envía, **entonces** fuera del servidor solo salen esos datos del tratamiento y los
    fragmentos o usos citados: ni el nombre de la explotación, ni las parcelas, ni las personas, ni el correo.
-5. **Dado** que el asistente no encuentra respaldo para explicar el aviso, **cuando** responde, **entonces** dice que no lo
-   sabe y el aviso y su fuente se siguen viendo.
+5. **Dado** que el asistente no encuentra respaldo para explicar el aviso, **cuando** responde, **entonces** dice que no
+   ha podido explicarlo, remite a «Ver la fuente» y el aviso y su fuente se siguen viendo.
 6. **Dado** que no hay conexión o falla el asistente, **cuando** el agricultor pulsa «Preguntar al asistente», **entonces**
    se le explica en lenguaje llano y el aviso se sigue viendo.
 7. **Dado** cualquier aviso, antes de guardar o en el cuaderno, **cuando** se muestra, **entonces** indica que es informativo,
@@ -257,7 +257,8 @@ derivan de la constitución, de la usabilidad o de las decisiones del alumno del
   explique solo por qué sale ese aviso, con sus fuentes; MUST NOT preguntar qué hacer, que ya lo dice el propio aviso (REQ-87). Los valores del
   tratamiento y del aviso que calcula el servidor (fecha, dosis con su unidad, número de registro y nombre del producto, y las fechas y cantidades del
   mensaje del aviso) MUST NOT hacer que se descarte la respuesta por no llevar cita (REQ-39 de la 002); solo esos, exactos y con su unidad, y solo en
-  estas preguntas. Cualquier otra cantidad sin cita MUST seguir descartándola. El texto informativo de la respuesta (REQ-33 de la 002) MUST dar por separado
+  estas preguntas. Cualquier otra cantidad sin cita MUST seguir descartándola. Si no hay respuesta que mostrar, el mensaje MUST
+  decir que no se ha podido explicar el aviso y remitir a «Ver la fuente»; MUST NOT decir que no está en la normativa. El texto informativo de la respuesta (REQ-33 de la 002) MUST dar por separado
   la fecha del listado y la de la normativa. Es el único uso de la IA en
   esta funcionalidad. MUST NOT salir del servidor el nombre de la explotación, de las
   parcelas o de las personas, ni el correo. *Apoyo:

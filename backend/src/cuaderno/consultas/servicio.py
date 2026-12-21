@@ -15,7 +15,7 @@ No guarda ni registra la pregunta ni la respuesta (REQ-35) y no toca las tablas 
 
 import uuid
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 
 from sqlalchemy import case
@@ -25,7 +25,7 @@ from cuaderno.consultas import limite
 from cuaderno.consultas.buscar import Resultado, buscar
 from cuaderno.consultas.codificador import Codificador
 from cuaderno.consultas.generar import ClienteClaude, Generacion, NoDisponible, generar
-from cuaderno.consultas.validar import RespuestaValidada, validar
+from cuaderno.consultas.validar import Bloque, RespuestaValidada, validar
 from cuaderno.modelos.corpus import Norma
 
 _ORDEN_AMBITO = case(
@@ -41,6 +41,8 @@ class Contexto:
     normas: Sequence[Norma] = ()
     admitidos: Sequence[str] = ()
     """Valores que calcula el servidor y que la respuesta puede dar sin cita (REQ-88)."""
+    sin_respuesta: str | None = None
+    """Lo que se dice si no hay respuesta que mostrar, en vez de los mensajes de la 002."""
 
 
 @dataclass(frozen=True)
@@ -118,6 +120,8 @@ def responder(
         raise
     limite.anotar_tokens(s, usuario_id, dia, generacion.tokens_entrada, generacion.tokens_salida)
     respuesta = validar(generacion.bloques, fragmentos, contexto.admitidos)
+    if contexto.sin_respuesta and respuesta.estado in ("sin_respaldo", "fuera_de_ambito"):
+        respuesta = replace(respuesta, bloques=(Bloque(contexto.sin_respuesta),))
     todas = normas(s)
     por_id = {n.id: n for n in [*todas, *contexto.normas]}
     citadas = {c.fragmento.norma_id for c in respuesta.citas}

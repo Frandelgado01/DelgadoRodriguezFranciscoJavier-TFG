@@ -461,4 +461,6 @@ def para_preguntar(
     )
     normas = [pregunta.norma_listado(aviso.fecha_listado)] if aviso.fecha_listado else []
     admitidos = pregunta.valores_admitidos(aviso.mensaje, datos.fecha, productos)
-    return AvisoPreguntado(texto, Contexto(fragmentos, normas, admitidos))
+    return AvisoPreguntado(
+        texto, Contexto(fragmentos, normas, admitidos, pregunta.MENSAJE_SIN_EXPLICACION)
+    )

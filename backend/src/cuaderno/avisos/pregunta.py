@@ -31,6 +31,11 @@ LISTADO_TITULO = "Productos Autorizados para el Cuaderno de Explotaciones Agrari
 LISTADO_ORGANISMO = "Ministerio de Agricultura, Pesca y Alimentación"
 LISTADO_URL = "https://servicio.mapa.gob.es/regfiweb"
 
+MENSAJE_SIN_EXPLICACION = (
+    "No he podido explicarte este aviso. Consulta «Ver la fuente», en el propio aviso, para ver en "
+    "qué se basa."
+)
+
 PLAGA_OTRA = "otra, que no está en el listado"
 
 
