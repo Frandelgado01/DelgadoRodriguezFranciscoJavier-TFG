@@ -12,8 +12,10 @@ Funciones puras que preparan lo que se envía al asistente de la 002:
   condiciones de texto libre (historia 3, retirada); se ve en la fuente del aviso.
 """
 
+import re
 import uuid
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
@@ -104,12 +106,42 @@ def _con_sus_fuentes(fuentes: Sequence[str]) -> str:
     return f", apoyándote en sus fuentes: {lista}"
 
 
+@dataclass(frozen=True)
+class ProductoPreguntado:
+    nombre: str
+    numero_registro: str
+    dosis: str
+    """Con su unidad: «2,86 kg/ha»."""
+
+
+_VALOR_DEL_MENSAJE = re.compile(
+    r"\d{2}/\d{2}/\d{4}|\d+(?:,\d+)? (?:kg/ha|L/ha|días)\b|\bun mes\b", re.IGNORECASE
+)
+
+
+def valores_admitidos(
+    mensaje: str, fecha: date, productos: Sequence[ProductoPreguntado]
+) -> list[str]:
+    """Los valores que ha calculado el servidor, que la respuesta puede dar sin cita (REQ-88).
+
+    Son los del tratamiento y los del mensaje del aviso, sin los nombres entre comillas.
+    """
+    valores = _VALOR_DEL_MENSAJE.findall(re.sub("«[^»]*»", "", mensaje))
+    valores.append(f"{fecha:%d/%m/%Y}")
+    for p in productos:
+        numero = p.numero_registro
+        valores += [p.dosis, f"nº {numero}", f"número {numero}", f"número de registro {numero}"]
+        # Un número suelto podría pasar por cualquier otra cantidad.
+        valores += [v for v in (numero, p.nombre) if any(c.isalpha() for c in v)]
+    return list(dict.fromkeys(valores))
+
+
 def componer(
     mensaje: str,
     fecha: date,
     cultivos: Sequence[str],
     plaga: str | None,
-    productos: Sequence[str],
+    productos: Sequence[ProductoPreguntado],
     usos_totales: int,
     fuentes: Sequence[str],
     *,
@@ -129,7 +161,9 @@ def componer(
     ]
     lineas += [f"- Cultivo: {c}" for c in cultivos]
     lineas.append(f"- Plaga: {plaga or PLAGA_OTRA}")
-    lineas += [f"- Producto: {p}" for p in productos]
+    lineas += [
+        f"- Producto: {p.nombre} (nº {p.numero_registro}), dosis de {p.dosis}" for p in productos
+    ]
     if usos_totales > MAXIMO_USOS:
         lineas.append(
             f"Solo se incluyen {MAXIMO_USOS} de los {usos_totales} usos autorizados del listado."

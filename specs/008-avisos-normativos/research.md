@@ -127,6 +127,9 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
 - **Cambios tras el diagnóstico** (2026-12-21, aprobados por el alumno aunque la causa del fallo **queda sin determinar**):
   - La pregunta pide solo por qué sale el aviso y nombra sus fuentes. Lo que se puede hacer ya está en la tarjeta (REQ-87), y los fragmentos no
     lo responden.
+  - `validar` recibe los **valores admitidos** del aviso (vacío en las consultas de la 002, que no cambian). Se quitan del texto sin cita antes
+    de buscar cantidades, casando el valor entero con su unidad: «11,5 kg/ha», «1,5 l» o «1,5 kg/ha/año» no casan con «1,5 kg/ha». Un número de
+    registro sin letras solo se admite detrás de «nº» o «número».
 - **Gasto en llamadas reales** (SC-807): T-230, 1 llamada, 0,0028 USD; diagnóstico, 3 llamadas, 0,0076 USD. No incluye las de la prueba a mano
   del alumno.
 - **Motivo**: reutiliza todo el asistente de la 002; el contexto del tratamiento es lo que lo une al cuaderno.

@@ -9,6 +9,9 @@ Funciones puras. El orden de R25:
 4. Si un bloque sin cita contiene una cantidad, se descarta toda la respuesta. Las palabras de
    tiempo sin cantidad («ese plazo corre…») no cuentan.
 
+Las preguntas desde un aviso de la 008 traen valores admitidos (REQ-88): los que ha calculado el
+servidor, que no cuentan como cantidad si están enteros y con su unidad.
+
 Además, una cita cuyo texto no coincide con el fragmento guardado descarta la respuesta (H2-2). El
 extracto, la norma y la unidad salen siempre del fragmento guardado, no de lo que escribe el modelo.
 """
@@ -145,8 +148,27 @@ def partes(texto: str) -> list[Parte]:
     return resultado
 
 
-def contiene_cifra_o_plazo(texto: str) -> bool:
-    """Si el texto tiene una cantidad: un número, en cifra o en letra, o un periodo (R25)."""
+def _sin_admitidos(texto: str, admitidos: Sequence[str]) -> str:
+    """Quita los valores admitidos: ni parte de otro número, ni con otra unidad detrás."""
+    if not admitidos:
+        return texto
+    valores = "|".join(
+        r"\s+".join(map(re.escape, v.split())) for v in sorted(admitidos, key=len, reverse=True)
+    )
+    return re.sub(
+        rf"(?<![\w,./-])(?:{valores})(?![\w/-]|[,.]\d|\s*(?:%|(?:[kmc]?[gl]|{_UNIDAD})\b))",
+        "|",
+        texto,
+        flags=re.IGNORECASE,
+    )
+
+
+def contiene_cifra_o_plazo(texto: str, admitidos: Sequence[str] = ()) -> bool:
+    """Si el texto tiene una cantidad: un número, en cifra o en letra, o un periodo (R25).
+
+    Los valores `admitidos` no cuentan (REQ-88 de la 008).
+    """
+    texto = _sin_admitidos(texto, admitidos)
     # Se cambian por un signo, y no por nada, para no unir las palabras de los lados.
     return _CANTIDAD.search(_EXCEPCIONES.sub("|", texto)) is not None
 
@@ -174,7 +196,11 @@ def _extracto(cita: CitaModelo, fragmentos: Sequence[Resultado]) -> CitaValidada
     return CitaValidada(fragmento, fragmento.texto[citadas[0].inicio : citadas[-1].fin])
 
 
-def validar(bloques: Sequence[BloqueModelo], fragmentos: Sequence[Resultado]) -> RespuestaValidada:
+def validar(
+    bloques: Sequence[BloqueModelo],
+    fragmentos: Sequence[Resultado],
+    admitidos: Sequence[str] = (),
+) -> RespuestaValidada:
     """Estado, bloques y citas que se pueden mostrar, o el mensaje fijo que corresponda (R25)."""
     if not bloques:
         return _fija("sin_respaldo")
@@ -192,7 +218,7 @@ def validar(bloques: Sequence[BloqueModelo], fragmentos: Sequence[Resultado]) ->
     try:
         for bloque in [primero, *bloques[1:]]:
             if not bloque.citas:
-                if contiene_cifra_o_plazo(bloque.texto):
+                if contiene_cifra_o_plazo(bloque.texto, admitidos):
                     raise _SinRespaldo
                 if bloque.texto:
                     resultado.append(Bloque(bloque.texto))

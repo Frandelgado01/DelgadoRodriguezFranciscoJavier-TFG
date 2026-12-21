@@ -17,7 +17,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 from cuaderno.api.consultas import obtener_cliente_claude, obtener_codificador
-from cuaderno.avisos.pregunta import MAXIMO_USOS, fragmentos_de_usos
+from cuaderno.avisos.pregunta import (
+    MAXIMO_USOS,
+    ProductoPreguntado,
+    fragmentos_de_usos,
+    valores_admitidos,
+)
 from cuaderno.avisos.reglas import FuenteListado, UsoListado
 from cuaderno.consultas.codificador import CodificadorFalso
 from cuaderno.consultas.generar import INSTRUCCION
@@ -393,6 +398,85 @@ def test_req88_h2_6_sin_servicio_da_503_y_devuelve_el_cupo(
     assert respuesta.status_code == 503
     assert "inténtalo" in respuesta.json()["mensaje"].lower()
     assert entorno.usadas() == 0
+
+
+# --- Valores del aviso sin cita (REQ-88) ---
+
+
+def con_texto_sin_cita(texto: str) -> Callable[[dict[str, Any]], Any]:
+    def responder(peticion: dict[str, Any]) -> Any:
+        return _mensaje(
+            [
+                {"type": "text", "text": f"ESTADO: RESPONDIDA\n{texto} "},
+                {
+                    "type": "text",
+                    "text": "El listado fija un tope.",
+                    "citations": [_cita(peticion, USO, "Dosis máxima: 2 Kg/ha")],
+                },
+            ]
+        )
+
+    return responder
+
+
+@pytest.mark.parametrize(
+    ("texto", "estado"),
+    [
+        ("El 15/03/2026 anotaste 2,86 kg/ha de NORDOX 75 WG (nº ES-00123).", "respondida"),
+        ("Tu dosis supera los 2 kg/ha.", "respondida"),
+        ("Tu dosis supera los 3 kg/ha.", "sin_respaldo"),
+        ("Has echado casi el doble.", "sin_respaldo"),
+        ("Espera 10 días.", "sin_respaldo"),
+    ],
+)
+def test_req88_solo_se_admiten_sin_cita_los_valores_del_aviso(
+    entorno: Entorno, texto: str, estado: str
+) -> None:
+    """REQ-88: los que calcula el servidor; el intervalo del listado no está en este aviso."""
+    entorno.claude.respuesta = con_texto_sin_cita(texto)
+    assert entorno.preguntar(entorno.con_dosis_alta()).json()["estado"] == estado
+
+
+def test_req88_en_una_consulta_normal_esos_valores_siguen_descartando(entorno: Entorno) -> None:
+    """REQ-88: la 002 no cambia."""
+
+    def responder(peticion: dict[str, Any]) -> Any:
+        primero = next(
+            b for b in peticion["messages"][0]["content"] if b["type"] == "search_result"
+        )
+        cita = _cita(peticion, primero["title"], primero["content"][0]["text"])
+        return _mensaje(
+            [
+                {"type": "text", "text": "ESTADO: RESPONDIDA\nAnotaste 2,86 kg/ha. "},
+                {"type": "text", "text": "Hay un registro.", "citations": [cita]},
+            ]
+        )
+
+    entorno.claude.respuesta = responder
+    entorno.con_dosis_alta()
+    respuesta = entorno.cliente.post("/api/consultas", json={"pregunta": "¿Y 2,86 kg/ha?"})
+    assert respuesta.json()["estado"] == "sin_respaldo"
+
+
+def test_req88_los_valores_admitidos_salen_del_aviso_y_del_tratamiento() -> None:
+    """REQ-88: con su unidad; un número de registro sin letras, solo detrás de «nº» o «número»."""
+    valores = valores_admitidos(
+        "En esta parcela hay otro tratamiento con «ABC 5 días» (nº 24826) el 01/03/2026, a 3 días "
+        "de este. El intervalo mínimo autorizado entre aplicaciones es de 7 días.",
+        date(2026, 3, 4),
+        [ProductoPreguntado("ABC 5 días", "24826", "1,5 kg/ha")],
+    )
+    assert set(valores) == {
+        "01/03/2026",
+        "3 días",
+        "7 días",
+        "04/03/2026",
+        "1,5 kg/ha",
+        "ABC 5 días",
+        "nº 24826",
+        "número 24826",
+        "número de registro 24826",
+    }
 
 
 # --- Filas de usos ---

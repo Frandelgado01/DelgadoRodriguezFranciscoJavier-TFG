@@ -400,8 +400,10 @@ def _fragmentos_de_normas(s: Session, fuentes: Sequence[reglas.Fuente]) -> list[
     return resultado
 
 
-def _productos(datos: reglas.Tratamiento, numero: str | None, s: Session) -> list[str]:
-    """«NOMBRE (nº …), dosis de 2,86 kg/ha»: el del aviso, o todos si es de todo el tratamiento."""
+def _productos(
+    datos: reglas.Tratamiento, numero: str | None, s: Session
+) -> list[pregunta.ProductoPreguntado]:
+    """El del aviso, o todos si es de todo el tratamiento, con su dosis."""
     listado = _listado(s, (p.numero_registro for p in datos.productos))
     por_numero = {reglas.numero_comparable(n): d for n, d in listado.items()}
     dosis = calcular_dosis(
@@ -414,8 +416,8 @@ def _productos(datos: reglas.Tratamiento, numero: str | None, s: Session) -> lis
             continue
         del_listado = por_numero.get(comparable)
         nombre = del_listado.nombre if del_listado else p.nombre
-        texto = f"{nombre} (nº {p.numero_registro}), dosis de "
-        resultado.append(texto + f"{reglas.numero_en_espanol(d.por_hectarea)} {d.unidad}")
+        texto = f"{reglas.numero_en_espanol(d.por_hectarea)} {d.unidad}"
+        resultado.append(pregunta.ProductoPreguntado(nombre, p.numero_registro, texto))
     return resultado
 
 
@@ -446,15 +448,17 @@ def para_preguntar(
     plaga = None if datos.codigo_plaga is None else s.get(PlagaListado, datos.codigo_plaga)
     usos = [f for f in aviso.fuentes if isinstance(f, reglas.FuenteListado)]
     fragmentos = [*pregunta.fragmentos_de_usos(usos), *_fragmentos_de_normas(s, aviso.fuentes)]
+    productos = _productos(datos, aviso.numero_registro, s)
     texto = pregunta.componer(
         aviso.mensaje,
         datos.fecha,
         sorted(set(cultivos)),
         None if plaga is None else plaga.nombre,
-        _productos(datos, aviso.numero_registro, s),
+        productos,
         usos_totales=len(usos),
         fuentes=[titulo(f) for f in fragmentos],
         falta_la_eficacia=aviso.tipo in ("falta_eficacia", "eficacia_vencida"),
     )
     normas = [pregunta.norma_listado(aviso.fecha_listado)] if aviso.fecha_listado else []
-    return AvisoPreguntado(texto, Contexto(fragmentos, normas))
+    admitidos = pregunta.valores_admitidos(aviso.mensaje, datos.fecha, productos)
+    return AvisoPreguntado(texto, Contexto(fragmentos, normas, admitidos))

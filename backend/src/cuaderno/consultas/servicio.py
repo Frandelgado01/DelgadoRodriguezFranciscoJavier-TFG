@@ -39,6 +39,8 @@ class Contexto:
 
     fragmentos: Sequence[Resultado] = ()
     normas: Sequence[Norma] = ()
+    admitidos: Sequence[str] = ()
+    """Valores que calcula el servidor y que la respuesta puede dar sin cita (REQ-88)."""
 
 
 @dataclass(frozen=True)
@@ -115,7 +117,7 @@ def responder(
         limite.devolver(s, usuario_id, dia)
         raise
     limite.anotar_tokens(s, usuario_id, dia, generacion.tokens_entrada, generacion.tokens_salida)
-    respuesta = validar(generacion.bloques, fragmentos)
+    respuesta = validar(generacion.bloques, fragmentos, contexto.admitidos)
     todas = normas(s)
     por_id = {n.id: n for n in [*todas, *contexto.normas]}
     citadas = {c.fragmento.norma_id for c in respuesta.citas}
