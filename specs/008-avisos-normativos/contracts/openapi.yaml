@@ -101,12 +101,13 @@ paths:
               required: [tratamientoId, tipo]
               properties:
                 tratamientoId: { type: string, format: uuid }
-                tipo: { $ref: '#/components/schemas/TipoAviso' }
+                tipo: { $ref: '#/components/schemas/TipoPreguntable' }
                 parcelaId: { type: [string, 'null'], format: uuid }
                 numeroRegistro: { type: [string, 'null'], description: 'El del aviso: distingue dos avisos iguales de productos distintos' }
       responses:
         '200': { description: Respuesta de la 002 }
         '404': { description: El tratamiento no existe o ya no tiene ese aviso }
+        '422': { description: 'Datos no válidos o un tipo por el que no se puede preguntar; no cuenta para el límite' }
         '429': { description: Límite diario alcanzado }
         '503': { description: El asistente no está disponible }
 
@@ -198,6 +199,11 @@ components:
       type: string
       enum: [falta_eficacia, eficacia_vencida, producto_no_figura, producto_cancelado, producto_caducado, faltan_datos_listado,
              cultivo_no_autorizado, plaga_no_autorizada, dosis_superior, intervalo_menor]
+    TipoPreguntable:
+      type: string
+      description: Los que tienen una fuente que demuestra el motivo (REQ-88)
+      enum: [falta_eficacia, eficacia_vencida, producto_cancelado, producto_caducado, cultivo_no_autorizado, plaga_no_autorizada,
+             dosis_superior, intervalo_menor]
     Aviso:
       type: object
       required: [tipo, gravedad, mensaje, queHacer, fuentes]

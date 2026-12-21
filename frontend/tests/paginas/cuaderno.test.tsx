@@ -689,6 +689,18 @@ describe("preguntar al asistente desde un aviso (REQ-88; historia 2, escenarios 
     expect(enviados).toHaveLength(1);
   });
 
+  it.each(["faltan_datos_listado", "producto_no_figura"] as const)(
+    "REQ-88: en «%s» no se ofrece preguntar, porque su fuente no demuestra el motivo",
+    async (tipo) => {
+      const t = await poner(tratamiento(), "sincronizado");
+      await base.avisos.put({ tratamientoId: t.id, avisos: [{ ...AVISO, tipo }] });
+      render(<Cuaderno />);
+      expect((await screen.findAllByText(AVISO.mensaje)).length).toBeGreaterThan(0);
+      expect(screen.queryByRole("button", { name: "Preguntar al asistente" })).toBeNull();
+      expect(screen.queryByText(SERVICIO_EXTERNO)).toBeNull();
+    },
+  );
+
   it("REQ-88: si solo responde a una parte, no dice que el resto no está en la normativa", async () => {
     responder = () => json(200, { ...RESPUESTA, estado: "parcial" });
     const { tarjeta: aviso } = await tarjeta();

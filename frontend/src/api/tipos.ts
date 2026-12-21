@@ -1176,7 +1176,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "falta_eficacia" | "eficacia_vencida" | "producto_no_figura" | "producto_cancelado" | "producto_caducado" | "faltan_datos_listado" | "cultivo_no_autorizado" | "plaga_no_autorizada" | "dosis_superior" | "intervalo_menor";
+            tipo: "falta_eficacia" | "eficacia_vencida" | "producto_cancelado" | "producto_caducado" | "cultivo_no_autorizado" | "plaga_no_autorizada" | "dosis_superior" | "intervalo_menor";
             /** Parcelaid */
             parcelaId?: string | null;
             /**

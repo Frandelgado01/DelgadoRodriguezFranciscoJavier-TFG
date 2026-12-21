@@ -134,7 +134,7 @@ desde un aviso y comprobar que la respuesta cita y no recibe datos personales.
    fecha.
 2. **Dado** un aviso basado en una norma, **cuando** abre su fuente, **entonces** ve el fragmento literal del artículo, la
    fecha de su última actualización y el enlace al texto oficial, igual que en una cita de la 002.
-3. **Dado** un aviso, **cuando** pulsa «Preguntar al asistente», **entonces** el asistente responde sobre ese aviso con el
+3. **Dado** un aviso que admite preguntas (REQ-88), **cuando** pulsa «Preguntar al asistente», **entonces** el asistente responde sobre ese aviso con el
    producto, el cultivo, la plaga, la fecha y la dosis del tratamiento, citando sus fuentes como en la 002.
 4. **Dado** esa pregunta, **cuando** se envía, **entonces** fuera del servidor solo salen esos datos del tratamiento y los
    fragmentos o usos citados: ni el nombre de la explotación, ni las parcelas, ni las personas, ni el correo.
@@ -252,7 +252,9 @@ derivan de la constitución, de la usabilidad o de las decisiones del alumno del
   la fila del uso autorizado tal como figura en el listado, con su fecha, o el fragmento literal de la norma del corpus con su
   fecha y su enlace (REQ-39 de la 002). Cada aviso MUST indicar además que es informativo, que no es asesoramiento vinculante y
   que, ante cualquier duda, prevalecen la etiqueta del producto y el listado oficial. *Fuente: constitución, principios IV y V.*
-- **REQ-88**: Desde cada aviso, el agricultor MUST poder preguntar al asistente de la 002 sobre ese aviso. La pregunta MUST
+- **REQ-88**: Desde un aviso, el agricultor MUST poder preguntar al asistente de la 002 sobre ese aviso, salvo en los de «faltan datos del
+  listado» y «producto que no figura»: su única fuente es el RLG 7, que no demuestra el motivo, y el propio aviso ya lo explica. En esos dos la
+  aplicación MUST NOT ofrecerlo y el servidor MUST rechazarlo sin contar la consulta. La pregunta MUST
   llevar solo el producto, el cultivo, la plaga, la fecha, la dosis y el aviso, y la respuesta MUST cumplir REQ-31 a REQ-38 de
   la 002. Al asistente MUST enviarse solo las fuentes de ese aviso, sin buscar en el corpus. De los usos del listado que se envían como fuente MUST quitarse el condicionamiento: la IA no revisa las condiciones de
   texto libre (historia 3, retirada), que se siguen viendo literales en la fuente del aviso (REQ-87). En los

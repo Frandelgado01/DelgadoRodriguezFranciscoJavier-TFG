@@ -16,7 +16,7 @@ from typing import Any
 import anthropic
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine
+from sqlalchemy import Engine, text
 
 from cuaderno.api.consultas import obtener_cliente_claude, obtener_codificador
 from cuaderno.avisos.pregunta import (
@@ -30,6 +30,7 @@ from cuaderno.avisos.reglas import FuenteListado, UsoListado
 from cuaderno.consultas.codificador import CodificadorFalso
 from cuaderno.consultas.generar import INSTRUCCION
 from cuaderno.main import api
+from cuaderno.servicios.productos_autorizados import importar, leer_listado
 from tests.conftest import PLAGA_POLILLA_RACIMO
 from tests.integration.test_api_consultas import (
     ClaudeFalso,
@@ -39,6 +40,7 @@ from tests.integration.test_api_consultas import (
     _mensaje,
 )
 from tests.integration.test_avisos import (  # noqa: F401  (fixtures)
+    _producto_listado,
     corpus,
     importar_listado,
     listado,
@@ -347,20 +349,44 @@ def test_req88_pregunta_por_el_aviso_de_su_parcela(entorno: Entorno) -> None:
     assert "no figura autorizado contra esta plaga" in entorno.enviado()[1]
 
 
-def test_req88_dos_avisos_del_mismo_tipo_se_distinguen_por_el_producto(entorno: Entorno) -> None:
-    """REQ-88: cada producto que no figura tiene su aviso; se pregunta por el elegido."""
-    otro = entorno.cliente.post(
-        "/api/productos",
-        json={"id": str(uuid.uuid4()), "nombreComercial": "Tercero", "numeroRegistro": "ES-00789"},
-    ).json()
+def test_req88_dos_avisos_del_mismo_tipo_se_distinguen_por_el_producto(
+    entorno: Entorno, bd: Engine, tmp_path: Path
+) -> None:
+    """REQ-88: cada producto cancelado tiene su aviso; se pregunta por el elegido."""
+    cancelados = [
+        _producto_listado(Num_Registro=numero, Nombre=nombre, Fecha_Cancelacion="2026/03/01")
+        for numero, nombre in (("ES-00123", "NORDOX 75 WG"), ("ES-00456", "SEGUNDO"))
+    ]
+    ruta = tmp_path / "dos.json"
+    ruta.write_text(json.dumps({"Productos": cancelados}), encoding="utf-8")
+    importar(bd, leer_listado(ruta), date(2026, 11, 24))
+    m = entorno.m
     tratamiento_id = entorno.guardar(
-        productos=[linea_producto(entorno.m.otro_producto, 1), linea_producto(otro, 1)]
+        productos=[linea_producto(m.producto, 1), linea_producto(m.otro_producto, 1)]
     )
     entorno.claude.respuesta = _fijo("ESTADO: SIN_RESPALDO")
-    respuesta = entorno.preguntar(tratamiento_id, "producto_no_figura", numeroRegistro="ES-00789")
+    respuesta = entorno.preguntar(tratamiento_id, "producto_cancelado", numeroRegistro="ES-00456")
     assert respuesta.status_code == 200, respuesta.text
     _, pregunta = entorno.enviado()
-    assert "ES-00789" in pregunta and "ES-00456" not in pregunta
+    assert "ES-00456" in pregunta and "ES-00123" not in pregunta
+
+
+@pytest.mark.parametrize("tipo", ["producto_no_figura", "faltan_datos_listado"])
+def test_req88_sin_una_fuente_que_lo_demuestre_se_rechaza_sin_contar(
+    entorno: Entorno, bd: Engine, tipo: str
+) -> None:
+    """REQ-88: el tratamiento tiene el aviso, pero su única fuente es el RLG 7."""
+    tratamiento_id = entorno.guardar(productos=[linea_producto(entorno.m.otro_producto, 1)])
+    if tipo == "faltan_datos_listado":  # como los anteriores a la 008
+        with bd.begin() as c:
+            c.execute(text("update tratamiento_parcela set codigo_cultivo = null"))
+    avisos = entorno.cliente.get(f"/api/tratamientos/{tratamiento_id}/avisos").json()["avisos"]
+    assert tipo in [a["tipo"] for a in avisos]
+    respuesta = entorno.preguntar(tratamiento_id, tipo)
+    assert respuesta.status_code == 422
+    assert respuesta.json()["errores"][0]["campo"] == "tipo"
+    assert entorno.claude.peticiones == []
+    assert entorno.usadas() == 0
 
 
 def test_req88_un_aviso_que_ya_no_existe_da_404_sin_contar(entorno: Entorno) -> None:

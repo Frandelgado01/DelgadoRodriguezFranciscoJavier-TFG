@@ -13,7 +13,27 @@ const QUE_SE_ENVIA =
   "Si preguntas, se envían a un servicio externo (la API de Claude, de Anthropic) el aviso, el producto, el cultivo, " +
   "la plaga, la fecha y la dosis; nunca nombres ni tu correo. Cuenta como una de tus consultas de hoy.";
 
+type Tipo = Esquemas["Aviso"]["tipo"];
+type Preguntable = Esquemas["PreguntaAviso"]["tipo"];
+
+/** En estos dos la única fuente es el RLG 7, que no demuestra el motivo, y el aviso ya lo explica (REQ-88). */
+const sePuedePreguntar = (tipo: Tipo): tipo is Preguntable =>
+  tipo !== "producto_no_figura" && tipo !== "faltan_datos_listado";
+
 export function PreguntarAviso({ tratamientoId, aviso }: { tratamientoId: string; aviso: Esquemas["Aviso"] }) {
+  if (!sePuedePreguntar(aviso.tipo)) return null;
+  return <Preguntar tratamientoId={tratamientoId} aviso={aviso} tipo={aviso.tipo} />;
+}
+
+function Preguntar({
+  tratamientoId,
+  aviso,
+  tipo,
+}: {
+  tratamientoId: string;
+  aviso: Esquemas["Aviso"];
+  tipo: Preguntable;
+}) {
   const [respuesta, setRespuesta] = useState<Esquemas["Respuesta"] | null>(null);
   const [error, setError] = useState("");
   const [esperando, setEsperando] = useState(false);
@@ -24,7 +44,7 @@ export function PreguntarAviso({ tratamientoId, aviso }: { tratamientoId: string
     setEsperando(true);
     const cuerpo: Esquemas["PreguntaAviso"] = {
       tratamientoId,
-      tipo: aviso.tipo,
+      tipo,
       parcelaId: aviso.parcelaId ?? null,
       numeroRegistro: aviso.numeroRegistro ?? null,
     };

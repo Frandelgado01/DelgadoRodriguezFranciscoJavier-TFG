@@ -62,11 +62,25 @@ class Aviso(Esquema):
     fuentes: list[FuenteAviso]
 
 
+# Los que tienen una fuente que demuestra el motivo. En «producto que no figura» y «faltan datos del
+# listado» la única es el RLG 7, y el propio aviso ya lo explica (REQ-88).
+TipoPreguntable = Literal[
+    "falta_eficacia",
+    "eficacia_vencida",
+    "producto_cancelado",
+    "producto_caducado",
+    "cultivo_no_autorizado",
+    "plaga_no_autorizada",
+    "dosis_superior",
+    "intervalo_menor",
+]
+
+
 class PreguntaAviso(Esquema):
     """El aviso por el que se pregunta: se vuelve a calcular en el servidor (R86)."""
 
     tratamiento_id: uuid.UUID
-    tipo: TipoAviso
+    tipo: TipoPreguntable
     parcela_id: uuid.UUID | None = None
     numero_registro: str | None = Field(
         default=None,
