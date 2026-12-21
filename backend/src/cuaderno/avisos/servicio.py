@@ -232,6 +232,14 @@ def _otros(
     ]
 
 
+def _por_parcela(guardados: Iterable[_Guardado]) -> dict[str, list[_Guardado]]:
+    resultado: dict[str, list[_Guardado]] = defaultdict(list)
+    for g in guardados:
+        for parcela in g.datos.parcelas:
+            resultado[parcela.parcela_id].append(g)
+    return resultado
+
+
 def _otros_comparables(
     s: Session, datos: reglas.Tratamiento, excluido: uuid.UUID | None, explotacion_id: uuid.UUID
 ) -> list[reglas.OtroTratamiento]:
@@ -292,11 +300,17 @@ def _otros_comparables(
 # --- Esquemas ---
 
 
-def _fuentes(s: Session, fuentes: Sequence[reglas.Fuente]) -> list[FuenteAviso]:
+type _Citas = dict[str, Cita | None]
+"""Citas de las normas ya leídas en la petición."""
+
+
+def _fuentes(s: Session, fuentes: Sequence[reglas.Fuente], citas: _Citas) -> list[FuenteAviso]:
     resultado: list[FuenteAviso] = []
     for fuente in fuentes:
         if isinstance(fuente, reglas.FuenteNorma):
-            cita = _cita(s, fuente.clave)
+            if fuente.clave not in citas:
+                citas[fuente.clave] = _cita(s, fuente.clave)
+            cita = citas[fuente.clave]
             if cita is not None:
                 resultado.append(FuenteNorma(cita=cita))
             continue
@@ -324,7 +338,11 @@ def _fuentes(s: Session, fuentes: Sequence[reglas.Fuente]) -> list[FuenteAviso]:
     return resultado
 
 
-def _a_esquemas(s: Session, avisos: Sequence[reglas.Aviso]) -> list[Aviso]:
+def _a_esquemas(
+    s: Session, avisos: Sequence[reglas.Aviso], citas: _Citas | None = None
+) -> list[Aviso]:
+    """Los avisos del contrato; con varios tratamientos, `citas` evita leer cada norma otra vez."""
+    leidas = {} if citas is None else citas
     return [
         Aviso(
             tipo=a.tipo,
@@ -334,7 +352,7 @@ def _a_esquemas(s: Session, avisos: Sequence[reglas.Aviso]) -> list[Aviso]:
             mensaje=a.mensaje,
             que_hacer=a.que_hacer,
             fecha_listado=a.fecha_listado,
-            fuentes=_fuentes(s, a.fuentes),
+            fuentes=_fuentes(s, a.fuentes, leidas),
         )
         for a in avisos
     ]
@@ -409,11 +427,27 @@ def de_tratamiento(
 def de_explotacion(s: Session, explotacion_id: uuid.UUID, hoy: date) -> list[AvisosTratamiento]:
     """Los tratamientos con avisos, del más reciente al más antiguo (H1-11)."""
     guardados = _guardados(s, explotacion_id)
+    # Una sola lectura por petición, no una por tratamiento (T-231).
+    listado = _listado(s, {numero for g in guardados for numero in g.numeros})
+    fecha_listado = _fecha_listado(s)
+    citas: _Citas = {}
+    por_parcela = _por_parcela(guardados)
     resultado = []
     for g in guardados:
-        avisos = _calcular(s, g.datos, _otros(guardados, g.id), hoy, guardado=True)
+        # Para el intervalo solo cuentan los de sus parcelas (REQ-85).
+        vecinos = {o.id: o for p in g.datos.parcelas for o in por_parcela[p.parcela_id]}
+        avisos = reglas.calcular_avisos(
+            g.datos,
+            listado,
+            _otros(list(vecinos.values()), g.id),
+            fecha_listado=fecha_listado,
+            hoy=hoy,
+            guardado=True,
+        )
         if avisos:
-            resultado.append(AvisosTratamiento(tratamiento_id=g.id, avisos=_a_esquemas(s, avisos)))
+            resultado.append(
+                AvisosTratamiento(tratamiento_id=g.id, avisos=_a_esquemas(s, avisos, citas))
+            )
     return resultado
 
 

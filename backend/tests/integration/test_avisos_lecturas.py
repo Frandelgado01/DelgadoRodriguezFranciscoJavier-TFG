@@ -376,3 +376,34 @@ def test_req85_comprobar_solo_lee_los_tratamientos_con_la_misma_parcela_y_produc
     with contar(bd) as muchos:
         assert _comprobar(cliente, borrador) == antes
     assert muchos == pocos
+
+
+@pytest.mark.usefixtures("listado", "corpus")
+def test_req80_las_consultas_a_la_base_no_crecen_con_los_tratamientos(
+    cliente: TestClient, bd: Engine
+) -> None:
+    """REQ-80: el listado, su fecha y las citas se leen una vez por petición, no una por
+    tratamiento, en la lista de la explotación y al comprobar un borrador."""
+    entrar(cliente, "ana@example.com")
+    ana = Cuaderno(bd, "ana@example.com")
+
+    def tratar(veces: int) -> None:
+        for i in range(veces):
+            fecha = HOY - timedelta(days=5 * i)
+            ana.tratar(fecha, [(i % 6, CULTIVO_VID)], [(0, "20")], eficacia=None)
+            ana.tratar(fecha, [(i % 6, CULTIVO_VID)], [(4, "60"), (7, "5")])
+
+    borrador = ana.borrador([(0, CULTIVO_VID)], [(0, "20"), (4, "60")], eficacia=None)
+    tratar(2)
+    with contar(bd) as lista_corta:
+        assert len(_de_la_explotacion(cliente)) == 4
+    with contar(bd) as borrador_corto:
+        _comprobar(cliente, borrador)
+
+    tratar(20)
+    with contar(bd) as lista_larga:
+        assert len(_de_la_explotacion(cliente)) == 44
+    with contar(bd) as borrador_largo:
+        _comprobar(cliente, borrador)
+    assert lista_larga.consultas == lista_corta.consultas
+    assert borrador_largo.consultas == borrador_corto.consultas
