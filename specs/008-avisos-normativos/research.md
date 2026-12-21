@@ -135,7 +135,7 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
   - `validar` devuelve también el **motivo** cuando no hay respuesta, de una lista cerrada: `abstencion_sin_respaldo`,
     `abstencion_fuera_de_ambito`, `sin_estado`, `cantidad_sin_cita`, `cita_no_valida` o `sin_citas`. En las preguntas desde un aviso sale en
     `docker compose logs api`; no va en la respuesta de la API ni se registra en las consultas de la 002.
-- **Comprobación con 20 llamadas** (2026-12-21, versión f42ee50): **criterio no cumplido**. Se muestran 9 de 20, y 6 de ellas explican el aviso con
+- **Comprobación con 20 llamadas, primera ronda** (2026-12-21, versión f42ee50): **criterio no cumplido**. Se muestran 9 de 20, y 6 de ellas explican el aviso con
   una cita que apoya el motivo (se pedían 18). Se usó el código del servicio, sin tocar el cupo ni la base. Tipos sin probar, porque no están en los datos de
   demostración: `falta_eficacia`, `eficacia_vencida`, `producto_no_figura` y `producto_caducado`.
 
@@ -183,7 +183,43 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
     consulta. La PWA no muestra el botón en ellos.
   - La pregunta pide citar la **línea que demuestra el aviso**, según su tipo. En los de la eficacia es la del plazo del art. 16.1, que habla del
     registro del tratamiento y no nombra la eficacia: está en el anexo III, sección B (j), que no es fuente del aviso.
-- **Gasto en llamadas reales** (SC-807): T-230, 1 llamada, 0,0028 USD; diagnóstico, 3 llamadas, 0,0076 USD; comprobación, 20 llamadas, 0,0501 USD. No incluye las de la prueba a mano
+- **Comprobación con 20 llamadas, segunda ronda** (2026-12-21, versión 29426d8): **criterio no cumplido**. Se muestran las 20, y 16 explican el aviso
+  con una cita que apoya el motivo (se pedían 18). No es comparable sin más con la primera: se hizo después de ajustar con los fallos de aquella y
+  con otro reparto de avisos (8 de dosis, 3 de cultivo, 3 de plaga, 2 de intervalo, 2 de producto cancelado y 2 de eficacia; sin «faltan datos del
+  listado»). Los dos de eficacia se prepararon quitando la eficacia a dos tratamientos dentro de una transacción que se deshizo. Sin probar:
+  `producto_caducado`.
+
+  | N.º | Aviso | Estado | Explica el motivo con una cita que lo apoya | Citas que no vienen al caso |
+  | --- | --- | --- | --- | --- |
+  | 1 | Dosis | respondida | Sí | No |
+  | 2 | Dosis | respondida | Sí | Estado «Vigente» |
+  | 3 | Dosis | respondida | Sí | No |
+  | 4 | Dosis | respondida | Sí | Estado «Vigente» |
+  | 5 | Dosis | respondida | Sí | Estado «Vigente» |
+  | 6 | Dosis | respondida | Sí | No |
+  | 7 | Dosis | respondida | Sí | No |
+  | 8 | Dosis | respondida | Sí | No |
+  | 9 | Cultivo (AMPEXIO) | respondida | Sí | No |
+  | 10 | Cultivo (ACTLET F) | parcial | No: da los dos cultivos autorizados, pero no confirma que sea la causa | No |
+  | 11 | Cultivo (TRIUMPH) | parcial | Sí | Estado «Cancelado» |
+  | 12 | Plaga | respondida | Sí | No |
+  | 13 | Plaga | respondida | Sí | No |
+  | 14 | Plaga | parcial | Sí | No |
+  | 15 | Intervalo | parcial | Sí, con una frase confusa sobre el tratamiento anterior | No |
+  | 16 | Intervalo | parcial | No: cita el intervalo, pero dice que falta la unidad y no relaciona las fechas | No |
+  | 17 | Producto cancelado | parcial | Sí | No |
+  | 18 | Producto cancelado | parcial | Sí | No |
+  | 19 | Falta la eficacia | parcial | No: cita el plazo, pero la fuente no nombra la eficacia | No |
+  | 20 | Eficacia vencida | parcial | No: lo mismo que la 19 | No |
+
+  - Las otras dos condiciones se cumplen: ninguna inventa datos, habla de la época ni propone corregir (la 6, la 14 y la 18 dicen que no saben si se
+    puede), y no hay ninguna sin respuesta, así que no hay motivos que registrar.
+  - La 2, la 4 y la 5 toman el estado «Vigente», que es del producto, por el del listado o la ficha.
+  - Lo que falta en las 4 que no explican: el art. 16.1 no nombra la eficacia (está en el anexo III, que no es fuente del aviso); el listado da el
+    intervalo de AMPEXIO como «8», sin unidad; y nada dice que «Vid» no quede cubierta por «Vid de mesa» ni «Vid de vinificación».
+  - Era la última ronda de ajustes acordada: no se cambia nada más.
+- **Gasto en llamadas reales** (SC-807): T-230, 1 llamada, 0,0028 USD; diagnóstico, 3 llamadas, 0,0076 USD; comprobación, primera ronda,
+  20 llamadas, 0,0501 USD; segunda ronda, 20 llamadas, 0,0170 USD. No incluye las de la prueba a mano
   del alumno.
 - **Motivo**: reutiliza todo el asistente de la 002; el contexto del tratamiento es lo que lo une al cuaderno.
 - **Alternativas**: un asistente aparte para los avisos (duplicaría la validación de citas).
