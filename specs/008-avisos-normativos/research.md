@@ -135,7 +135,42 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
   - `validar` devuelve también el **motivo** cuando no hay respuesta, de una lista cerrada: `abstencion_sin_respaldo`,
     `abstencion_fuera_de_ambito`, `sin_estado`, `cantidad_sin_cita`, `cita_no_valida` o `sin_citas`. En las preguntas desde un aviso sale en
     `docker compose logs api`; no va en la respuesta de la API ni se registra en las consultas de la 002.
-- **Gasto en llamadas reales** (SC-807): T-230, 1 llamada, 0,0028 USD; diagnóstico, 3 llamadas, 0,0076 USD. No incluye las de la prueba a mano
+- **Comprobación con 20 llamadas** (2026-12-21, versión f42ee50): **criterio no cumplido**. Se muestran 9 de 20, y 6 de ellas explican el aviso con
+  una cita que apoya el motivo (se pedían 18). Se usó el código del servicio, sin tocar el cupo ni la base. Tipos sin probar, porque no están en los datos de
+  demostración: `falta_eficacia`, `eficacia_vencida`, `producto_no_figura` y `producto_caducado`.
+
+  | N.º | Aviso | Estado | Explica el motivo con una cita que lo apoya | Motivo registrado y dato que descartó | Citas que no vienen al caso |
+  | --- | --- | --- | --- | --- | --- |
+  | 1 | Dosis | sin respaldo | — | `cantidad_sin_cita`: «RD 1049/2022» | — |
+  | 2 | Dosis | sin respaldo | — | `cantidad_sin_cita`: «RD 1049/2022» | — |
+  | 3 | Dosis | sin respaldo | — | `cantidad_sin_cita`: «RD 1049/2022» y «1107/2009» | — |
+  | 4 | Dosis | sin respaldo | — | `cantidad_sin_cita`: «RD 1049/2022» | — |
+  | 5 | Dosis | sin respaldo | — | `cantidad_sin_cita`: «RD 1049/2022» y «1107/2009» | — |
+  | 6 | Dosis | respondida | Sí | — | No |
+  | 7 | Dosis | sin respaldo | — | `cantidad_sin_cita`: «RD 1049/2022» | — |
+  | 8 | Dosis | sin respaldo | — | `cantidad_sin_cita`: «0,5 kg por hectárea» | — |
+  | 9 | Dosis | respondida | No: lo explica bien, pero no cita la dosis máxima | — | Estado «Vigente» |
+  | 10 | Dosis | respondida | Sí | — | No |
+  | 11 | Cultivo (AMPEXIO) | parcial | Sí | — | La dosis: señala además que supera la máxima |
+  | 12 | Cultivo (ACTLET F) | sin respaldo | — | `cantidad_sin_cita`: «dos cultivos» | Anexo III del RD 1311/2012 (no se mostró) |
+  | 13 | Cultivo (TRIUMPH) | sin respaldo | — | `cantidad_sin_cita`: «RD 1049/2022» | Estado «Cancelado» (no se mostró) |
+  | 14 | Plaga | respondida | Sí | — | La dosis mínima |
+  | 15 | Plaga | respondida | Sí | — | No |
+  | 16 | Intervalo | sin respaldo | — | `cantidad_sin_cita`: «RD 1049/2022» | — |
+  | 17 | Intervalo | respondida | Sí | — | No |
+  | 18 | Producto cancelado | parcial | No: «probablemente», y no cita el estado | — | No |
+  | 19 | Producto cancelado | parcial | No: cita el estado, pero dice que no sabe por qué sale | — | Anexo III del RD 1311/2012 |
+  | 20 | Faltan datos del listado | sin respaldo | — | `abstencion_sin_respaldo` | — |
+
+  - Ninguna respuesta mostrada inventa datos, habla de la época ni propone corregir el tratamiento, aunque la 18 y la 19 nombran la corrección al
+    enumerar lo que no han encontrado. Las 11 sin respuesta tienen su motivo registrado.
+  - 8 de los 10 descartes se deben al **número de la norma** escrito sin cita. La pregunta nombra ahora «RD 1049/2022, anexo I», así que el primer
+    cambio probablemente los ha aumentado: con la pregunta anterior se mostraron las 3 del diagnóstico. Es una muestra pequeña.
+  - Los otros dos son el mismo valor escrito de otra forma («kg por hectárea») y un recuento («dos cultivos»).
+  - La fuente del producto cancelado que se envía no lleva la fecha de cancelación, y la 18 y la 19 lo dicen.
+  - Varias respuestas terminan diciendo que no saben qué hacer con el tratamiento guardado, aunque ya no se les pregunta.
+  - No demuestra la causa del fallo de la prueba a mano: aquella pregunta era otra y no quedó registrado su motivo.
+- **Gasto en llamadas reales** (SC-807): T-230, 1 llamada, 0,0028 USD; diagnóstico, 3 llamadas, 0,0076 USD; comprobación, 20 llamadas, 0,0501 USD. No incluye las de la prueba a mano
   del alumno.
 - **Motivo**: reutiliza todo el asistente de la 002; el contexto del tratamiento es lo que lo une al cuaderno.
 - **Alternativas**: un asistente aparte para los avisos (duplicaría la validación de citas).

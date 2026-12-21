@@ -256,7 +256,7 @@ derivan de la constitución, de la usabilidad o de las decisiones del alumno del
   guardado y que no se puede modificar en el cuaderno (salvo anotar la eficacia, si el aviso es que falta; REQ-93), y pedir que se
   explique solo por qué sale ese aviso, con sus fuentes; MUST NOT preguntar qué hacer, que ya lo dice el propio aviso (REQ-87). Los valores del
   tratamiento y del aviso que calcula el servidor (fecha, dosis con su unidad, número de registro y nombre del producto, y las fechas y cantidades del
-  mensaje del aviso) MUST NOT hacer que se descarte la respuesta por no llevar cita (REQ-39 de la 002); solo esos, exactos y con su unidad, y solo en
+  mensaje del aviso) MUST NOT hacer que se descarte la respuesta por no llevar cita (REQ-32 de la 002); solo esos, exactos y con su unidad, y solo en
   estas preguntas. Cualquier otra cantidad sin cita MUST seguir descartándola. Si no hay respuesta que mostrar, el mensaje MUST
   decir que no se ha podido explicar el aviso y remitir a «Ver la fuente»; MUST NOT decir que no está en la normativa. En ese caso el servidor
   MUST registrar solo el motivo (abstención del modelo o regla de validación que descartó la respuesta), nunca la pregunta ni la respuesta
