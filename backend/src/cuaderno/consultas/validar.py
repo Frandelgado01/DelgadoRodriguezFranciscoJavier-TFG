@@ -25,6 +25,16 @@ from cuaderno.consultas.buscar import Resultado
 
 Estado = Literal["respondida", "parcial", "sin_respaldo", "fuera_de_ambito"]
 
+# Por qué no hay respuesta que mostrar: abstención del modelo o regla que la descarta.
+Motivo = Literal[
+    "abstencion_sin_respaldo",
+    "abstencion_fuera_de_ambito",
+    "sin_estado",
+    "cantidad_sin_cita",
+    "cita_no_valida",
+    "sin_citas",
+]
+
 MENSAJE_SIN_RESPALDO = (
     "No lo he encontrado en la normativa incluida en el servicio, así que no puedo darte una "
     "respuesta. Consulta el texto oficial o a tu asesor."
@@ -131,10 +141,14 @@ class RespuestaValidada:
     estado: Estado
     bloques: tuple[Bloque, ...]
     citas: tuple[CitaValidada, ...] = ()
+    motivo: Motivo | None = None
+    """Solo si no hay respuesta. No sale en la API."""
 
 
 class _SinRespaldo(Exception):
-    pass
+    def __init__(self, motivo: Motivo) -> None:
+        super().__init__(motivo)
+        self.motivo = motivo
 
 
 def partes(texto: str) -> list[Parte]:
@@ -173,9 +187,9 @@ def contiene_cifra_o_plazo(texto: str, admitidos: Sequence[str] = ()) -> bool:
     return _CANTIDAD.search(_EXCEPCIONES.sub("|", texto)) is not None
 
 
-def _fija(estado: Estado) -> RespuestaValidada:
+def _fija(estado: Estado, motivo: Motivo) -> RespuestaValidada:
     mensaje = MENSAJE_FUERA_DE_AMBITO if estado == "fuera_de_ambito" else MENSAJE_SIN_RESPALDO
-    return RespuestaValidada(estado=estado, bloques=(Bloque(mensaje),))
+    return RespuestaValidada(estado=estado, bloques=(Bloque(mensaje),), motivo=motivo)
 
 
 def _normalizar(texto: str) -> str:
@@ -184,15 +198,15 @@ def _normalizar(texto: str) -> str:
 
 def _extracto(cita: CitaModelo, fragmentos: Sequence[Resultado]) -> CitaValidada:
     if not 0 <= cita.resultado < len(fragmentos):
-        raise _SinRespaldo
+        raise _SinRespaldo("cita_no_valida")
     fragmento = fragmentos[cita.resultado]
     lista = partes(fragmento.texto)
     if not 0 <= cita.inicio < cita.fin <= len(lista):
-        raise _SinRespaldo
+        raise _SinRespaldo("cita_no_valida")
     citadas = lista[cita.inicio : cita.fin]
     # La API devuelve las partes citadas unidas; se comparan sin tener en cuenta los espacios.
     if _normalizar(cita.texto_citado) != _normalizar("".join(p.texto for p in citadas)):
-        raise _SinRespaldo
+        raise _SinRespaldo("cita_no_valida")
     return CitaValidada(fragmento, fragmento.texto[citadas[0].inicio : citadas[-1].fin])
 
 
@@ -203,13 +217,15 @@ def validar(
 ) -> RespuestaValidada:
     """Estado, bloques y citas que se pueden mostrar, o el mensaje fijo que corresponda (R25)."""
     if not bloques:
-        return _fija("sin_respaldo")
+        return _fija("sin_respaldo", "sin_estado")
     marcador = _MARCADOR.match(bloques[0].texto)
     estado = _ESTADOS.get(marcador.group(1)) if marcador else None
     if estado is None or marcador is None:
-        return _fija("sin_respaldo")
-    if estado in ("sin_respaldo", "fuera_de_ambito"):
-        return _fija(estado)
+        return _fija("sin_respaldo", "sin_estado")
+    if estado == "sin_respaldo":
+        return _fija(estado, "abstencion_sin_respaldo")
+    if estado == "fuera_de_ambito":
+        return _fija(estado, "abstencion_fuera_de_ambito")
 
     primero = BloqueModelo(bloques[0].texto[marcador.end() :].lstrip(), bloques[0].citas)
     citas: list[CitaValidada] = []
@@ -219,7 +235,7 @@ def validar(
         for bloque in [primero, *bloques[1:]]:
             if not bloque.citas:
                 if contiene_cifra_o_plazo(bloque.texto, admitidos):
-                    raise _SinRespaldo
+                    raise _SinRespaldo("cantidad_sin_cita")
                 if bloque.texto:
                     resultado.append(Bloque(bloque.texto))
                 continue
@@ -233,8 +249,8 @@ def validar(
                 if claves[clave] not in posiciones:
                     posiciones.append(claves[clave])
             resultado.append(Bloque(bloque.texto, tuple(posiciones)))
-    except _SinRespaldo:
-        return _fija("sin_respaldo")
+    except _SinRespaldo as error:
+        return _fija("sin_respaldo", error.motivo)
     if not citas:
-        return _fija("sin_respaldo")
+        return _fija("sin_respaldo", "sin_citas")
     return RespuestaValidada(estado=estado, bloques=tuple(resultado), citas=tuple(citas))

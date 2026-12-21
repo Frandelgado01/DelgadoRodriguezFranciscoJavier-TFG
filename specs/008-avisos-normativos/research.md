@@ -132,6 +132,9 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
     registro sin letras solo se admite detrás de «nº» o «número».
   - Sin respuesta que mostrar («sin respaldo» o «fuera de ámbito»), el mensaje es propio de los avisos: el de la 002 decía que no estaba en la
     normativa, y el aviso tiene su fuente a la vista. El estado del contrato no cambia.
+  - `validar` devuelve también el **motivo** cuando no hay respuesta, de una lista cerrada: `abstencion_sin_respaldo`,
+    `abstencion_fuera_de_ambito`, `sin_estado`, `cantidad_sin_cita`, `cita_no_valida` o `sin_citas`. En las preguntas desde un aviso sale en
+    `docker compose logs api`; no va en la respuesta de la API ni se registra en las consultas de la 002.
 - **Gasto en llamadas reales** (SC-807): T-230, 1 llamada, 0,0028 USD; diagnóstico, 3 llamadas, 0,0076 USD. No incluye las de la prueba a mano
   del alumno.
 - **Motivo**: reutiliza todo el asistente de la 002; el contexto del tratamiento es lo que lo une al cuaderno.

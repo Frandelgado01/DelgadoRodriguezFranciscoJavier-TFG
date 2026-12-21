@@ -507,3 +507,25 @@ def test_req88_sin_valores_admitidos_no_cambia_la_002() -> None:
     ]
     assert validar(bloques, [fragmento]).estado == "sin_respaldo"
     assert validar(bloques, [fragmento], ADMITIDOS).estado == "respondida"
+
+
+@pytest.mark.parametrize(
+    ("bloques", "motivo"),
+    [
+        ([], "sin_estado"),
+        ([BloqueModelo("Hola")], "sin_estado"),
+        ([BloqueModelo("ESTADO: OTRO\nHola")], "sin_estado"),
+        ([BloqueModelo("ESTADO: SIN_RESPALDO")], "abstencion_sin_respaldo"),
+        ([BloqueModelo("ESTADO: FUERA_DE_AMBITO")], "abstencion_fuera_de_ambito"),
+        ([BloqueModelo("ESTADO: PARCIAL\nEn 3 días")], "cantidad_sin_cita"),
+        ([BloqueModelo("ESTADO: PARCIAL\nSí")], "sin_citas"),
+        ([BloqueModelo("ESTADO: PARCIAL\nSí", (CitaModelo(0, 0, 1, "No"),))], "cita_no_valida"),
+        ([BloqueModelo("ESTADO: PARCIAL\nSí", (CitaModelo(4, 0, 1, "Sí"),))], "cita_no_valida"),
+        ([BloqueModelo("ESTADO: PARCIAL\nSí", (CitaModelo(0, 0, 1, "Sí"),))], None),
+    ],
+)
+def test_req88_motivo_de_que_no_haya_respuesta(
+    bloques: list[BloqueModelo], motivo: str | None
+) -> None:
+    """REQ-88 de la 008: distingue la abstención del modelo de la regla que lo descarta."""
+    assert validar(bloques, [_fragmento("RD", "artículo 1", "Sí")]).motivo == motivo

@@ -412,6 +412,43 @@ def test_req88_h2_6_sin_servicio_da_503_y_devuelve_el_cupo(
     assert entorno.usadas() == 0
 
 
+# --- Motivo cuando no hay respuesta (REQ-88; REQ-35 de la 002) ---
+
+
+def _registrado(caplog: pytest.LogCaptureFixture) -> list[str]:
+    return [r.getMessage() for r in caplog.records if r.name == "uvicorn.error"]
+
+
+@pytest.mark.parametrize(
+    ("texto", "motivo"),
+    [
+        ("ESTADO: SIN_RESPALDO\nNada", "abstencion_sin_respaldo"),
+        ("ESTADO: RESPONDIDA\nEcha 7 kg.", "cantidad_sin_cita"),
+    ],
+)
+def test_req88_registra_solo_el_motivo(
+    entorno: Entorno, caplog: pytest.LogCaptureFixture, texto: str, motivo: str
+) -> None:
+    """REQ-88 (REQ-35): la línea entera es fija, sin nada de la pregunta ni de la respuesta."""
+    entorno.claude.respuesta = _fijo(texto)
+    tratamiento_id = entorno.con_dosis_alta()
+    with caplog.at_level("INFO"):
+        respuesta = entorno.preguntar(tratamiento_id)
+    assert _registrado(caplog) == [f"Pregunta desde un aviso sin respuesta: {motivo}"]
+    assert motivo not in respuesta.text
+
+
+def test_req88_no_registra_nada_si_responde_ni_en_las_consultas(
+    entorno: Entorno, caplog: pytest.LogCaptureFixture
+) -> None:
+    tratamiento_id = entorno.con_dosis_alta()
+    with caplog.at_level("INFO"):
+        assert entorno.preguntar(tratamiento_id).json()["estado"] == "respondida"
+        entorno.claude.respuesta = _fijo("ESTADO: SIN_RESPALDO")
+        entorno.cliente.post("/api/consultas", json={"pregunta": "¿Qué registro llevo?"})
+    assert _registrado(caplog) == []
+
+
 # --- Valores del aviso sin cita (REQ-88) ---
 
 

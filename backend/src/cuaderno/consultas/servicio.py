@@ -9,10 +9,12 @@ Una pregunta desde un aviso de la 008 (R86) trae además sus propias fuentes: va
 resultados de búsqueda, citables como los demás, y sus «normas» (el listado del MAPA) dan la fecha y
 el organismo de sus citas.
 
-No guarda ni registra la pregunta ni la respuesta (REQ-35) y no toca las tablas del cuaderno
+No guarda ni registra la pregunta ni la respuesta (REQ-35); de una pregunta desde un aviso que se
+queda sin respuesta registra solo el motivo (REQ-88 de la 008). No toca las tablas del cuaderno
 (REQ-38): solo escribe en `consumo_consulta`.
 """
 
+import logging
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
@@ -27,6 +29,9 @@ from cuaderno.consultas.codificador import Codificador
 from cuaderno.consultas.generar import ClienteClaude, Generacion, NoDisponible, generar
 from cuaderno.consultas.validar import Bloque, RespuestaValidada, validar
 from cuaderno.modelos.corpus import Norma
+
+# El registro de uvicorn, que sale en `docker compose logs api`.
+registro = logging.getLogger("uvicorn.error")
 
 _ORDEN_AMBITO = case(
     {"europeo": 0, "estatal": 1, "autonomico": 2}, value=col(Norma.ambito), else_=3
@@ -121,6 +126,7 @@ def responder(
     limite.anotar_tokens(s, usuario_id, dia, generacion.tokens_entrada, generacion.tokens_salida)
     respuesta = validar(generacion.bloques, fragmentos, contexto.admitidos)
     if contexto.sin_respuesta and respuesta.estado in ("sin_respaldo", "fuera_de_ambito"):
+        registro.info("Pregunta desde un aviso sin respuesta: %s", respuesta.motivo)
         respuesta = replace(respuesta, bloques=(Bloque(contexto.sin_respuesta),))
     todas = normas(s)
     por_id = {n.id: n for n in [*todas, *contexto.normas]}
