@@ -90,7 +90,7 @@ paths:
       summary: Preguntar al asistente por un aviso (REQ-88; R86)
       description: >-
         Responde como POST /consultas de la 002 (esquema Respuesta) y cuenta para el mismo límite. Solo salen del servidor el
-        producto, el cultivo, la plaga, la fecha, la dosis, el aviso y sus fuentes.
+        producto, el cultivo, la plaga, la fecha, la dosis, el aviso y sus fuentes, sin el condicionamiento de los usos.
       requestBody:
         required: true
         content:

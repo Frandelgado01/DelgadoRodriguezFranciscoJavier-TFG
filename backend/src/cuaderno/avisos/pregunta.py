@@ -8,7 +8,8 @@ Funciones puras que preparan lo que se envía al asistente de la 002:
   con la plaga «otra» se dice solo eso.
 - Las fuentes del aviso como resultados de búsqueda citables: cada fila de uso del listado es un
   fragmento con una línea por campo, literal, como una cita de la 002. Como mucho `MAXIMO_USOS`
-  filas, porque hay productos con más de 500 usos.
+  filas, porque hay productos con más de 500 usos. Sin el condicionamiento: la IA no revisa las
+  condiciones de texto libre (historia 3, retirada); se ve en la fuente del aviso.
 """
 
 import uuid
@@ -70,7 +71,6 @@ def _lineas(fuente: FuenteListado, uso: UsoListado | None) -> list[str]:
         ),
         ("Aplicaciones", uso.aplicaciones),
         ("Intervalo entre aplicaciones", uso.intervalo),
-        ("Condicionamiento", uso.condicionamiento),
     ]
     return lineas + [f"{nombre}: {valor}" for nombre, valor in campos if valor]
 

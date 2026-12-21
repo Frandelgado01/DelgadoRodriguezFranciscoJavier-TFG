@@ -75,7 +75,8 @@ AVISO_QUE_YA_NO_ESTA = (
     response_model=Respuesta,
     summary="Preguntar al asistente por un aviso (REQ-88; R86)",
     description="Responde como POST /consultas de la 002 y cuenta para el mismo límite. Solo salen "
-    "del servidor el producto, el cultivo, la plaga, la fecha, la dosis, el aviso y sus fuentes.",
+    "del servidor el producto, el cultivo, la plaga, la fecha, la dosis, el aviso y sus fuentes, "
+    "sin el condicionamiento de los usos.",
     responses={404: NO_ENCONTRADO, 422: VALIDACION, **LIMITE_Y_FALLOS},
 )
 def preguntar_por_un_aviso(

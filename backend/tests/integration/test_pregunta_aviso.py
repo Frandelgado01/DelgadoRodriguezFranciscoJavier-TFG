@@ -135,7 +135,6 @@ def test_req88_h2_3_responde_citando_la_fila_del_uso(entorno: Entorno) -> None:
         "Dosis máxima: 2 Kg/ha",
         "Aplicaciones: 1-3",
         "Intervalo entre aplicaciones: 10 días",
-        "Condicionamiento: Aplicar con tiempo seco.",
     ]
     assert cita["fechaActualizacion"] == "2026-11-23"
     assert cita["organismo"] == "Ministerio de Agricultura, Pesca y Alimentación"
@@ -152,6 +151,18 @@ def test_req88_la_peticion_lleva_el_uso_y_el_rlg7_como_bloques_citables(entorno:
     assert [r["title"] for r in resultados[:2]] == [USO, RLG7]
     assert all(r["citations"] == {"enabled": True} for r in resultados)
     assert [r["title"] for r in resultados].count(RLG7) == 1
+
+
+def test_req88_el_condicionamiento_no_se_envia_y_se_ve_en_la_fuente(entorno: Entorno) -> None:
+    """REQ-88: la IA no revisa las condiciones de texto libre (historia 3, retirada); el literal
+    sigue en la fuente del aviso (REQ-87)."""
+    tratamiento_id = entorno.con_dosis_alta()
+    assert entorno.preguntar(tratamiento_id).status_code == 200
+    (peticion,) = entorno.claude.peticiones
+    enviado = json.dumps(peticion, ensure_ascii=False)
+    assert "Condicionamiento" not in enviado and "Aplicar con tiempo seco" not in enviado
+    [aviso] = entorno.cliente.get(f"/api/tratamientos/{tratamiento_id}/avisos").json()["avisos"]
+    assert aviso["fuentes"][0]["condicionamiento"] == "Aplicar con tiempo seco."
 
 
 def test_req88_el_aviso_de_la_eficacia_lleva_el_articulo_16(entorno: Entorno) -> None:

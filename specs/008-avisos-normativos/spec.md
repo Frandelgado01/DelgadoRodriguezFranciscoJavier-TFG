@@ -23,6 +23,9 @@ y nunca bloquear**, reglas calculadas por el sistema y la IA para explicar y par
 cultivo, plaga y producto elegidos del listado del MAPA, y **una muestra de cada tipo de aviso**; lo demás pasa a próximos
 pasos.
 
+**Modificación tras la llamada real de T-230** (2026-12-21, aprobada por el alumno): REQ-88 precisa qué se envía al asistente y qué
+se le pide al preguntar por un aviso.
+
 **Numeración**: requisitos REQ-80 a REQ-93 y criterios SC-801 a SC-807, para no confundirlos con los de la 001 (REQ-01 a
 REQ-23) ni con los de la 002 (REQ-30 a REQ-43). REQ-89, REQ-90 y SC-802 quedan retirados (2026-12-16) y sus números no se reutilizan.
 
@@ -248,7 +251,9 @@ derivan de la constitución, de la usabilidad o de las decisiones del alumno del
   que, ante cualquier duda, prevalecen la etiqueta del producto y el listado oficial. *Fuente: constitución, principios IV y V.*
 - **REQ-88**: Desde cada aviso, el agricultor MUST poder preguntar al asistente de la 002 sobre ese aviso. La pregunta MUST
   llevar solo el producto, el cultivo, la plaga, la fecha, la dosis y el aviso, y la respuesta MUST cumplir REQ-31 a REQ-38 de
-  la 002. Es el único uso de la IA en esta funcionalidad. MUST NOT salir del servidor el nombre de la explotación, de las
+  la 002. De los usos del listado que se envían como fuente MUST quitarse el condicionamiento: la IA no revisa las condiciones de
+  texto libre (historia 3, retirada), que se siguen viendo literales en la fuente del aviso (REQ-87). Es el único uso de la IA en
+  esta funcionalidad. MUST NOT salir del servidor el nombre de la explotación, de las
   parcelas o de las personas, ni el correo. *Apoyo:
   constitución, principio VI (datos mínimos); modifica REQ-35 de la 002, que no permitía enviar datos del tratamiento.*
 

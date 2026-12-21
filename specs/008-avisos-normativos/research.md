@@ -112,6 +112,9 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
     usos (hay productos con más de 500), y la pregunta dice cuándo no están todas.
   - La plaga es la del listado. Si es «otra», se dice eso y no se envía lo que escribió el agricultor, porque un texto libre puede llevar
     nombres (REQ-88, SC-804). Las observaciones tampoco se envían.
+- **Correcciones** (2026-12-21, tras la llamada real de T-230):
+  - Las filas de usos van **sin el condicionamiento**: el modelo lo usó para señalar otro posible incumplimiento (la época de aplicación), que
+    es la revisión de texto libre retirada con la historia 3. No se envía, en vez de pedir al modelo que lo ignore.
 - **Motivo**: reutiliza todo el asistente de la 002; el contexto del tratamiento es lo que lo une al cuaderno.
 - **Alternativas**: un asistente aparte para los avisos (duplicaría la validación de citas).
 
