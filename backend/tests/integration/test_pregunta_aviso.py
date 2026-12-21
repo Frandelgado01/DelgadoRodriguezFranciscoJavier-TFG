@@ -153,6 +153,30 @@ def test_req88_la_peticion_lleva_el_uso_y_el_rlg7_como_bloques_citables(entorno:
     assert [r["title"] for r in resultados].count(RLG7) == 1
 
 
+def test_req88_la_pregunta_dice_que_esta_guardado_y_pide_solo_ese_aviso(entorno: Entorno) -> None:
+    """REQ-88: sin proponer corregir un tratamiento guardado, que la aplicación no permite."""
+    assert entorno.preguntar(entorno.con_dosis_alta()).status_code == 200
+    _, pregunta = entorno.enviado()
+    assert "ya está realizado y guardado, y no se puede modificar en el cuaderno." in pregunta
+    assert "Explica solo este aviso" in pregunta
+    assert "qué puedo hacer ahora" in pregunta
+    assert "eficacia" not in pregunta
+
+
+@pytest.mark.parametrize(
+    ("fecha", "tipo"), [("2026-03-15", "falta_eficacia"), ("2026-02-01", "eficacia_vencida")]
+)
+def test_req88_en_el_de_la_eficacia_dice_que_se_puede_anotar(
+    entorno: Entorno, fecha: str, tipo: str
+) -> None:
+    """REQ-88 (REQ-93): la eficacia es lo único que se puede completar."""
+    entorno.claude.respuesta = _fijo("ESTADO: SIN_RESPALDO")
+    assert entorno.preguntar(entorno.guardar(eficacia=None, fecha=fecha), tipo).status_code == 200
+    _, pregunta = entorno.enviado()
+    assert "ya está realizado y guardado, y no se puede modificar en el cuaderno" in pregunta
+    assert "salvo para anotar la eficacia que falta" in pregunta
+
+
 def test_req88_el_condicionamiento_no_se_envia_y_se_ve_en_la_fuente(entorno: Entorno) -> None:
     """REQ-88: la IA no revisa las condiciones de texto libre (historia 3, retirada); el literal
     sigue en la fuente del aviso (REQ-87)."""

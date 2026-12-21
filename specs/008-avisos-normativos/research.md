@@ -115,6 +115,9 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
 - **Correcciones** (2026-12-21, tras la llamada real de T-230):
   - Las filas de usos van **sin el condicionamiento**: el modelo lo usó para señalar otro posible incumplimiento (la época de aplicación), que
     es la revisión de texto libre retirada con la historia 3. No se envía, en vez de pedir al modelo que lo ignore.
+  - La pregunta dice que el tratamiento ya está realizado y guardado y que no se puede modificar en el cuaderno, porque el modelo hablaba de
+    «corregirlo», y pide explicar solo ese aviso y qué se puede hacer ahora. En los avisos de la eficacia dice que lo único que se puede hacer
+    es anotarla (REQ-93). La instrucción de la 002 no cambia.
 - **Motivo**: reutiliza todo el asistente de la 002; el contexto del tratamiento es lo que lo une al cuaderno.
 - **Alternativas**: un asistente aparte para los avisos (duplicaría la validación de citas).
 

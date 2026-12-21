@@ -103,8 +103,14 @@ def componer(
     plaga: str | None,
     productos: Sequence[str],
     usos_totales: int,
+    *,
+    falta_la_eficacia: bool,
 ) -> str:
-    """La pregunta: el aviso y los datos permitidos del tratamiento (REQ-88)."""
+    """La pregunta: el aviso y los datos permitidos del tratamiento (REQ-88).
+
+    Dice que ya está guardado, para que la respuesta no proponga corregirlo; con
+    `falta_la_eficacia`, que es lo que avisa el aviso, solo se puede anotar esta (REQ-93).
+    """
     lineas = [
         "Mi cuaderno de campo me da este aviso sobre un tratamiento:",
         f"«{mensaje}»",
@@ -118,5 +124,10 @@ def componer(
         lineas.append(
             f"Solo se incluyen {MAXIMO_USOS} de los {usos_totales} usos autorizados del listado."
         )
-    lineas.append("¿Por qué me avisa y qué puedo hacer?")
+    salvo = ", salvo para anotar la eficacia que falta" if falta_la_eficacia else ""
+    lineas += [
+        "El tratamiento ya está realizado y guardado, y no se puede modificar en el cuaderno"
+        f"{salvo}.",
+        "Explica solo este aviso: ¿por qué sale y qué puedo hacer ahora?",
+    ]
     return "\n".join(lineas)

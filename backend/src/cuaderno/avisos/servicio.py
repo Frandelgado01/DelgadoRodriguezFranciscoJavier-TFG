@@ -451,6 +451,7 @@ def para_preguntar(
         None if plaga is None else plaga.nombre,
         _productos(datos, aviso.numero_registro, s),
         usos_totales=len(usos),
+        falta_la_eficacia=aviso.tipo in ("falta_eficacia", "eficacia_vencida"),
     )
     fragmentos = [*pregunta.fragmentos_de_usos(usos), *_fragmentos_de_normas(s, aviso.fuentes)]
     normas = [pregunta.norma_listado(aviso.fecha_listado)] if aviso.fecha_listado else []
