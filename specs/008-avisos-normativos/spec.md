@@ -341,8 +341,8 @@ de REQ-92.
 - **SC-804**: en las preguntas al asistente desde un aviso, ninguna petición enviada fuera del servidor contiene el nombre de la
   explotación, de una parcela o de una persona, ni el correo.
 - **SC-805**: con conexión, los avisos se ven en menos de 2 segundos tras pulsar «Guardar».
-- **SC-806**: registrar eligiendo de las listas no lleva más tiempo que en la 001: comprobado en la demo con el escenario 1 de la
-  historia 1 de la 001.
+- **SC-806**: registrar eligiendo de las listas lleva menos de 2 minutos, el objetivo de SC-001 de la 001: comprobado en la demo con el
+  escenario 1 de la historia 1 de la 001. (Cambiado el 2026-12-21: antes pedía no tardar más que en la 001, y ese tiempo no se midió.)
 - **SC-807**: la evaluación y la demo de esta funcionalidad caben, junto con las de la 002, en el límite de gasto de la
   constitución.
 
