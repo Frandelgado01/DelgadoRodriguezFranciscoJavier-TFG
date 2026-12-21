@@ -139,8 +139,6 @@ def test_req88_h2_3_responde_citando_la_fila_del_uso(entorno: Entorno) -> None:
     assert cita["fechaActualizacion"] == "2026-11-23"
     assert cita["organismo"] == "Ministerio de Agricultura, Pesca y Alimentación"
     assert cita["urlOficial"].startswith("https://servicio.mapa.gob.es/")
-    # El aviso de la respuesta nombra la fuente citada y su fecha (REQ-33 de la 002).
-    assert "Ministerio de Agricultura" in datos["aviso"] and "23/11/2026" in datos["aviso"]
     assert datos["restantes"] == 19
 
 
@@ -151,6 +149,54 @@ def test_req88_la_peticion_lleva_el_uso_y_el_rlg7_como_bloques_citables(entorno:
     assert [r["title"] for r in resultados[:2]] == [USO, RLG7]
     assert all(r["citations"] == {"enabled": True} for r in resultados)
     assert [r["title"] for r in resultados].count(RLG7) == 1
+
+
+def cita_el_uso_y_el_articulo_16(peticion: dict[str, Any]) -> Any:
+    textos = {
+        b["title"]: [p["text"] for p in b["content"]]
+        for b in peticion["messages"][0]["content"]
+        if b["type"] == "search_result"
+    }
+    articulo = "RD 1311/2012, artículo 16, apartado 1"
+    return _mensaje(
+        [
+            {"type": "text", "text": "ESTADO: RESPONDIDA\n"},
+            {
+                "type": "text",
+                "text": "El tope del listado",
+                "citations": [_cita(peticion, USO, "Dosis máxima: 2 Kg/ha")],
+            },
+            {
+                "type": "text",
+                "text": " y el registro",
+                "citations": [_cita(peticion, articulo, textos[articulo][0])],
+            },
+        ]
+    )
+
+
+@pytest.mark.parametrize(
+    "respuesta",
+    [cita_el_uso_y_el_articulo_16, explica_la_dosis, _fijo("ESTADO: SIN_RESPALDO")],
+    ids=["las_dos", "solo_listado", "sin_citas"],
+)
+def test_req88_la_fecha_del_listado_va_aparte_de_la_de_la_normativa(
+    entorno: Entorno, respuesta: Callable[[dict[str, Any]], Any]
+) -> None:
+    """REQ-88 (REQ-33 de la 002): los textos del BOE no llevan la fecha del listado."""
+    entorno.claude.respuesta = respuesta
+    aviso = entorno.preguntar(entorno.con_dosis_alta()).json()["aviso"]
+    assert aviso.endswith(
+        "Fuente de los textos: Agencia Estatal Boletín Oficial del Estado (actualizados el "
+        "19/12/2025). Listado del MAPA: Ministerio de Agricultura, Pesca y Alimentación, "
+        "del 23/11/2026."
+    )
+
+
+def test_req88_sin_el_listado_entre_las_fuentes_no_se_nombra(entorno: Entorno) -> None:
+    entorno.claude.respuesta = _fijo("ESTADO: SIN_RESPALDO")
+    aviso = entorno.preguntar(entorno.guardar(eficacia=None), "falta_eficacia").json()["aviso"]
+    assert "Boletín Oficial del Estado" in aviso and "MAPA" not in aviso
 
 
 def test_req88_la_pregunta_dice_que_esta_guardado_y_pide_solo_ese_aviso(entorno: Entorno) -> None:

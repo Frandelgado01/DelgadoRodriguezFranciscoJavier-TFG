@@ -118,6 +118,9 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
   - La pregunta dice que el tratamiento ya está realizado y guardado y que no se puede modificar en el cuaderno, porque el modelo hablaba de
     «corregirlo», y pide explicar solo ese aviso y qué se puede hacer ahora. En los avisos de la eficacia dice que lo único que se puede hacer
     es anotarla (REQ-93). La instrucción de la 002 no cambia.
+  - El texto informativo final da la fecha de la normativa y, aparte, la del listado si está entre las fuentes; antes ponía la más reciente a
+    todas. Si la respuesta solo cita el listado, la parte de la normativa es la de todo el corpus, como en las respuestas sin citas. En las
+    consultas de la 002 el texto no cambia.
 - **Motivo**: reutiliza todo el asistente de la 002; el contexto del tratamiento es lo que lo une al cuaderno.
 - **Alternativas**: un asistente aparte para los avisos (duplicaría la validación de citas).
 

@@ -55,8 +55,12 @@ def normas(s: Session) -> list[Norma]:
     return list(s.exec(select(Norma).order_by(_ORDEN_AMBITO, col(Norma.titulo_corto))).all())
 
 
-def aviso(fuentes: Sequence[Norma]) -> str:
-    """Carácter informativo y fuente de los textos con su última actualización (REQ-33)."""
+def aviso(fuentes: Sequence[Norma], aparte: Sequence[Norma] = ()) -> str:
+    """Carácter informativo y fuente de los textos con su última actualización (REQ-33).
+
+    `aparte`: fuentes que no son normativa (el listado del MAPA en las preguntas de la 008), cada
+    una con su propia fecha (REQ-88).
+    """
     texto = (
         "Respuesta informativa: no sustituye al asesoramiento de un técnico. Los textos "
         "consolidados son meramente informativos y no tienen valor jurídico."
@@ -70,7 +74,10 @@ def aviso(fuentes: Sequence[Norma]) -> str:
         else ", ".join(organismos[:-1]) + " y " + organismos[-1]
     )
     fecha = max(n.fecha_actualizacion for n in fuentes)
-    return f"{texto} Fuente de los textos: {lista} (actualizados el {fecha:%d/%m/%Y})."
+    texto = f"{texto} Fuente de los textos: {lista} (actualizados el {fecha:%d/%m/%Y})."
+    for n in aparte:
+        texto += f" {n.titulo_corto}: {n.organismo}, del {n.fecha_actualizacion:%d/%m/%Y}."
+    return texto
 
 
 def _redactar(
@@ -109,9 +116,11 @@ def responder(
         raise
     limite.anotar_tokens(s, usuario_id, dia, generacion.tokens_entrada, generacion.tokens_salida)
     respuesta = validar(generacion.bloques, fragmentos)
-    todas = [*normas(s), *contexto.normas]
-    por_id = {n.id: n for n in todas}
+    todas = normas(s)
+    por_id = {n.id: n for n in [*todas, *contexto.normas]}
     citadas = {c.fragmento.norma_id for c in respuesta.citas}
-    fuentes = [n for n in todas if n.id in citadas] if citadas else todas
+    # Sin ninguna cita de la normativa, la fuente es todo el corpus en que se ha buscado.
+    fuentes = [n for n in todas if n.id in citadas] or todas
+    aparte = [n for n in contexto.normas if not citadas or n.id in citadas]
     restantes = limite.MAXIMO - limite.usadas(s, usuario_id, dia)
-    return Consulta(respuesta, por_id, aviso(fuentes), max(restantes, 0))
+    return Consulta(respuesta, por_id, aviso(fuentes, aparte), max(restantes, 0))
