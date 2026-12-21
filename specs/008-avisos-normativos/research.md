@@ -93,6 +93,20 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
 - **Motivo**: una sola forma de calcular (R83) para el borrador, el detalle y la 006; nunca bloquea (REQ-80).
 - **Alternativas**: guardar y luego comprobar (descartado en la clarificación); comprobar en cada cambio de campo (más peticiones y avisos a
   medio escribir).
+- **Rendimiento medido (T-231, 2026-12-21): NO cumple el umbral de la constitución (p95 < 300 ms).** `rendimiento/avisos.js` con k6 2.4.0:
+  20 usuarios virtuales durante 2 minutos, 1 s de pausa entre peticiones (R12 de la 001 no la fija; se fijó antes de medir) y 50 explotaciones
+  con 30 parcelas y 1 000 tratamientos, en contenedores en el portátil del alumno (Intel i5-8250U, con otros programas abiertos), sin pasar por
+  Caddy y con un solo proceso de la API, como en la demo.
+
+  | Medida | Peticiones | Fallidas | Mediana | p95 | Máximo |
+  | --- | --- | --- | --- | --- | --- |
+  | 20 usuarios, 2 min (la del umbral) | 386 | 0 % | 5,13 s | **11,67 s** | 12,62 s |
+  | 1 usuario, 20 s (diagnóstico) | 17 | — | 192 ms | 358 ms | 389 ms |
+
+  Causa: `comprobar` lee todos los tratamientos de la explotación, con sus parcelas y productos, para buscar los de la misma parcela y el mismo
+  producto (REQ-85). Esa lectura es la mayor parte del tiempo (223 de 257 ms en una petición con el perfilador), casi todo en Python, y con un
+  solo proceso las peticiones simultáneas se esperan unas a otras. Una sola petición de `GET /api/avisos` tarda entre 15 y 18 s con esos 1 000
+  tratamientos, de los que 87 tienen avisos: vuelve a consultar el listado para cada tratamiento. No está corregido: lo decide el alumno.
 
 ## R85. Revisión de las condiciones con la IA (retirada el 2026-12-16)
 
