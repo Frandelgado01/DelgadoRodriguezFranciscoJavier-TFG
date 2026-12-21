@@ -21,6 +21,8 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
   principios de buenas prácticas fitosanitarias y el cumplimiento de las condiciones establecidas en la autorización de comercialización de
   productos fitosanitario y especificadas en la etiqueta». Está en el corpus de la 002 (BOE-A-2022-23049) y además explica la consecuencia
   práctica: es un requisito de la condicionalidad de las ayudas de la PAC.
+  En la eficacia, la implementación de H13 dejó solo el art. 16; T-233 añade el anexo III (2026-12-21). Texto comprobado en el corpus, Parte I:
+  «j. Valoración de la eficacia del tratamiento.». La Parte II, de los usos no agrarios, lo repite con la letra i y no se cita.
 - **Motivo**: es el único fragmento del corpus que obliga en general a respetar las condiciones de la autorización. El RD 1311/2012 solo lo
   dice para la aplicación aérea (art. 27.3: «autorizados para el cultivo y plaga de que se trate») y, para la dosis, que la cantidad se calcule
   «ajustada a la dosis de utilización» (art. 36, letra f), que trata de la preparación de la mezcla. Ninguno de los dos cubre el caso general.

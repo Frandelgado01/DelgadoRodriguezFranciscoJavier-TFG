@@ -169,7 +169,7 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
   REQ-80, REQ-87)
 - [ ] T-232 Recorrer el [quickstart](quickstart.md), comprobar que cada REQ tiene una prueba que lo cita, medir SC-806 en la demo y ejecutar
   `/speckit-converge`. (Principio III; REQ-80 a REQ-88, REQ-91 a REQ-93)
-- [ ] T-233 **Antes de T-232**, en los avisos de la eficacia (falta y vencida), añadir como segunda fuente el fragmento del anexo III del
+- [X] T-233 **Antes de T-232**, en los avisos de la eficacia (falta y vencida), añadir como segunda fuente el fragmento del anexo III del
   RD 1311/2012 que nombra la eficacia, comprobando antes su texto literal en el corpus. Es una corrección de la fuente que ve el agricultor: el
   art. 16.1 da el plazo, pero no la nombra. Primero la especificación y las pruebas. Llegará también al asistente, que recibe las fuentes del aviso,
   pero **su efecto en las respuestas no se ha medido**. (REQ-81, REQ-87)

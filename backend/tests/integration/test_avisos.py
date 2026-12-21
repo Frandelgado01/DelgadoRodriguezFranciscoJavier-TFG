@@ -100,7 +100,7 @@ def listado(catalogo: Engine, tmp_path: Path) -> Engine:
 
 @pytest.fixture
 def corpus(bd: Engine) -> Engine:
-    """Los dos fragmentos que citan los avisos (R80), con su texto literal del corpus."""
+    """Los fragmentos que citan los avisos (R80), con su texto literal del corpus."""
     _insertar_norma(bd)
     _insertar_fragmento(
         bd,
@@ -116,6 +116,30 @@ def corpus(bd: Engine) -> Engine:
         fecha_vigencia=date(2025, 11, 23),
         url="https://www.boe.es/buscar/act.php?id=BOE-A-2012-11605#a16",
     )
+    # La Parte II, de los usos no agrarios, también nombra la eficacia: no es la que se cita.
+    for orden, apartado, texto in (
+        (
+            175,
+            "Parte I. Cuaderno de explotación",
+            "i. Kilogramos. o litros del producto fitosanitario utilizados en el tratamiento.\n"
+            "j. Valoración de la eficacia del tratamiento.\nk. Otras observaciones pertinentes.",
+        ),
+        (
+            180,
+            "Parte II. Registro de Tratamientos",
+            "i. Valoración de la eficacia del tratamiento.\nC. (Sin contenido)",
+        ),
+    ):
+        _insertar_fragmento(
+            bd,
+            unidad="anexo III",
+            apartado=apartado,
+            orden=orden,
+            titulo="Registros de los tratamientos fitosanitarios y de fertilización",
+            texto=texto,
+            fecha_vigencia=date(2025, 11, 23),
+            url="https://www.boe.es/buscar/act.php?id=BOE-A-2012-11605#aniii",
+        )
     _insertar_norma(
         bd,
         id="BOE-A-2022-23049",
@@ -310,16 +334,31 @@ def test_req87_h2_1_la_fuente_es_el_uso_literal_con_la_fecha_del_listado(
 
 
 @pytest.mark.usefixtures("listado", "corpus")
-def test_req87_h2_2_la_eficacia_cita_el_articulo_16(cliente: TestClient) -> None:
-    """REQ-87 (H2-2): el aviso de la eficacia cita el art. 16 del RD 1311/2012, sin listado."""
+@pytest.mark.parametrize(
+    ("fecha", "tipo"), [("2026-03-15", "falta_eficacia"), ("2026-02-01", "eficacia_vencida")]
+)
+def test_req81_req87_h2_2_la_eficacia_cita_el_plazo_y_el_anexo_que_la_nombra(
+    cliente: TestClient, fecha: str, tipo: str
+) -> None:
+    """REQ-81, REQ-87 (H2-2): el art. 16 y la Parte I del anexo III, sin listado."""
     m = preparar(cliente)
-    [aviso] = comprobar(cliente, tratamiento_valido(m)).json()["avisos"]
-    assert aviso["tipo"] == "falta_eficacia"
+    [aviso] = comprobar(cliente, tratamiento_valido(m, fecha=fecha)).json()["avisos"]
+    assert aviso["tipo"] == tipo
     assert aviso["fechaListado"] is None
-    [fuente] = aviso["fuentes"]
-    cita = fuente["cita"]
-    assert (cita["norma"], cita["unidad"], cita["apartado"]) == ("RD 1311/2012", "artículo 16", "1")
-    assert cita["extracto"] in cita["texto"]
+    plazo, anexo = (f["cita"] for f in aviso["fuentes"])
+    assert (plazo["norma"], plazo["unidad"], plazo["apartado"]) == (
+        "RD 1311/2012",
+        "artículo 16",
+        "1",
+    )
+    assert plazo["extracto"] in plazo["texto"]
+    assert (anexo["norma"], anexo["unidad"], anexo["apartado"]) == (
+        "RD 1311/2012",
+        "anexo III",
+        "Parte I. Cuaderno de explotación",
+    )
+    assert anexo["extracto"] == "j. Valoración de la eficacia del tratamiento."
+    assert anexo["extracto"] in anexo["texto"].splitlines()
 
 
 @pytest.mark.parametrize("clave", sorted(CITAS))

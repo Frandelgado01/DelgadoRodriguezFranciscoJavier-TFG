@@ -7,8 +7,9 @@ petición, así que un listado nuevo o una corrección los cambian sin más (R91
 
 `para_preguntar` prepara la pregunta al asistente desde un aviso (T-227; REQ-88; R86).
 
-Las fuentes de norma se buscan en el corpus de la 002: el art. 16 del RD 1311/2012 y el RLG 7 del
-anexo I del RD 1049/2022 (R80). Si no están cargados, el aviso sale solo con la fuente del listado.
+Las fuentes de norma se buscan en el corpus de la 002: el art. 16 y el anexo III del RD
+1311/2012 y el RLG 7 del anexo I del RD 1049/2022 (R80). Si no están cargados, el aviso sale solo
+con la fuente del listado.
 """
 
 import uuid
@@ -54,6 +55,12 @@ CITAS = {
         "BOE-A-2012-11605",
         "artículo 16",
         "cada explotación agraria mantendrá actualizado el registro de tratamientos fitosanitarios",
+    ),
+    reglas.NORMA_ANEXO3: _Cita(
+        "BOE-A-2012-11605",
+        "anexo III",
+        # Con la letra: la Parte II, de los usos no agrarios, lo repite como «i.».
+        "j. Valoración de la eficacia del tratamiento.",
     ),
     reglas.NORMA_RLG7: _Cita(
         "BOE-A-2022-23049",

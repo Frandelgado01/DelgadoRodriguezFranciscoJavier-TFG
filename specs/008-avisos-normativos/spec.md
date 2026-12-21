@@ -88,7 +88,7 @@ aviso) y comprobar que cada uno muestra exactamente los avisos esperados.
 1. **Dado** un tratamiento con un producto autorizado para ese cultivo y esa plaga, a una dosis dentro del máximo y con la
    eficacia anotada, **cuando** se guarda, **entonces** no se muestra ningún aviso.
 2. **Dado** un tratamiento sin la eficacia, **cuando** se consulta, **entonces** se avisa de que falta y de la fecha en que
-   vence el plazo de un mes, citando el artículo 16 del RD 1311/2012.
+   vence el plazo de un mes, citando el artículo 16 del RD 1311/2012 y el anexo III, que pide la valoración de la eficacia.
 3. **Dado** un producto que el listado no autoriza para el cultivo elegido, **cuando** se guarda el tratamiento,
    **entonces** se avisa de que ese uso no figura entre los autorizados, mostrando los cultivos para los que sí lo está.
 4. **Dado** un producto autorizado para el cultivo pero no para la plaga elegida, **cuando** se guarda, **entonces** se avisa
@@ -222,7 +222,8 @@ derivan de la constitución, de la usabilidad o de las decisiones del alumno del
   los datos que lo causan.
   Ningún aviso MUST impedir guardar, sincronizar ni corregir un tratamiento. *Fuente: RD 1311/2012, art. 16 (el registro
   refleja lo realizado); apoyo: decisión del alumno del 2026-12-01.*
-- **REQ-81**: El sistema MUST avisar de que falta la valoración de la eficacia y de la fecha en que vence el plazo de un mes,
+- **REQ-81**: El sistema MUST avisar, con sus dos fuentes (el art. 16.1, que da el plazo, y el anexo III, que nombra la eficacia),
+  de que falta la valoración de la eficacia y de la fecha en que vence el plazo de un mes,
   con el cómputo de REQ-07 de la 001, y avisar de que ha vencido si es el caso. Es la muestra de los avisos de «falta algo por
   registrar»; el correo y los demás avisos de REQ-08 siguen en próximos pasos. *Fuente: RD 1311/2012, art. 16 y anexo III,
   sección B (j); Código Civil, art. 5.1.*
@@ -352,7 +353,7 @@ Del asistente en las preguntas desde un aviso (REQ-88), aceptadas por el alumno 
 
 | Aviso | Limitación | Causa |
 | --- | --- | --- |
-| Falta la eficacia | Cita el plazo, pero no lo une a la eficacia | La fuente del aviso, el art. 16.1 del RD 1311/2012, no nombra la eficacia: está en el anexo III (T-233) |
+| Falta la eficacia | Cita el plazo, pero no lo une a la eficacia | La fuente del aviso era solo el art. 16.1 del RD 1311/2012, que no nombra la eficacia. Desde T-233 lleva también el anexo III, pero su efecto en el asistente no se ha medido |
 | Eficacia vencida | La misma | La misma |
 | Intervalo menor (una de dos) | Cita el intervalo, pero no lo relaciona con las fechas | El listado da el intervalo de ese producto como «8», sin unidad |
 | Cultivo no autorizado (una de tres) | Cita los cultivos autorizados, pero no confirma la causa | Ninguna fuente dice que «Vid» no quede cubierta por «Vid de mesa» ni «Vid de vinificación»: es la jerarquía de códigos (R82) |

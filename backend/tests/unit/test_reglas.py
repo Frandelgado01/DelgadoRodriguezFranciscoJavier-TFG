@@ -10,6 +10,7 @@ from datetime import date
 from decimal import Decimal
 
 from cuaderno.avisos.reglas import (
+    NORMA_ANEXO3,
     NORMA_ART16,
     NORMA_RLG7,
     Aviso,
@@ -122,7 +123,7 @@ def test_req81_h1_2_falta_la_eficacia_con_su_vencimiento() -> None:
     assert (aviso.tipo, aviso.gravedad, aviso.parcela_id) == ("falta_eficacia", "falta", None)
     assert "15/04/2026" in aviso.mensaje
     assert aviso.fecha_listado is None
-    assert aviso.fuentes == (FuenteNorma(NORMA_ART16),)
+    assert aviso.fuentes == (FuenteNorma(NORMA_ART16), FuenteNorma(NORMA_ANEXO3))
     assert aviso.que_hacer
 
 

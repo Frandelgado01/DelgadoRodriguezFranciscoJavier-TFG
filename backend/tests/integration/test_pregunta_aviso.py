@@ -278,13 +278,16 @@ def test_req88_el_condicionamiento_no_se_envia_y_se_ve_en_la_fuente(entorno: Ent
     assert aviso["fuentes"][0]["condicionamiento"] == "Aplicar con tiempo seco."
 
 
-def test_req88_el_aviso_de_la_eficacia_lleva_el_articulo_16(entorno: Entorno) -> None:
-    """REQ-88: sin usos del listado, la fuente del aviso es la norma."""
+def test_req88_el_aviso_de_la_eficacia_lleva_sus_dos_fuentes(entorno: Entorno) -> None:
+    """REQ-88: sin usos del listado, las fuentes del aviso son de la norma."""
     entorno.claude.respuesta = _fijo("ESTADO: SIN_RESPALDO")
     respuesta = entorno.preguntar(entorno.guardar(eficacia=None), "falta_eficacia")
     assert respuesta.status_code == 200, respuesta.text
     resultados, pregunta = entorno.enviado()
-    assert [r["title"] for r in resultados] == ["RD 1311/2012, artículo 16, apartado 1"]
+    assert [r["title"] for r in resultados] == [
+        "RD 1311/2012, artículo 16, apartado 1",
+        "RD 1311/2012, anexo III, apartado Parte I. Cuaderno de explotación",
+    ]
     assert "NORDOX" in pregunta or "ES-00123" in pregunta
 
 

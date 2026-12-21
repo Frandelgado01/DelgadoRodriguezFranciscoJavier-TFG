@@ -60,6 +60,7 @@ ORDEN_GRAVEDAD: tuple[Gravedad, ...] = ("posible_incumplimiento", "falta")
 
 # Normas citadas (R80); el servicio busca su fragmento en el corpus.
 NORMA_ART16 = "rd1311_art16"  # RD 1311/2012, art. 16: registro y plazo de un mes
+NORMA_ANEXO3 = "rd1311_anexo3"  # RD 1311/2012, anexo III, Parte I: nombra la eficacia (T-233)
 NORMA_RLG7 = "rd1049_rlg7"  # RD 1049/2022, anexo I, RLG 7: condiciones de la autorización
 
 # Unidad de la cantidad del tratamiento con la que se compara cada unidad de dosis (R81).
@@ -152,6 +153,9 @@ class FuenteNorma:
 
 Fuente = FuenteListado | FuenteNorma
 
+# El art. 16 da el plazo, pero no nombra la eficacia; el anexo III, sí.
+FUENTES_EFICACIA = (FuenteNorma(NORMA_ART16), FuenteNorma(NORMA_ANEXO3))
+
 
 @dataclass(frozen=True)
 class Aviso:
@@ -225,7 +229,7 @@ def _eficacia(t: Tratamiento, hoy: date) -> list[Aviso]:
                     f"{_fecha(vence)}."
                 ),
                 que_hacer="Anótala cuanto antes desde el detalle del tratamiento.",
-                fuentes=(FuenteNorma(NORMA_ART16),),
+                fuentes=FUENTES_EFICACIA,
             )
         ]
     return [
@@ -237,7 +241,7 @@ def _eficacia(t: Tratamiento, hoy: date) -> list[Aviso]:
                 f"{_fecha(vence)} (un mes desde el tratamiento)."
             ),
             que_hacer="Cuando veas el resultado, anótala desde el detalle del tratamiento.",
-            fuentes=(FuenteNorma(NORMA_ART16),),
+            fuentes=FUENTES_EFICACIA,
         )
     ]
 
