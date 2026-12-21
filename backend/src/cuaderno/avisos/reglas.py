@@ -139,6 +139,8 @@ class FuenteListado:
     estado: str
     fecha_listado: date
     uso: UsoListado | None
+    fecha_cancelacion: date | None = None  # solo en el aviso que causa cada fecha (REQ-82)
+    fecha_caducidad: date | None = None
 
 
 @dataclass(frozen=True)
@@ -260,10 +262,10 @@ def _producto(
             "El listado no dice si se podía usar. Revisa la etiqueta del producto o consulta a tu "
             "asesor."
         ),
-        "fuentes": (_fuente(d, fecha_listado), FuenteNorma(NORMA_RLG7)),
         "fecha_listado": fecha_listado,
         "numero_registro": d.numero_registro,
     }
+    fuente = _fuente(d, fecha_listado)
     avisos: list[Aviso] = []
     if d.fecha_cancelacion is not None and d.fecha_cancelacion <= t.fecha:
         avisos.append(
@@ -273,6 +275,10 @@ def _producto(
                     f"En el listado del MAPA del {_fecha(fecha_listado)}, «{d.nombre}» "
                     f"(nº {d.numero_registro}) figura como cancelado desde el "
                     f"{_fecha(d.fecha_cancelacion)}, antes del tratamiento ({_fecha(t.fecha)})."
+                ),
+                fuentes=(
+                    replace(fuente, fecha_cancelacion=d.fecha_cancelacion),
+                    FuenteNorma(NORMA_RLG7),
                 ),
                 **comun,  # type: ignore[arg-type]
             )
@@ -286,6 +292,10 @@ def _producto(
                     f"«{d.nombre}» (nº {d.numero_registro}) es el {_fecha(d.fecha_caducidad)}, "
                     f"anterior al tratamiento ({_fecha(t.fecha)}). Su estado es «{d.estado}»"
                     + (": puede estar en renovación." if d.estado == "Vigente" else ".")
+                ),
+                fuentes=(
+                    replace(fuente, fecha_caducidad=d.fecha_caducidad),
+                    FuenteNorma(NORMA_RLG7),
                 ),
                 **comun,  # type: ignore[arg-type]
             )

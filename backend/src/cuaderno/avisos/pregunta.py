@@ -63,6 +63,11 @@ def _lineas(fuente: FuenteListado, uso: UsoListado | None) -> list[str]:
         f"Producto: {fuente.producto} (nº {fuente.numero_registro})",
         f"Estado: {fuente.estado}",
     ]
+    fechas = [
+        ("Fecha de cancelación", fuente.fecha_cancelacion),
+        ("Fecha de caducidad", fuente.fecha_caducidad),
+    ]
+    lineas += [f"{nombre}: {valor:%d/%m/%Y}" for nombre, valor in fechas if valor]
     if uso is None:
         return lineas
     campos = [

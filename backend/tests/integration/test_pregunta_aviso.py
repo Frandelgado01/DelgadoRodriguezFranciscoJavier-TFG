@@ -10,11 +10,13 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
+from pathlib import Path
 from typing import Any
 
 import anthropic
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine
 
 from cuaderno.api.consultas import obtener_cliente_claude, obtener_codificador
 from cuaderno.avisos.pregunta import (
@@ -36,7 +38,11 @@ from tests.integration.test_api_consultas import (
     _fijo,
     _mensaje,
 )
-from tests.integration.test_avisos import corpus, listado  # noqa: F401  (fixtures)
+from tests.integration.test_avisos import (  # noqa: F401  (fixtures)
+    corpus,
+    importar_listado,
+    listado,
+)
 from tests.integration.test_parcelas import entrar
 from tests.integration.test_registrar_tratamiento import (
     Maestros,
@@ -250,6 +256,30 @@ def test_req88_el_aviso_de_la_eficacia_lleva_el_articulo_16(entorno: Entorno) ->
     assert resultados[0]["title"] == "RD 1311/2012, artículo 16, apartado 1"
     assert not any("Listado del MAPA" in r["title"] for r in resultados)
     assert "NORDOX" in pregunta or "ES-00123" in pregunta
+
+
+@pytest.mark.parametrize(
+    ("campo", "tipo", "linea", "otra"),
+    [
+        (
+            "Fecha_Cancelacion",
+            "producto_cancelado",
+            "Fecha de cancelación: 01/03/2026",
+            "caducidad",
+        ),
+        ("Fecha_Caducidad", "producto_caducado", "Fecha de caducidad: 01/03/2026", "cancelación"),
+    ],
+)
+def test_req88_la_fuente_del_producto_lleva_la_fecha_que_causa_el_aviso(
+    entorno: Entorno, bd: Engine, tmp_path: Path, campo: str, tipo: str, linea: str, otra: str
+) -> None:
+    """REQ-88 (REQ-82): la fecha del listado, como una línea citable de la fuente."""
+    importar_listado(bd, tmp_path, date(2026, 11, 24), **{campo: "2026/03/01"})
+    entorno.claude.respuesta = _fijo("ESTADO: SIN_RESPALDO")
+    assert entorno.preguntar(entorno.guardar(), tipo).status_code == 200
+    lineas = [p["text"] for p in entorno.enviado()[0][0]["content"]]
+    assert linea in lineas
+    assert not any(otra in x for x in lineas)
 
 
 # --- Solo salen los datos permitidos (H2-4; SC-804) ---

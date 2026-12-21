@@ -279,6 +279,7 @@ def test_req82_la_fuente_son_los_datos_del_producto_y_el_rlg7() -> None:
             estado="Cancelado",
             fecha_listado=LISTADO,
             uso=None,
+            fecha_cancelacion=date(2026, 3, 1),
         ),
         FuenteNorma(NORMA_RLG7),
     )

@@ -252,7 +252,8 @@ derivan de la constitución, de la usabilidad o de las decisiones del alumno del
 - **REQ-88**: Desde cada aviso, el agricultor MUST poder preguntar al asistente de la 002 sobre ese aviso. La pregunta MUST
   llevar solo el producto, el cultivo, la plaga, la fecha, la dosis y el aviso, y la respuesta MUST cumplir REQ-31 a REQ-38 de
   la 002. De los usos del listado que se envían como fuente MUST quitarse el condicionamiento: la IA no revisa las condiciones de
-  texto libre (historia 3, retirada), que se siguen viendo literales en la fuente del aviso (REQ-87). La pregunta MUST decir que el tratamiento ya está realizado y
+  texto libre (historia 3, retirada), que se siguen viendo literales en la fuente del aviso (REQ-87). En los
+  avisos de producto cancelado o caducado, la fuente enviada MUST llevar la fecha del listado que los causa (REQ-82). La pregunta MUST decir que el tratamiento ya está realizado y
   guardado y que no se puede modificar en el cuaderno (salvo anotar la eficacia, si el aviso es que falta; REQ-93), y pedir que se
   explique solo por qué sale ese aviso, sin nombrar las normas, para que la respuesta no repita su número sin cita; MUST NOT preguntar qué hacer, que ya lo dice el propio aviso (REQ-87). Los valores del
   tratamiento y del aviso que calcula el servidor (fecha, dosis con su unidad, número de registro y nombre del producto, y las fechas y cantidades del
