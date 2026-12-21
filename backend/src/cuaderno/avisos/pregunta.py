@@ -96,6 +96,14 @@ def fragmentos_de_usos(fuentes: Sequence[FuenteListado]) -> list[Resultado]:
     return resultado
 
 
+def _con_sus_fuentes(fuentes: Sequence[str]) -> str:
+    nombres = [f"«{f}»" for f in dict.fromkeys(fuentes)]
+    if not nombres:
+        return ""
+    lista = nombres[0] if len(nombres) == 1 else ", ".join(nombres[:-1]) + " y " + nombres[-1]
+    return f", apoyándote en sus fuentes: {lista}"
+
+
 def componer(
     mensaje: str,
     fecha: date,
@@ -103,11 +111,13 @@ def componer(
     plaga: str | None,
     productos: Sequence[str],
     usos_totales: int,
+    fuentes: Sequence[str],
     *,
     falta_la_eficacia: bool,
 ) -> str:
     """La pregunta: el aviso y los datos permitidos del tratamiento (REQ-88).
 
+    Pide solo por qué sale el aviso, con sus `fuentes`: qué hacer ya lo dice la tarjeta (REQ-87).
     Dice que ya está guardado, para que la respuesta no proponga corregirlo; con
     `falta_la_eficacia`, que es lo que avisa el aviso, solo se puede anotar esta (REQ-93).
     """
@@ -128,6 +138,6 @@ def componer(
     lineas += [
         "El tratamiento ya está realizado y guardado, y no se puede modificar en el cuaderno"
         f"{salvo}.",
-        "Explica solo este aviso: ¿por qué sale y qué puedo hacer ahora?",
+        "Explica solo por qué sale este aviso" + _con_sus_fuentes(fuentes) + ".",
     ]
     return "\n".join(lineas)

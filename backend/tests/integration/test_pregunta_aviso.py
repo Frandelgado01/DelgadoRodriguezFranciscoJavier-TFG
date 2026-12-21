@@ -204,8 +204,9 @@ def test_req88_la_pregunta_dice_que_esta_guardado_y_pide_solo_ese_aviso(entorno:
     assert entorno.preguntar(entorno.con_dosis_alta()).status_code == 200
     _, pregunta = entorno.enviado()
     assert "ya está realizado y guardado, y no se puede modificar en el cuaderno." in pregunta
-    assert "Explica solo este aviso" in pregunta
-    assert "qué puedo hacer ahora" in pregunta
+    assert "Explica solo por qué sale este aviso" in pregunta
+    assert f"sus fuentes: «{USO}» y «{RLG7}»" in pregunta
+    assert "qué puedo hacer" not in pregunta
     assert "eficacia" not in pregunta
 
 

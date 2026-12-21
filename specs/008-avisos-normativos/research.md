@@ -102,8 +102,7 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
 
 ## R86. Preguntar al asistente desde un aviso
 
-- **Decisión**: `POST /api/avisos/pregunta` con el tratamiento y el aviso. La API compone la pregunta («¿Por qué me avisa de … y qué puedo
-  hacer?») con los datos permitidos (REQ-88), recupera fragmentos del corpus como en la 002 y añade la **fila del uso** y el **fragmento del
+- **Decisión**: `POST /api/avisos/pregunta` con el tratamiento y el aviso. La API compone la pregunta (por qué sale el aviso) con los datos permitidos (REQ-88), recupera fragmentos del corpus como en la 002 y añade la **fila del uso** y el **fragmento del
   RLG 7** como bloques citables más. La respuesta pasa por las mismas comprobaciones de la 002 (R25): sin cita, no se muestra. No se guarda.
 - **Detalle** (2026-12-20, al implementar):
   - El aviso se identifica por su tipo, su parcela y el **número de registro** del producto: un tratamiento con dos productos puede tener dos
@@ -125,6 +124,9 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
   la misma pregunta con la API real, mirando la respuesta antes de validarla: las 3 fueron «parcial» y pasaron la validación, así que el fallo
   es intermitente y **no se sabe** si fue una abstención del modelo o un descarte. La llamada fallida tuvo la misma entrada (17 594 tokens) y
   1 535 tokens de salida, que no permiten distinguirlo. Las 3 respuestas son parciales porque los fragmentos no dicen qué hacer ahora.
+- **Cambios tras el diagnóstico** (2026-12-21, aprobados por el alumno aunque la causa del fallo **queda sin determinar**):
+  - La pregunta pide solo por qué sale el aviso y nombra sus fuentes. Lo que se puede hacer ya está en la tarjeta (REQ-87), y los fragmentos no
+    lo responden.
 - **Gasto en llamadas reales** (SC-807): T-230, 1 llamada, 0,0028 USD; diagnóstico, 3 llamadas, 0,0076 USD. No incluye las de la prueba a mano
   del alumno.
 - **Motivo**: reutiliza todo el asistente de la 002; el contexto del tratamiento es lo que lo une al cuaderno.

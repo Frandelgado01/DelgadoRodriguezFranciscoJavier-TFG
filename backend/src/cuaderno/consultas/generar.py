@@ -85,9 +85,9 @@ def crear_cliente(clave: str | None) -> anthropic.Anthropic:
     return anthropic.Anthropic(api_key=clave, timeout=TIEMPO_MAXIMO, max_retries=REINTENTOS)
 
 
-def _titulo(fragmento: Resultado) -> str:
-    titulo = f"{fragmento.titulo_corto}, {fragmento.unidad}"
-    return f"{titulo}, apartado {fragmento.apartado}" if fragmento.apartado else titulo
+def titulo(fragmento: Resultado) -> str:
+    texto = f"{fragmento.titulo_corto}, {fragmento.unidad}"
+    return f"{texto}, apartado {fragmento.apartado}" if fragmento.apartado else texto
 
 
 def _pregunta(pregunta: str) -> str:
@@ -101,7 +101,7 @@ def peticion(pregunta: str, fragmentos: Sequence[Resultado]) -> dict[str, Any]:
         {
             "type": "search_result",
             "source": f.url,
-            "title": _titulo(f),
+            "title": titulo(f),
             "content": [{"type": "text", "text": p.texto} for p in partes(f.texto)],
             "citations": {"enabled": True},
         }

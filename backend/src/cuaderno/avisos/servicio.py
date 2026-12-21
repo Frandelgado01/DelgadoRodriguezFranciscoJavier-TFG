@@ -23,6 +23,7 @@ from sqlmodel import Session, col, func, select
 from cuaderno import modelos
 from cuaderno.avisos import pregunta, reglas
 from cuaderno.consultas.buscar import Resultado
+from cuaderno.consultas.generar import titulo
 from cuaderno.consultas.servicio import Contexto
 from cuaderno.dominio.dosis import calcular_dosis
 from cuaderno.esquemas.aviso import (
@@ -444,6 +445,7 @@ def para_preguntar(
     ).all()
     plaga = None if datos.codigo_plaga is None else s.get(PlagaListado, datos.codigo_plaga)
     usos = [f for f in aviso.fuentes if isinstance(f, reglas.FuenteListado)]
+    fragmentos = [*pregunta.fragmentos_de_usos(usos), *_fragmentos_de_normas(s, aviso.fuentes)]
     texto = pregunta.componer(
         aviso.mensaje,
         datos.fecha,
@@ -451,8 +453,8 @@ def para_preguntar(
         None if plaga is None else plaga.nombre,
         _productos(datos, aviso.numero_registro, s),
         usos_totales=len(usos),
+        fuentes=[titulo(f) for f in fragmentos],
         falta_la_eficacia=aviso.tipo in ("falta_eficacia", "eficacia_vencida"),
     )
-    fragmentos = [*pregunta.fragmentos_de_usos(usos), *_fragmentos_de_normas(s, aviso.fuentes)]
     normas = [pregunta.norma_listado(aviso.fecha_listado)] if aviso.fecha_listado else []
     return AvisoPreguntado(texto, Contexto(fragmentos, normas))

@@ -254,7 +254,7 @@ derivan de la constitución, de la usabilidad o de las decisiones del alumno del
   la 002. De los usos del listado que se envían como fuente MUST quitarse el condicionamiento: la IA no revisa las condiciones de
   texto libre (historia 3, retirada), que se siguen viendo literales en la fuente del aviso (REQ-87). La pregunta MUST decir que el tratamiento ya está realizado y
   guardado y que no se puede modificar en el cuaderno (salvo anotar la eficacia, si el aviso es que falta; REQ-93), y pedir que se
-  explique solo ese aviso y qué se puede hacer ahora. El texto informativo de la respuesta (REQ-33 de la 002) MUST dar por separado
+  explique solo por qué sale ese aviso, con sus fuentes; MUST NOT preguntar qué hacer, que ya lo dice el propio aviso (REQ-87). El texto informativo de la respuesta (REQ-33 de la 002) MUST dar por separado
   la fecha del listado y la de la normativa. Es el único uso de la IA en
   esta funcionalidad. MUST NOT salir del servidor el nombre de la explotación, de las
   parcelas o de las personas, ni el correo. *Apoyo:
