@@ -154,7 +154,7 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
 - [X] T-228 [US2] Escribir las pruebas (deben fallar) de la PWA en `frontend/tests/paginas/cuaderno.test.tsx`: «Preguntar al asistente» muestra la
   respuesta con sus citas (H2-3); sin conexión, con el límite o si falla, lo explica sin perder el aviso (H2-6). (REQ-88)
 - [X] T-229 [US2] Implementar la pregunta en `frontend/src/paginas/cuaderno/`. Pasan las pruebas de T-228. (REQ-88)
-- [ ] T-230 **Con permiso del alumno**, hacer una pregunta real desde el aviso de dosis del escenario 2 de la guía, para comprobarla con Haiku.
+- [X] T-230 **Con permiso del alumno**, hacer una pregunta real desde el aviso de dosis del escenario 2 de la guía, para comprobarla con Haiku.
   Máximo 0,10 USD; anotar el gasto. (REQ-88; SC-807)
 
 **Punto de control H14**: escenario 4 de la guía recorrido por el alumno.
