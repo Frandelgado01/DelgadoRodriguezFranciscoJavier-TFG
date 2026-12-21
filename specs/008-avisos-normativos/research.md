@@ -121,6 +121,12 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
   - El texto informativo final da la fecha de la normativa y, aparte, la del listado si está entre las fuentes; antes ponía la más reciente a
     todas. Si la respuesta solo cita el listado, la parte de la normativa es la de todo el corpus, como en las respuestas sin citas. En las
     consultas de la 002 el texto no cambia.
+- **Diagnóstico del escenario 4** (2026-12-21): en la prueba a mano, el aviso de dosis de AMPEXIO salió como «sin respaldo». Se repitió 3 veces
+  la misma pregunta con la API real, mirando la respuesta antes de validarla: las 3 fueron «parcial» y pasaron la validación, así que el fallo
+  es intermitente y **no se sabe** si fue una abstención del modelo o un descarte. La llamada fallida tuvo la misma entrada (17 594 tokens) y
+  1 535 tokens de salida, que no permiten distinguirlo. Las 3 respuestas son parciales porque los fragmentos no dicen qué hacer ahora.
+- **Gasto en llamadas reales** (SC-807): T-230, 1 llamada, 0,0028 USD; diagnóstico, 3 llamadas, 0,0076 USD. No incluye las de la prueba a mano
+  del alumno.
 - **Motivo**: reutiliza todo el asistente de la 002; el contexto del tratamiento es lo que lo une al cuaderno.
 - **Alternativas**: un asistente aparte para los avisos (duplicaría la validación de citas).
 
