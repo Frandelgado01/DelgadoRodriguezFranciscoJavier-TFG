@@ -173,6 +173,7 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
 - **Segunda ronda de cambios** (2026-12-21, aprobados por el alumno tras los fallos de la comprobación):
   - La pregunta ya no nombra las normas, y entre los valores admitidos están los números de las que son fuente del aviso («1049/2022»); los de
     otras normas y los de artículos siguen descartando.
+  - «kg por hectárea» vale como «kg/ha», con la misma cifra exacta. Un recuento («dos cultivos») sigue descartando.
 - **Gasto en llamadas reales** (SC-807): T-230, 1 llamada, 0,0028 USD; diagnóstico, 3 llamadas, 0,0076 USD; comprobación, 20 llamadas, 0,0501 USD. No incluye las de la prueba a mano
   del alumno.
 - **Motivo**: reutiliza todo el asistente de la 002; el contexto del tratamiento es lo que lo une al cuaderno.

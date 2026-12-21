@@ -133,6 +133,10 @@ def valores_admitidos(
         valores += [v for v in (numero, p.nombre) if any(c.isalpha() for c in v)]
     for norma in normas:
         valores += re.findall(r"\d+/\d{4}", norma)
+    # La misma unidad, escrita con palabras.
+    valores += [
+        v[: -len("kg/ha")] + "kg por hectárea" for v in valores if v.lower().endswith(" kg/ha")
+    ]
     return list(dict.fromkeys(valores))
 
 
