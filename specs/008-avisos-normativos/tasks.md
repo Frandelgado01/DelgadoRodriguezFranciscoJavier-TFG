@@ -157,7 +157,8 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
 - [X] T-230 **Con permiso del alumno**, hacer una pregunta real desde el aviso de dosis del escenario 2 de la guía, para comprobarla con Haiku.
   Máximo 0,10 USD; anotar el gasto. (REQ-88; SC-807)
 
-**Punto de control H14**: escenario 4 de la guía recorrido por el alumno.
+**Punto de control H14**: escenario 4 de la guía recorrido por el alumno. Aprobado el 2026-12-21, con la limitación documentada en
+`spec.md`.
 
 ---
 
