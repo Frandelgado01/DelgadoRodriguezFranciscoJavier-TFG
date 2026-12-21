@@ -106,7 +106,41 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
   Causa: `comprobar` lee todos los tratamientos de la explotación, con sus parcelas y productos, para buscar los de la misma parcela y el mismo
   producto (REQ-85). Esa lectura es la mayor parte del tiempo (223 de 257 ms en una petición con el perfilador), casi todo en Python, y con un
   solo proceso las peticiones simultáneas se esperan unas a otras. Una sola petición de `GET /api/avisos` tarda entre 15 y 18 s con esos 1 000
-  tratamientos, de los que 87 tienen avisos: vuelve a consultar el listado para cada tratamiento. No está corregido: lo decide el alumno.
+  tratamientos, de los que 87 tienen avisos: vuelve a consultar el listado para cada tratamiento.
+- **Lecturas corregidas (T-231, 2026-12-21, aprobado por el alumno): mejora mucho, pero SIGUE SIN CUMPLIR el umbral.** `comprobar` lee solo los
+  tratamientos no anulados con alguna de las parcelas y de los productos del borrador, y compara el número de registro con la misma función
+  que las reglas. `GET /avisos` consulta una vez por petición el listado, su fecha y las citas, y busca los otros tratamientos por parcela.
+  Las reglas, los avisos, el contrato y el umbral no cambian: las respuestas son idénticas a las del código anterior en la demo y en una
+  muestra de la base de k6, y lo comprueba `tests/integration/test_avisos_lecturas.py`.
+
+  Tiempo por petición con un usuario, medido dentro de la API:
+
+  | Operación | Antes | Base / Python | Después | Base / Python | Consultas |
+  | --- | --- | --- | --- | --- | --- |
+  | `POST /avisos/comprobar` | 276 ms | 87 / 189 ms | 37 ms | 19 / 18 ms | 21 → 20 |
+  | `GET /avisos` | 22,3 s | 7,4 / 14,9 s | 0,53 s | 0,05 / 0,47 s | 3 098 → 11 |
+
+  k6 con el mismo escenario y la misma pausa de 1 s, **en el portátil del alumno y con otros programas abiertos**, por lo que las pasadas varían
+  mucho. Se dan todas:
+
+  | Código | Pasada | Peticiones | Mediana | p95 |
+  | --- | --- | --- | --- | --- |
+  | Anterior | primera | 386 | 5,13 s | 11,67 s |
+  | Anterior | repetida justo después de la última del nuevo | 323 | 5,71 s | 20,83 s |
+  | Nuevo | primera | 1 755 | 86 ms | **1,99 s** |
+  | Nuevo | con la API instrumentada para el diagnóstico | 2 011 | 95 ms | **0,68 s** |
+  | Nuevo | última | 1 472 | 551 ms | **1,75 s** |
+  | Nuevo | 1 usuario, 20 s (no es la del umbral) | — | 73 ms | 143 ms |
+
+  Ninguna petición falló. `GET /avisos` por HTTP, con 1 000 tratamientos y un usuario: de 15,0–18,4 s (3 peticiones) a una mediana de 0,37 s
+  (11 peticiones, entre 0,34 y 2,02 s); también por encima de 300 ms. Le quedan sobre todo las reglas (207 ms), leer los tratamientos (149 ms) y
+  preparar los del intervalo (101 ms).
+
+  Dónde está el tiempo que queda en `comprobar`: en esperar, no en calcular. En la pasada instrumentada, las 1 636 peticiones de hasta 300 ms
+  tardan 102 ms de media, y las 375 más lentas, 651 ms: 410 en las consultas, 77 esperando una conexión, 20 al confirmar y 144 en el resto. Se
+  concentran al arrancar, cuando los 20 usuarios piden a la vez, y en un tramo de 20 s. Cada petición hace 20 consultas, 11 de ellas de la sesión
+  y de la validación de la 001, y las atiende un solo proceso de Python. La explicación más probable es que se forma cola en ese proceso, que
+  comparte el procesador con la base, k6 y los demás programas; no se ha demostrado qué parte es del portátil.
 
 ## R85. Revisión de las condiciones con la IA (retirada el 2026-12-16)
 
