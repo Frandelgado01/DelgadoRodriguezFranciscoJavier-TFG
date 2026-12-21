@@ -10,6 +10,9 @@ parcelas y productos, los tratamientos sin cultivo del listado y otra explotaciÃ
 import json
 import random
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -17,7 +20,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine
+from sqlalchemy import Engine, event
 from sqlmodel import Session, col, select
 
 from cuaderno import modelos
@@ -324,3 +327,52 @@ def test_req86_los_avisos_son_los_mismos_que_antes_de_cambiar_las_lecturas(
         texto = json.dumps(esperado[operacion])
         assert texto.count('"intervalo_menor"') >= 5
     assert len({a["tipo"] for t in esperado["explotacion"] for a in t["avisos"]}) == 10
+
+
+# --- CuÃ¡nto se lee ---
+
+
+@dataclass
+class Lecturas:
+    consultas: int = 0
+    filas: int = 0
+
+
+@contextmanager
+def contar(bd: Engine) -> Iterator[Lecturas]:
+    """Cuenta las consultas a la base y las filas que devuelven."""
+    lecturas = Lecturas()
+
+    def anotar(_conexion: object, cursor: Any, sentencia: str, *_: object) -> None:
+        lecturas.consultas += 1
+        if sentencia.lstrip().upper().startswith("SELECT"):
+            lecturas.filas += cursor.rowcount
+
+    event.listen(bd, "after_cursor_execute", anotar)
+    try:
+        yield lecturas
+    finally:
+        event.remove(bd, "after_cursor_execute", anotar)
+
+
+@pytest.mark.usefixtures("listado", "corpus")
+def test_req85_comprobar_solo_lee_los_tratamientos_con_la_misma_parcela_y_producto(
+    cliente: TestClient, bd: Engine
+) -> None:
+    """REQ-85: los de otras parcelas, otros productos o anulados no se leen."""
+    entrar(cliente, "ana@example.com")
+    ana = Cuaderno(bd, "ana@example.com")
+    ana.tratar(date(2026, 3, 9), [(0, CULTIVO_VID)], [(1, "5")])
+    borrador = ana.borrador([(0, CULTIVO_VID)], [(0, "5")])
+    with contar(bd) as pocos:
+        antes = _comprobar(cliente, borrador)
+    assert [a["tipo"] for a in antes] == ["intervalo_menor"]
+
+    for dia in range(1, 21):
+        fecha = date(2026, 2, dia)
+        ana.tratar(fecha, [(1, CULTIVO_VID)], [(0, "5")])  # otra parcela
+        ana.tratar(fecha, [(0, CULTIVO_VID)], [(5, "5")])  # otro producto
+        ana.tratar(fecha, [(0, CULTIVO_VID)], [(0, "5")], anulado=True)
+    with contar(bd) as muchos:
+        assert _comprobar(cliente, borrador) == antes
+    assert muchos == pocos

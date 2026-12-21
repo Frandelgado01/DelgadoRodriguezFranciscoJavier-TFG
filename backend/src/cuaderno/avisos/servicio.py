@@ -1,9 +1,10 @@
 """Cálculo de los avisos con los datos de la base (T-216; REQ-80, REQ-86, REQ-87; R80, R84, R91).
 
 Lee el tratamiento (o el borrador), los productos del listado enlazados por su número de registro
-normalizado (R87), los demás tratamientos de la explotación para el intervalo y la fecha del
-listado, y llama a las reglas puras de `reglas.py`. Los avisos no se guardan: se calculan en cada
-petición, así que un listado nuevo o una corrección los cambian sin más (R91).
+normalizado (R87), los demás tratamientos de la explotación para el intervalo (para un borrador,
+solo los de las mismas parcelas y productos; T-231) y la fecha del listado, y llama a las reglas
+puras de `reglas.py`. Los avisos no se guardan: se calculan en cada petición, así que un listado
+nuevo o una corrección los cambian sin más (R91).
 
 `para_preguntar` prepara la pregunta al asistente desde un aviso (T-227; REQ-88; R86).
 
@@ -231,6 +232,63 @@ def _otros(
     ]
 
 
+def _otros_comparables(
+    s: Session, datos: reglas.Tratamiento, excluido: uuid.UUID | None, explotacion_id: uuid.UUID
+) -> list[reglas.OtroTratamiento]:
+    """Los otros tratamientos no anulados con alguna de sus parcelas y de sus productos (REQ-85).
+
+    Son los únicos que cuentan para el intervalo. El número de registro se compara aquí, con la
+    misma función que las reglas, y no en la base, para que el resultado sea el mismo.
+    """
+    buscados = {reglas.numero_comparable(p.numero_registro) for p in datos.productos}
+    numeros = {
+        id_: numero
+        for id_, numero in s.exec(
+            select(modelos.Producto.id, modelos.Producto.numero_registro).where(
+                col(modelos.Producto.explotacion_id) == explotacion_id
+            )
+        )
+        if reglas.numero_comparable(numero) in buscados
+    }
+    filas = s.exec(
+        select(
+            col(modelos.Tratamiento.id),
+            col(modelos.Tratamiento.fecha),
+            col(modelos.TratamientoParcela.parcela_id),
+            col(modelos.TratamientoProducto.producto_id),
+        )
+        .join(
+            modelos.TratamientoParcela,
+            col(modelos.TratamientoParcela.tratamiento_id) == col(modelos.Tratamiento.id),
+        )
+        .join(
+            modelos.TratamientoProducto,
+            col(modelos.TratamientoProducto.tratamiento_id) == col(modelos.Tratamiento.id),
+        )
+        .where(
+            col(modelos.Tratamiento.explotacion_id) == explotacion_id,
+            col(modelos.Tratamiento.anulado).is_(False),
+            col(modelos.TratamientoParcela.parcela_id).in_(
+                [uuid.UUID(p.parcela_id) for p in datos.parcelas]
+            ),
+            col(modelos.TratamientoProducto.producto_id).in_(numeros),
+        )
+    ).all()
+    fechas: dict[uuid.UUID, date] = {}
+    parcelas: dict[uuid.UUID, set[str]] = defaultdict(set)
+    aplicados: dict[uuid.UUID, set[str]] = defaultdict(set)
+    for id_, fecha, parcela_id, producto_id in filas:
+        if id_ == excluido:
+            continue
+        fechas[id_] = fecha
+        parcelas[id_].add(str(parcela_id))
+        aplicados[id_].add(numeros[producto_id])
+    return [
+        reglas.OtroTratamiento(fecha, frozenset(parcelas[id_]), frozenset(aplicados[id_]))
+        for id_, fecha in fechas.items()
+    ]
+
+
 # --- Esquemas ---
 
 
@@ -285,8 +343,7 @@ def _a_esquemas(s: Session, avisos: Sequence[reglas.Aviso]) -> list[Aviso]:
 def _calcular(
     s: Session,
     datos: reglas.Tratamiento,
-    guardados: Sequence[_Guardado],
-    excluido: uuid.UUID | None,
+    otros: Sequence[reglas.OtroTratamiento],
     hoy: date,
     *,
     guardado: bool,
@@ -294,7 +351,7 @@ def _calcular(
     return reglas.calcular_avisos(
         datos,
         _listado(s, (p.numero_registro for p in datos.productos)),
-        _otros(guardados, excluido),
+        otros,
         fecha_listado=_fecha_listado(s),
         hoy=hoy,
         guardado=guardado,
@@ -332,8 +389,8 @@ def comprobar(s: Session, borrador: Borrador, explotacion_id: uuid.UUID, hoy: da
             for linea in borrador.productos
         ),
     )
-    guardados = _guardados(s, explotacion_id)
-    avisos = _calcular(s, datos, guardados, borrador.id, hoy, guardado=False)
+    otros = _otros_comparables(s, datos, borrador.id, explotacion_id)
+    avisos = _calcular(s, datos, otros, hoy, guardado=False)
     return ListaAvisos(avisos=_a_esquemas(s, avisos))
 
 
@@ -345,7 +402,7 @@ def de_tratamiento(
     este = next((g for g in guardados if g.id == tratamiento_id), None)
     if este is None:
         return AvisosTratamiento(tratamiento_id=tratamiento_id, avisos=[])
-    avisos = _calcular(s, este.datos, guardados, este.id, hoy, guardado=True)
+    avisos = _calcular(s, este.datos, _otros(guardados, este.id), hoy, guardado=True)
     return AvisosTratamiento(tratamiento_id=tratamiento_id, avisos=_a_esquemas(s, avisos))
 
 
@@ -354,7 +411,7 @@ def de_explotacion(s: Session, explotacion_id: uuid.UUID, hoy: date) -> list[Avi
     guardados = _guardados(s, explotacion_id)
     resultado = []
     for g in guardados:
-        avisos = _calcular(s, g.datos, guardados, g.id, hoy, guardado=True)
+        avisos = _calcular(s, g.datos, _otros(guardados, g.id), hoy, guardado=True)
         if avisos:
             resultado.append(AvisosTratamiento(tratamiento_id=g.id, avisos=_a_esquemas(s, avisos)))
     return resultado
@@ -441,7 +498,7 @@ def para_preguntar(
     este = next((g for g in guardados if g.id == tratamiento_id), None)
     if este is None:
         return None
-    avisos = _calcular(s, este.datos, guardados, este.id, hoy, guardado=True)
+    avisos = _calcular(s, este.datos, _otros(guardados, este.id), hoy, guardado=True)
     aviso = next((a for a in avisos if _es_el_aviso(a, tipo, parcela_id, numero_registro)), None)
     if aviso is None:
         return None
