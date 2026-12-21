@@ -2,7 +2,15 @@
 
 Prueba de carga de `POST /avisos/comprobar` (T-231 de la 008) con el escenario y los umbrales de la constitución: 20 usuarios
 virtuales durante 2 minutos, 50 explotaciones con 30 parcelas y 1 000 tratamientos cada una, menos del 1 % de fallos y p95 < 300 ms.
-La prueba del resto de la API (T-67 de la 001) no está hecha. Se ejecuta a mano: no está en el CI.
+La prueba del resto de la API (T-67 de la 001) no está hecha.
+
+## En el CI
+
+`.github/workflows/rendimiento.yml` la ejecuta aparte del CI principal y falla si no se cumple un umbral. El escenario, la pausa de 1 s y los
+umbrales son los mismos (`avisos.js`). Cambia el listado, que es ficticio y del mismo tamaño que el real (`listado_ficticio.py`), porque el del
+MAPA no se versiona. Si falla, repite la carga con la API instrumentada (`desglose.py`) para saber dónde está el tiempo; esa carga no cuenta.
+
+## A mano
 
 Usa una base aparte, `cuaderno_k6`, y otro contenedor de la API: no escribe en la base de la demo. Desde la raíz, en Git Bash, con
 Compose en marcha y las variables de `.env` cargadas (`set -a; . ./.env; set +a`):
