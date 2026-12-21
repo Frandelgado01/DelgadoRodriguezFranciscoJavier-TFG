@@ -11,7 +11,7 @@ comentarios del tutor), [plan.md](plan.md), [research.md](research.md) (R80–R9
 > Aprobadas por el alumno el 2026-12-01 y recortadas el 2026-12-16 con los comentarios del tutor (visto bueno a la spec y al plan; enmienda del
 > principio IV aplicada como v3.0.0). Antes de implementar, el alumno aprueba estos cambios (principio II).
 
-**Numeración**: de T-200 a T-233, para que cada `T-xx` sea único en el proyecto (la 001 llega a T-85 y la 002 a T-143). Se renumeró el
+**Numeración**: de T-200 a T-236 (T-234 a T-236, propuestas por `/speckit-converge`), para que cada `T-xx` sea único en el proyecto (la 001 llega a T-85 y la 002 a T-143). Se renumeró el
 2026-12-16 al recortar, antes de implementar ninguna: las de la revisión con IA de las condiciones de texto libre (historia 3) y la medición de
 SC-802 se quitan, y la evaluación pasa a H13. La lista anterior (T-200 a T-236) está en el historial de git.
 
@@ -164,11 +164,13 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
 
 ## H15: Cierre
 
-- [ ] T-231 Escribir la E2E mínima en `e2e/avisos.spec.ts`, con la API simulada como en la 002: registrar con un aviso de dosis, ver el texto
+- [X] T-231 Escribir la E2E mínima en `e2e/avisos.spec.ts`, con la API simulada como en la 002: registrar con un aviso de dosis, ver el texto
   informativo, «Guardar igualmente» y abrir la fuente. Añadir `POST /avisos/comprobar` a la prueba k6 de la 001 con p95 < 300 ms. (SC-805;
-  REQ-80, REQ-87)
+  REQ-80, REQ-87) **Cerrada el 2026-12-21**: el umbral se cumple en las 3 ejecuciones de GitHub Actions; en el portátil del alumno, no
+  (research, R84).
 - [ ] T-232 Recorrer el [quickstart](quickstart.md), comprobar que cada REQ tiene una prueba que lo cita, medir SC-806 en la demo y ejecutar
-  `/speckit-converge`. (Principio III; REQ-80 a REQ-88, REQ-91 a REQ-93)
+  `/speckit-converge`. (Principio III; REQ-80 a REQ-88, REQ-91 a REQ-93) **Abierta**: hecho todo menos SC-806, que mide el alumno; el
+  escenario 10 está cubierto solo por su prueba automática ([informe de cierre](informe-cierre.md)).
 - [X] T-233 **Antes de T-232**, en los avisos de la eficacia (falta y vencida), añadir como segunda fuente el fragmento del anexo III del
   RD 1311/2012 que nombra la eficacia, comprobando antes su texto literal en el corpus. Es una corrección de la fuente que ve el agricultor: el
   art. 16.1 da el plazo, pero no la nombra. Primero la especificación y las pruebas. Llegará también al asistente, que recibe las fuentes del aviso,
@@ -205,3 +207,16 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
 
 Criterios de éxito: SC-801 → T-225 (en cada PR); SC-802 → retirado; SC-803 → T-215 y T-221; SC-804 → T-226; SC-805 → T-231; SC-806 → T-232;
 SC-807 → T-230 (0,10 USD como máximo, que se suman a los de la 002).
+
+## Phase 16: Convergence
+
+Añadida por `/speckit-converge` el 2026-12-21 (T-232). Propuestas pendientes de la aprobación del alumno: no se implementan sin su permiso.
+
+- [ ] T-234 Quitar los espacios de los lados de los códigos de plaga y de cultivo al importar el listado y volver a importarlo, con la prueba
+  primero. El listado del 18/12/2026 trae tres con un espacio final: «Gramíneas anuales» (`1.2.1.1 `), «Ciperáceas anuales» y «Ciperáceas
+  plurianuales», en 1 602 usos de 106 productos. Al elegirlas de la lista, el servidor rechaza el tratamiento (422), y una plaga que contienen,
+  como «Avenas locas», da un aviso falso de plaga no autorizada. per REQ-83, REQ-91 (contradicts)
+- [ ] T-235 Decir por qué no se compara la dosis cuando la unidad de la cantidad no es la del uso (L frente a kg/ha), o quitarlo de la
+  especificación: hoy no se compara y no se dice nada. per Casos límite, REQ-84 (partial)
+- [ ] T-236 Poner entre las plagas autorizadas del formulario también las que cubre un uso más general, con la jerarquía de REQ-83: hoy
+  `plagasOrdenadas` solo compara el código exacto. per US4/AC2 (partial)

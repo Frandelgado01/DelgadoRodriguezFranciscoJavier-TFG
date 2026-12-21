@@ -7,8 +7,8 @@ importado. Las órdenes exactas se confirman al implementar.
 
 1. Entorno de la 002 en marcha, con `CUADERNO_CLAVE_ANTHROPIC` para preguntar al asistente desde un aviso (historia 2; sin ella, todo lo
    demás funciona).
-2. Volver a importar el listado del 23/11/2026 para que tenga los campos nuevos (R81), desde `backend/`:
-   `uv run --env-file ../.env python scripts/importar_productos.py <fichero.json> --fecha 2026-11-23` (R91).
+2. Importar el listado con los campos nuevos (R81), desde `backend/`. La demo usa el del 18/12/2026:
+   `uv run --env-file ../.env python scripts/importar_productos.py <fichero.json> --fecha 2026-12-18` (R91).
 3. Una cuenta de prueba con parcelas de viña y de trigo, un aplicador, un equipo y dos productos dados de alta con números de registro del
    listado, uno de ellos cancelado.
 
@@ -21,6 +21,7 @@ importado. Las órdenes exactas se confirman al implementar.
 | SC-801 con los tratamientos de referencia, con la tabla de esperado frente a obtenido | `uv run python scripts/evaluar_avisos.py`, en cada PR | No |
 | Formulario con catálogos, avisos antes de guardar, cuaderno con avisos | `frontend/tests` (Vitest) | No |
 | E2E mínima: registrar con aviso de dosis y «Guardar igualmente» | `e2e/` (Playwright), modelo simulado | No |
+| SC-805 y umbral de la constitución: `POST /avisos/comprobar` con 20 usuarios | `rendimiento/` (k6), en el flujo «Rendimiento» de GitHub Actions | No |
 
 ## Escenarios de validación manual (demo)
 
@@ -39,6 +40,22 @@ importado. Las órdenes exactas se confirman al implementar.
 10. **Listado nuevo (Supuestos)**: volver a importar el listado con otra fecha → los avisos del cuaderno dicen la fecha nueva al sincronizar.
 11. **Sin conexión (H1: 9; H4: 5)**: cortar la red, registrar eligiendo de las listas → se guarda y se dice que los avisos llegarán al enviarlo.
 12. **Lista de avisos (H1: 11)**: el cuaderno muestra cuántos avisos tiene cada tratamiento y la lista de todos.
+
+## SC-806: registrar en menos de 2 minutos
+
+En la demo, con la sesión iniciada, conexión y los datos de la explotación ya dados de alta. El cronómetro **empieza** al pulsar «Registrar un
+tratamiento» y **acaba** al volver al cuaderno con el tratamiento guardado. Crea un tratamiento en la demo.
+
+1. Fecha de hoy.
+2. Parcela de viñedo Airén de 4,2 ha, con 3,5 ha tratadas.
+3. Cultivo del listado: «Vid de vinificación».
+4. Plaga: «Mildiu de la vid».
+5. Aplicador y equipo, los de la explotación.
+6. Producto: ACTLET F (ES-01124), cantidad 2 y unidad kg.
+7. Una eficacia.
+8. «Guardar el tratamiento». Son 0,57 kg/ha, por debajo de los 2 kg/ha del uso, así que no debería salir ningún aviso.
+
+Cumple si tarda menos de 2 minutos. Se anota el tiempo de la primera vez, el dispositivo y si hubo algún tropiezo.
 
 ## Resultado esperado para cerrar la fase 7
 

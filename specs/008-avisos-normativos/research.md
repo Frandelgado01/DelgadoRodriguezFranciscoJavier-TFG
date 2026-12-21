@@ -141,6 +141,22 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
   concentran al arrancar, cuando los 20 usuarios piden a la vez, y en un tramo de 20 s. Cada petición hace 20 consultas, 11 de ellas de la sesión
   y de la validación de la 001, y las atiende un solo proceso de Python. La explicación más probable es que se forma cola en ese proceso, que
   comparte el procesador con la base, k6 y los demás programas; no se ha demostrado qué parte es del portátil.
+- **k6 en GitHub Actions (T-231, 2026-12-21): CUMPLE el umbral.** Criterio fijado por el alumno antes de medir: 3 ejecuciones del mismo commit, y
+  las 3 con un p95 menor de 300 ms y menos del 1 % de peticiones fallidas. Son todas las que se han hecho, sobre ee6034e
+  ([ejecución 50875688117](https://github.com/Frandelgado01/DelgadoRodriguezFranciscoJavier-TFG/actions/runs/50875688117), 3 intentos), con
+  20 usuarios durante 2 minutos, 1 s de pausa y un solo proceso de la API:
+
+  | Ejecución | Procesador | Peticiones | Fallidas | Mediana | p95 | Máximo |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | 1 | AMD EPYC 9V74 | 2 266 | 0 % | 35 ms | **186 ms** | 869 ms |
+  | 2 | Intel Xeon Platinum 8573C | 2 329 | 0 % | 24 ms | **43 ms** | 853 ms |
+  | 3 | Intel Xeon Platinum 8573C | 2 338 | 0 % | 22 ms | **32 ms** | 786 ms |
+
+  Servidor: `ubuntu-24.04` de GitHub, 4 CPU virtuales (2 núcleos) y 15 GiB de memoria. Diferencias con el portátil, además de la máquina: el
+  listado es ficticio, del mismo tamaño que el real, y los contenedores usan la red del servidor y no la de Compose. El resultado vale para ese
+  servidor; en el portátil del alumno el umbral sigue sin cumplirse.
+- **Excepción (decisión del alumno, 2026-12-21)**: `GET /avisos` se deja en 0,37 s, por encima de los 300 ms, y se revisará con T-67 de la 001. Con
+  20 usuarios no se ha medido.
 
 ## R85. Revisión de las condiciones con la IA (retirada el 2026-12-16)
 
@@ -270,8 +286,9 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
   - Era la última ronda de ajustes acordada: no se cambia nada más. El alumno acepta el resultado, sin cumplir el criterio, como limitación
     documentada (`spec.md`, Limitaciones conocidas).
 - **Gasto en llamadas reales** (SC-807): T-230, 1 llamada, 0,0028 USD; diagnóstico, 3 llamadas, 0,0076 USD; comprobación, primera ronda,
-  20 llamadas, 0,0501 USD; segunda ronda, 20 llamadas, 0,0170 USD. No incluye las de la prueba a mano
-  del alumno.
+  20 llamadas, 0,0501 USD; segunda ronda, 20 llamadas, 0,0170 USD; las dos preguntas a mano del alumno,
+  0,0034 USD. **Total de la 008: 46 llamadas y 0,0809 USD.** El gasto de la segunda pregunta del alumno se deduce restando a los tokens del día los
+  de las llamadas ya contadas.
 - **Motivo**: reutiliza todo el asistente de la 002; el contexto del tratamiento es lo que lo une al cuaderno.
 - **Alternativas**: un asistente aparte para los avisos (duplicaría la validación de citas).
 

@@ -361,6 +361,18 @@ Del asistente en las preguntas desde un aviso (REQ-88), aceptadas por el alumno 
 En los cuatro casos el asistente dice lo que no puede confirmar. Los avisos los calculan las reglas y no dependen de él: el aviso y su fuente se
 siguen viendo. El aviso de producto caducado no se ha probado con llamadas reales.
 
+De rendimiento, frente al umbral de la constitución (p95 < 300 ms; medidas en `research.md`, R84):
+
+- **`GET /avisos` lo supera**: 0,37 s de mediana, medido con 1.000 tratamientos y un solo usuario en el portátil del alumno. Con 20 usuarios no se
+  ha medido, y el pipeline tampoco lo comprueba. Es una excepción anotada por el alumno el 2026-12-21; se revisará junto con T-67 de la 001.
+- **`POST /avisos/comprobar` lo cumple en GitHub Actions, pero no en el portátil del alumno**: allí, con otros programas abiertos, el p95 fue de
+  0,68 a 1,99 s con 20 usuarios.
+
+De los datos del listado, sin corregir (T-234, pendiente de la decisión del alumno): tres plagas del listado del 18/12/2026, «Gramíneas anuales»,
+«Ciperáceas anuales» y «Ciperáceas plurianuales», traen un espacio al final del código (1 602 usos de 106 productos). Si se elige una de ellas, el
+tratamiento **no se registra**; y una plaga que contienen, como «Avenas locas», puede dar un aviso falso de plaga no autorizada. Mientras tanto se
+puede elegir «otra».
+
 ## Supuestos
 
 - **Depende de** la 001 (registro y dosis por hectárea, REQ-23), de la 002 (corpus, citas, asistente y la importación del
@@ -375,7 +387,7 @@ siguen viendo. El aviso de producto caducado no se ha probado con llamadas reale
 - **Base legal de respetar las condiciones de uso**: los avisos del listado citan la fila del uso. El artículo del corpus que
   obliga a respetar lo autorizado se identifica y contrasta en el plan; si no está en el corpus, se dice y no se inventa.
 - **Versión del listado y actualización**: los avisos se calculan con el listado del MAPA «Productos Autorizados para el Cuaderno
-  de Explotaciones Agrarias» del 23/11/2026, el que se usa en la demo. Se actualiza a mano: cuando el MAPA publica uno nuevo, quien
+  de Explotaciones Agrarias» del 23/11/2026, el de los tratamientos de referencia; la demo usa desde el 2026-12-18 el del 18/12/2026. Se actualiza a mano: cuando el MAPA publica uno nuevo, quien
   administra el servicio (en el TFG, el alumno) lo descarga y lo importa con el script de la 002 que amplía esta funcionalidad
   (`backend/scripts/importar_productos.py`, con la fecha del listado, que el fichero no trae). No hay descarga automática. La
   importación sustituye la anterior de una vez: si falla, se conserva la anterior. Los avisos no se guardan, así que los ya
