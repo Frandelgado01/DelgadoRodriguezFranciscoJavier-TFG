@@ -36,6 +36,19 @@ MENSAJE_SIN_EXPLICACION = (
     "qué se basa."
 )
 
+# Qué línea de la fuente demuestra cada aviso por el que se puede preguntar (REQ-88).
+_PLAZO = "el plazo para registrar la información del tratamiento"
+LO_DEMUESTRA = {
+    "falta_eficacia": _PLAZO,
+    "eficacia_vencida": _PLAZO,
+    "producto_cancelado": "la fecha de cancelación",
+    "producto_caducado": "la fecha de caducidad",
+    "cultivo_no_autorizado": "el cultivo",
+    "plaga_no_autorizada": "la plaga",
+    "dosis_superior": "la dosis máxima",
+    "intervalo_menor": "el intervalo entre aplicaciones",
+}
+
 PLAGA_OTRA = "otra, que no está en el listado"
 
 
@@ -146,21 +159,21 @@ def valores_admitidos(
 
 
 def componer(
+    tipo: str,
     mensaje: str,
     fecha: date,
     cultivos: Sequence[str],
     plaga: str | None,
     productos: Sequence[ProductoPreguntado],
     usos_totales: int,
-    *,
-    falta_la_eficacia: bool,
 ) -> str:
     """La pregunta: el aviso y los datos permitidos del tratamiento (REQ-88).
 
     Pide solo por qué sale el aviso: qué hacer ya lo dice la tarjeta (REQ-87). No nombra las
     normas, para que la respuesta no repita su número sin cita.
-    Dice que ya está guardado, para que la respuesta no proponga corregirlo; con
-    `falta_la_eficacia`, que es lo que avisa el aviso, solo se puede anotar esta (REQ-93).
+    Dice que ya está guardado, para que la respuesta no proponga corregirlo; en
+    los avisos de la eficacia, solo se puede anotar esta (REQ-93). Pide citar la línea que lo
+    demuestra.
     """
     lineas = [
         "Mi cuaderno de campo me da este aviso sobre un tratamiento:",
@@ -177,10 +190,15 @@ def componer(
         lineas.append(
             f"Solo se incluyen {MAXIMO_USOS} de los {usos_totales} usos autorizados del listado."
         )
-    salvo = ", salvo para anotar la eficacia que falta" if falta_la_eficacia else ""
+    salvo = (
+        ", salvo para anotar la eficacia que falta"
+        if tipo in ("falta_eficacia", "eficacia_vencida")
+        else ""
+    )
     lineas += [
         "El tratamiento ya está realizado y guardado, y no se puede modificar en el cuaderno"
         f"{salvo}.",
         "Explica solo por qué sale este aviso.",
+        f"Cita la línea de la fuente que lo demuestra: {LO_DEMUESTRA[tipo]}.",
     ]
     return "\n".join(lineas)

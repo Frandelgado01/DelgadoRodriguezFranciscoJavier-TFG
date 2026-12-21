@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 
 import anthropic
 import pytest
@@ -20,6 +20,7 @@ from sqlalchemy import Engine, text
 
 from cuaderno.api.consultas import obtener_cliente_claude, obtener_codificador
 from cuaderno.avisos.pregunta import (
+    LO_DEMUESTRA,
     MAXIMO_USOS,
     MENSAJE_SIN_EXPLICACION,
     ProductoPreguntado,
@@ -29,6 +30,7 @@ from cuaderno.avisos.pregunta import (
 from cuaderno.avisos.reglas import FuenteListado, UsoListado
 from cuaderno.consultas.codificador import CodificadorFalso
 from cuaderno.consultas.generar import INSTRUCCION
+from cuaderno.esquemas.aviso import TipoPreguntable
 from cuaderno.main import api
 from cuaderno.servicios.productos_autorizados import importar, leer_listado
 from tests.conftest import PLAGA_POLILLA_RACIMO
@@ -226,6 +228,28 @@ def test_req88_la_pregunta_dice_que_esta_guardado_y_pide_solo_ese_aviso(entorno:
     assert "1049/2022" not in pregunta and "Listado del MAPA" not in pregunta
     assert "qué puedo hacer" not in pregunta
     assert "eficacia" not in pregunta
+
+
+def test_req88_pide_citar_la_linea_que_demuestra_el_aviso(entorno: Entorno) -> None:
+    """REQ-88: la dosis máxima está en la fuente que se envía."""
+    assert entorno.preguntar(entorno.con_dosis_alta()).status_code == 200
+    resultados, pregunta = entorno.enviado()
+    assert pregunta.count("Cita la línea de la fuente que lo demuestra: la dosis máxima.") == 1
+    assert "Dosis máxima: 2 Kg/ha" in [p["text"] for p in resultados[0]["content"]]
+
+
+def test_req88_cada_tipo_por_el_que_se_pregunta_tiene_su_linea() -> None:
+    """REQ-88: ni falta ninguno ni sobra; la eficacia, el plazo."""
+    assert set(LO_DEMUESTRA) == set(get_args(TipoPreguntable))
+    assert {t: LO_DEMUESTRA[t] for t in ("cultivo_no_autorizado", "plaga_no_autorizada")} == {
+        "cultivo_no_autorizado": "el cultivo",
+        "plaga_no_autorizada": "la plaga",
+    }
+    assert LO_DEMUESTRA["intervalo_menor"] == "el intervalo entre aplicaciones"
+    assert LO_DEMUESTRA["producto_cancelado"] == "la fecha de cancelación"
+    assert LO_DEMUESTRA["producto_caducado"] == "la fecha de caducidad"
+    assert LO_DEMUESTRA["falta_eficacia"] == LO_DEMUESTRA["eficacia_vencida"]
+    assert "plazo" in LO_DEMUESTRA["falta_eficacia"]
 
 
 @pytest.mark.parametrize(

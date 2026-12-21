@@ -449,13 +449,13 @@ def para_preguntar(
     fragmentos = [*pregunta.fragmentos_de_usos(usos), *_fragmentos_de_normas(s, aviso.fuentes)]
     productos = _productos(datos, aviso.numero_registro, s)
     texto = pregunta.componer(
+        aviso.tipo,
         aviso.mensaje,
         datos.fecha,
         sorted(set(cultivos)),
         None if plaga is None else plaga.nombre,
         productos,
         usos_totales=len(usos),
-        falta_la_eficacia=aviso.tipo in ("falta_eficacia", "eficacia_vencida"),
     )
     normas = [pregunta.norma_listado(aviso.fecha_listado)] if aviso.fecha_listado else []
     admitidos = pregunta.valores_admitidos(
