@@ -150,7 +150,7 @@ def atender(
     reloj: RelojAPI,
     codificador: Codificador | None,
     cliente: ClienteClaude | None,
-    contexto: Contexto = Contexto(),  # noqa: B008  (inmutable)
+    contexto: Contexto | None = None,
 ) -> Any:
     """Responde como POST /consultas: la respuesta validada, 429 con el límite o 503 (REQ-36,
     REQ-37). También lo usan las preguntas desde un aviso de la 008 (REQ-88)."""

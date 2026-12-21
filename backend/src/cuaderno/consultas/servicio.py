@@ -5,9 +5,9 @@
    y lanza `NoDisponible` (REQ-37).
 3. Suma los tokens al consumo y valida la respuesta (R25).
 
-Una pregunta desde un aviso de la 008 (R86) trae además sus propias fuentes: van primero entre los
-resultados de búsqueda, citables como los demás, y sus «normas» (el listado del MAPA) dan la fecha y
-el organismo de sus citas.
+Una pregunta desde un aviso de la 008 (R86) trae sus propias fuentes y no se busca en el corpus: son
+las únicas que recibe el modelo, y sus «normas» (el listado del MAPA) dan la fecha y el organismo de
+sus citas.
 
 No guarda ni registra la pregunta ni la respuesta (REQ-35); de una pregunta desde un aviso que se
 queda sin respuesta registra solo el motivo (REQ-88 de la 008). No toca las tablas del cuaderno
@@ -40,7 +40,7 @@ _ORDEN_AMBITO = case(
 
 @dataclass(frozen=True)
 class Contexto:
-    """Fuentes que se añaden a las de la búsqueda (preguntas desde un aviso de la 008)."""
+    """Las fuentes de una pregunta desde un aviso de la 008, en vez de las de la búsqueda."""
 
     fragmentos: Sequence[Resultado] = ()
     normas: Sequence[Norma] = ()
@@ -94,8 +94,10 @@ def _redactar(
     pregunta: str,
     codificador: Codificador | None,
     cliente: ClienteClaude | None,
-    contexto: Contexto,
+    contexto: Contexto | None,
 ) -> tuple[list[Resultado], Generacion]:
+    if contexto is not None and cliente is not None:
+        return list(contexto.fragmentos), generar(cliente, pregunta, contexto.fragmentos)
     if codificador is None or cliente is None:
         raise NoDisponible("Falta el modelo de búsqueda o la clave de la API")
     try:
@@ -103,8 +105,6 @@ def _redactar(
     except Exception as error:  # cualquier fallo de la búsqueda se informa igual (REQ-37)
         s.rollback()
         raise NoDisponible(type(error).__name__) from error
-    propios = {f.fragmento_id for f in contexto.fragmentos}
-    fragmentos = [*contexto.fragmentos, *(f for f in fragmentos if f.fragmento_id not in propios)]
     return fragmentos, generar(cliente, pregunta, fragmentos)
 
 
@@ -115,7 +115,7 @@ def responder(
     ahora: datetime,
     codificador: Codificador | None,
     cliente: ClienteClaude | None,
-    contexto: Contexto = Contexto(),  # noqa: B008  (inmutable)
+    contexto: Contexto | None = None,
 ) -> Consulta:
     dia = limite.reservar(s, usuario_id, ahora)
     try:
@@ -124,15 +124,23 @@ def responder(
         limite.devolver(s, usuario_id, dia)
         raise
     limite.anotar_tokens(s, usuario_id, dia, generacion.tokens_entrada, generacion.tokens_salida)
-    respuesta = validar(generacion.bloques, fragmentos, contexto.admitidos)
-    if contexto.sin_respuesta and respuesta.estado in ("sin_respaldo", "fuera_de_ambito"):
+    respuesta = validar(generacion.bloques, fragmentos, contexto.admitidos if contexto else ())
+    if (
+        contexto
+        and contexto.sin_respuesta
+        and respuesta.estado in ("sin_respaldo", "fuera_de_ambito")
+    ):
         registro.info("Pregunta desde un aviso sin respuesta: %s", respuesta.motivo)
         respuesta = replace(respuesta, bloques=(Bloque(contexto.sin_respuesta),))
     todas = normas(s)
-    por_id = {n.id: n for n in [*todas, *contexto.normas]}
+    propias = list(contexto.normas) if contexto else []
+    por_id = {n.id: n for n in [*todas, *propias]}
     citadas = {c.fragmento.norma_id for c in respuesta.citas}
-    # Sin ninguna cita de la normativa, la fuente es todo el corpus en que se ha buscado.
-    fuentes = [n for n in todas if n.id in citadas] or todas
-    aparte = [n for n in contexto.normas if not citadas or n.id in citadas]
+    # Sin ninguna cita de la normativa, la fuente es la que ha recibido el modelo: todo el corpus en
+    # que se ha buscado o las normas del aviso.
+    enviadas = {f.norma_id for f in fragmentos}
+    consultadas = todas if contexto is None else [n for n in todas if n.id in enviadas]
+    fuentes = [n for n in todas if n.id in citadas] or consultadas
+    aparte = [n for n in propias if not citadas or n.id in citadas]
     restantes = limite.MAXIMO - limite.usadas(s, usuario_id, dia)
     return Consulta(respuesta, por_id, aviso(fuentes, aparte), max(restantes, 0))

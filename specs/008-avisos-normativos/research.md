@@ -102,8 +102,8 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
 
 ## R86. Preguntar al asistente desde un aviso
 
-- **Decisión**: `POST /api/avisos/pregunta` con el tratamiento y el aviso. La API compone la pregunta (por qué sale el aviso) con los datos permitidos (REQ-88), recupera fragmentos del corpus como en la 002 y añade la **fila del uso** y el **fragmento del
-  RLG 7** como bloques citables más. La respuesta pasa por las mismas comprobaciones de la 002 (R25): sin cita, no se muestra. No se guarda.
+- **Decisión**: `POST /api/avisos/pregunta` con el tratamiento y el aviso. La API compone la pregunta (por qué sale el aviso) con los datos permitidos (REQ-88) y envía como bloques citables solo las
+  **fuentes del aviso**: la **fila del uso** y el **fragmento del RLG 7** (hasta el 2026-12-21, además, los 20 fragmentos de la búsqueda de la 002). La respuesta pasa por las mismas comprobaciones de la 002 (R25): sin cita, no se muestra. No se guarda.
 - **Detalle** (2026-12-20, al implementar):
   - El aviso se identifica por su tipo, su parcela y el **número de registro** del producto: un tratamiento con dos productos puede tener dos
     avisos del mismo tipo. Se vuelve a calcular en el servidor; si ya no existe, 404.
@@ -176,6 +176,9 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
   - «kg por hectárea» vale como «kg/ha», con la misma cifra exacta. Un recuento («dos cultivos») sigue descartando.
   - La fuente del producto que se envía lleva la fecha de cancelación o la de caducidad, la que cause el aviso; antes solo iba el estado, que
     no demuestra el motivo.
+  - Se envían **solo las fuentes del aviso**, sin búsqueda en el corpus: las respuestas citaban fragmentos ajenos (anexo III). Lo que se reutiliza
+    de la 002 es la redacción con citas, la validación y el límite, y el corpus del que sale la norma. No hace falta el codificador, así que se puede
+    preguntar mientras se carga. El texto informativo nombra solo las normas enviadas.
 - **Gasto en llamadas reales** (SC-807): T-230, 1 llamada, 0,0028 USD; diagnóstico, 3 llamadas, 0,0076 USD; comprobación, 20 llamadas, 0,0501 USD. No incluye las de la prueba a mano
   del alumno.
 - **Motivo**: reutiliza todo el asistente de la 002; el contexto del tratamiento es lo que lo une al cuaderno.

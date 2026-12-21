@@ -18,7 +18,14 @@ export function instante(iso: string): string {
   return `${DIA.format(fecha)} a las ${HORA.format(fecha)}`;
 }
 
-export function VerRespuesta({ respuesta }: { respuesta: Respuesta }) {
+/** `resto`: dónde no está lo que falta, si solo responde a una parte. */
+export function VerRespuesta({
+  respuesta,
+  resto = "la normativa incluida",
+}: {
+  respuesta: Respuesta;
+  resto?: string;
+}) {
   const [abierta, setAbierta] = useState<number | null>(null);
   const citaAbierta = abierta === null ? undefined : respuesta.citas[abierta];
   return (
@@ -26,7 +33,7 @@ export function VerRespuesta({ respuesta }: { respuesta: Respuesta }) {
       <h2>Respuesta</h2>
       {respuesta.estado === "parcial" && (
         <p>
-          <strong>Responde solo a una parte de tu pregunta:</strong> el resto no está en la normativa incluida.
+          <strong>Responde solo a una parte de tu pregunta:</strong> el resto no está en {resto}.
         </p>
       )}
       <p>

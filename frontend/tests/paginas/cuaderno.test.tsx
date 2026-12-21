@@ -682,11 +682,20 @@ describe("preguntar al asistente desde un aviso (REQ-88; historia 2, escenarios 
     responder = () => new Promise<Response>((r) => (contestar = r));
     const { tarjeta: aviso } = await tarjeta();
     await userEvent.click(aviso.getByRole("button", { name: "Preguntar al asistente" }));
-    expect((await aviso.findByRole("status")).textContent).toMatch(/Buscando en la normativa/);
+    expect((await aviso.findByRole("status")).textContent).toBe("Redactando la respuesta…");
     expect((aviso.getByRole("button", { name: "Preguntar al asistente" }) as HTMLButtonElement).disabled).toBe(true);
     contestar(json(200, RESPUESTA));
     await aviso.findByRole("region", { name: "Respuesta" });
     expect(enviados).toHaveLength(1);
+  });
+
+  it("REQ-88: si solo responde a una parte, no dice que el resto no está en la normativa", async () => {
+    responder = () => json(200, { ...RESPUESTA, estado: "parcial" });
+    const { tarjeta: aviso } = await tarjeta();
+    await userEvent.click(aviso.getByRole("button", { name: "Preguntar al asistente" }));
+    const respuesta = await aviso.findByRole("region", { name: "Respuesta" });
+    expect(respuesta.textContent).toContain("el resto no está en las fuentes de este aviso");
+    expect(respuesta.textContent).not.toContain("normativa incluida");
   });
 
   it.each([

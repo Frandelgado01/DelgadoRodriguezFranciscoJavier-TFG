@@ -576,7 +576,7 @@ export interface paths {
         put?: never;
         /**
          * Preguntar al asistente por un aviso (REQ-88; R86)
-         * @description Responde como POST /consultas de la 002 y cuenta para el mismo límite. Solo salen del servidor el producto, el cultivo, la plaga, la fecha, la dosis, el aviso y sus fuentes, sin el condicionamiento de los usos.
+         * @description Responde como POST /consultas de la 002 y cuenta para el mismo límite. Solo salen del servidor el producto, el cultivo, la plaga, la fecha, la dosis, el aviso y sus fuentes, sin el condicionamiento de los usos. No busca en el corpus: el asistente solo recibe las fuentes de ese aviso.
          */
         post: operations["preguntar_por_un_aviso_avisos_pregunta_post"];
         delete?: never;

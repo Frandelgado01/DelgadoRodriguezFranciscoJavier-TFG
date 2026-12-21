@@ -153,22 +153,27 @@ def test_req88_h2_3_responde_citando_la_fila_del_uso(entorno: Entorno) -> None:
     assert datos["restantes"] == 19
 
 
-def test_req88_la_peticion_lleva_el_uso_y_el_rlg7_como_bloques_citables(entorno: Entorno) -> None:
-    """REQ-88 (R86): las fuentes del aviso van primero, citables y sin repetirse."""
+def test_req88_la_peticion_lleva_solo_las_fuentes_del_aviso(entorno: Entorno) -> None:
+    """REQ-88 (R86): el uso y el RLG 7, citables, sin nada más del corpus."""
     entorno.preguntar(entorno.con_dosis_alta())
     resultados, _ = entorno.enviado()
-    assert [r["title"] for r in resultados[:2]] == [USO, RLG7]
+    assert [r["title"] for r in resultados] == [USO, RLG7]
     assert all(r["citations"] == {"enabled": True} for r in resultados)
-    assert [r["title"] for r in resultados].count(RLG7) == 1
 
 
-def cita_el_uso_y_el_articulo_16(peticion: dict[str, Any]) -> Any:
+def test_req88_no_hace_falta_el_modelo_de_busqueda(entorno: Entorno) -> None:
+    """REQ-88 (R86): sin búsqueda, se puede preguntar aunque no esté cargado; la 002, no."""
+    api.dependency_overrides[obtener_codificador] = lambda: None
+    assert entorno.preguntar(entorno.con_dosis_alta()).status_code == 200
+    assert entorno.cliente.post("/api/consultas", json={"pregunta": "¿Y?"}).status_code == 503
+
+
+def cita_el_uso_y_el_rlg7(peticion: dict[str, Any]) -> Any:
     textos = {
         b["title"]: [p["text"] for p in b["content"]]
         for b in peticion["messages"][0]["content"]
         if b["type"] == "search_result"
     }
-    articulo = "RD 1311/2012, artículo 16, apartado 1"
     return _mensaje(
         [
             {"type": "text", "text": "ESTADO: RESPONDIDA\n"},
@@ -179,8 +184,8 @@ def cita_el_uso_y_el_articulo_16(peticion: dict[str, Any]) -> Any:
             },
             {
                 "type": "text",
-                "text": " y el registro",
-                "citations": [_cita(peticion, articulo, textos[articulo][0])],
+                "text": " y la autorización",
+                "citations": [_cita(peticion, RLG7, textos[RLG7][0])],
             },
         ]
     )
@@ -188,7 +193,7 @@ def cita_el_uso_y_el_articulo_16(peticion: dict[str, Any]) -> Any:
 
 @pytest.mark.parametrize(
     "respuesta",
-    [cita_el_uso_y_el_articulo_16, explica_la_dosis, _fijo("ESTADO: SIN_RESPALDO")],
+    [cita_el_uso_y_el_rlg7, explica_la_dosis, _fijo("ESTADO: SIN_RESPALDO")],
     ids=["las_dos", "solo_listado", "sin_citas"],
 )
 def test_req88_la_fecha_del_listado_va_aparte_de_la_de_la_normativa(
@@ -199,7 +204,7 @@ def test_req88_la_fecha_del_listado_va_aparte_de_la_de_la_normativa(
     aviso = entorno.preguntar(entorno.con_dosis_alta()).json()["aviso"]
     assert aviso.endswith(
         "Fuente de los textos: Agencia Estatal Boletín Oficial del Estado (actualizados el "
-        "19/12/2025). Listado del MAPA: Ministerio de Agricultura, Pesca y Alimentación, "
+        "01/01/2023). Listado del MAPA: Ministerio de Agricultura, Pesca y Alimentación, "
         "del 23/11/2026."
     )
 
@@ -253,8 +258,7 @@ def test_req88_el_aviso_de_la_eficacia_lleva_el_articulo_16(entorno: Entorno) ->
     respuesta = entorno.preguntar(entorno.guardar(eficacia=None), "falta_eficacia")
     assert respuesta.status_code == 200, respuesta.text
     resultados, pregunta = entorno.enviado()
-    assert resultados[0]["title"] == "RD 1311/2012, artículo 16, apartado 1"
-    assert not any("Listado del MAPA" in r["title"] for r in resultados)
+    assert [r["title"] for r in resultados] == ["RD 1311/2012, artículo 16, apartado 1"]
     assert "NORDOX" in pregunta or "ES-00123" in pregunta
 
 

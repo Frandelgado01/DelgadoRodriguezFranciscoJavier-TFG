@@ -5,7 +5,7 @@
 // y no se guarda. Sin conexión, con el límite o si falla, se explica y el aviso se sigue viendo.
 import { useState } from "react";
 import { llamar, type Esquemas } from "../../api/cliente";
-import { BUSCANDO, instante, VerRespuesta } from "../../componentes/Respuesta";
+import { instante, VerRespuesta } from "../../componentes/Respuesta";
 
 const SIN_CONEXION = "Las preguntas al asistente necesitan conexión. Inténtalo cuando tengas cobertura.";
 const ERROR_GENERICO = "Ahora mismo no se puede preparar la respuesta. Inténtalo de nuevo dentro de un rato.";
@@ -47,9 +47,9 @@ export function PreguntarAviso({ tratamientoId, aviso }: { tratamientoId: string
       <p>
         <small>{QUE_SE_ENVIA}</small>
       </p>
-      {esperando && <p role="status">{BUSCANDO}</p>}
+      {esperando && <p role="status">Redactando la respuesta…</p>}
       {error && <p role="alert">{error}</p>}
-      {respuesta !== null && <VerRespuesta respuesta={respuesta} />}
+      {respuesta !== null && <VerRespuesta respuesta={respuesta} resto="las fuentes de este aviso" />}
     </div>
   );
 }
