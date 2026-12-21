@@ -3,7 +3,8 @@
 **Rama**: `006-registro-lenguaje-natural` | **Fecha**: 2026-12-17 | **Spec**: [spec.md](spec.md) (aprobada por el alumno el
 2026-12-17)
 
-**Estado**: aprobado por el alumno (2026-12-17, «Sí, lo apruebo»); pendiente del visto bueno del tutor junto con la spec
+**Estado**: aprobado por el alumno (2026-12-17, «Sí, lo apruebo»); el tutor da paso a empezar (comunicado por el alumno el
+2026-12-21); tareas en [tasks.md](tasks.md), pendientes de la aprobación del alumno
 
 **Entrada**: spec de la 006; planes de la 001 (formulario, sesión, PWA sin conexión), de la 002 (cliente de Claude, límite y consumo)
 y de la 008 (catálogos del listado y avisos al guardar); constitución v3.0.0.
@@ -43,7 +44,8 @@ evaluación reproducida), Playwright (un recorrido con la API simulada) y una pa
 | VII. Simplicidad | Sin tablas nuevas; un formulario; reglas de emparejamiento exactas, sin búsquedas aproximadas | ✅ | ✅ |
 | Restricciones técnicas | Haiku; sin dependencias nuevas | ✅ | ✅ |
 
-**Resultado**: se supera la puerta de diseño. Para la de implementación falta el visto bueno del tutor a la spec y a este plan.
+**Resultado**: se supera la puerta de diseño. El tutor ha dado paso a empezar (2026-12-21); para implementar falta que el alumno
+apruebe las tareas.
 
 ## Estructura del proyecto
 
@@ -88,7 +90,7 @@ quedan como base de «Próximos pasos».
 
 ## Pendientes
 
-1. Visto bueno del tutor a la spec y a este plan.
+1. Aprobación por el alumno de las tareas y de sus precisiones ([tasks.md](tasks.md)).
 2. Revisión por el alumno de las frases de referencia (R68).
 3. Permiso del alumno para la pasada real de la evaluación (R68, SC-605).
 

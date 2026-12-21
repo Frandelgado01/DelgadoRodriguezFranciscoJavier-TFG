@@ -4,7 +4,7 @@
 
 **Creada**: 2026-12-17
 
-**Estado**: Aprobada por el alumno (2026-12-17, «Sí, la apruebo»); pendiente del visto bueno del tutor junto con el plan
+**Estado**: Aprobada por el alumno (2026-12-17, «Sí, la apruebo»); el tutor da paso a empezar (comunicado por el alumno el 2026-12-21)
 
 **Entrada**: constitución v3.0.0, principio IV (enmienda aprobada por el tutor el 2026-12-16): «el registro en lenguaje natural es
 mínimo: el agricultor escribe el tratamiento (puede usar el dictado del teclado del móvil), la IA rellena un borrador con los avisos
