@@ -217,7 +217,8 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
   - La 2, la 4 y la 5 toman el estado «Vigente», que es del producto, por el del listado o la ficha.
   - Lo que falta en las 4 que no explican: el art. 16.1 no nombra la eficacia (está en el anexo III, que no es fuente del aviso); el listado da el
     intervalo de AMPEXIO como «8», sin unidad; y nada dice que «Vid» no quede cubierta por «Vid de mesa» ni «Vid de vinificación».
-  - Era la última ronda de ajustes acordada: no se cambia nada más.
+  - Era la última ronda de ajustes acordada: no se cambia nada más. El alumno acepta el resultado, sin cumplir el criterio, como limitación
+    documentada (`spec.md`, Limitaciones conocidas).
 - **Gasto en llamadas reales** (SC-807): T-230, 1 llamada, 0,0028 USD; diagnóstico, 3 llamadas, 0,0076 USD; comprobación, primera ronda,
   20 llamadas, 0,0501 USD; segunda ronda, 20 llamadas, 0,0170 USD. No incluye las de la prueba a mano
   del alumno.

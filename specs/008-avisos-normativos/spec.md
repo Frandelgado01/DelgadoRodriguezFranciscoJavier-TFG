@@ -345,6 +345,21 @@ de REQ-92.
 - **SC-807**: la evaluación y la demo de esta funcionalidad caben, junto con las de la 002, en el límite de gasto de la
   constitución.
 
+## Limitaciones conocidas
+
+Del asistente en las preguntas desde un aviso (REQ-88), aceptadas por el alumno el 2026-12-21. En la última comprobación, con 20 llamadas reales,
+16 respuestas explicaron el motivo con una cita que lo apoya; el criterio, 18, **no se cumplió** (detalle en `research.md`, R86). Las otras cuatro:
+
+| Aviso | Limitación | Causa |
+| --- | --- | --- |
+| Falta la eficacia | Cita el plazo, pero no lo une a la eficacia | La fuente del aviso, el art. 16.1 del RD 1311/2012, no nombra la eficacia: está en el anexo III (T-233) |
+| Eficacia vencida | La misma | La misma |
+| Intervalo menor (una de dos) | Cita el intervalo, pero no lo relaciona con las fechas | El listado da el intervalo de ese producto como «8», sin unidad |
+| Cultivo no autorizado (una de tres) | Cita los cultivos autorizados, pero no confirma la causa | Ninguna fuente dice que «Vid» no quede cubierta por «Vid de mesa» ni «Vid de vinificación»: es la jerarquía de códigos (R82) |
+
+En los cuatro casos el asistente dice lo que no puede confirmar. Los avisos los calculan las reglas y no dependen de él: el aviso y su fuente se
+siguen viendo. El aviso de producto caducado no se ha probado con llamadas reales.
+
 ## Supuestos
 
 - **Depende de** la 001 (registro y dosis por hectárea, REQ-23), de la 002 (corpus, citas, asistente y la importación del

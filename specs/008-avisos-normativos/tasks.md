@@ -11,7 +11,7 @@ comentarios del tutor), [plan.md](plan.md), [research.md](research.md) (R80–R9
 > Aprobadas por el alumno el 2026-12-01 y recortadas el 2026-12-16 con los comentarios del tutor (visto bueno a la spec y al plan; enmienda del
 > principio IV aplicada como v3.0.0). Antes de implementar, el alumno aprueba estos cambios (principio II).
 
-**Numeración**: de T-200 a T-232, para que cada `T-xx` sea único en el proyecto (la 001 llega a T-85 y la 002 a T-143). Se renumeró el
+**Numeración**: de T-200 a T-233, para que cada `T-xx` sea único en el proyecto (la 001 llega a T-85 y la 002 a T-143). Se renumeró el
 2026-12-16 al recortar, antes de implementar ninguna: las de la revisión con IA de las condiciones de texto libre (historia 3) y la medición de
 SC-802 se quitan, y la evaluación pasa a H13. La lista anterior (T-200 a T-236) está en el historial de git.
 
@@ -26,7 +26,7 @@ se usa el cliente falso de la 002. La única llamada real (T-230) se hace con pe
 | H12 Listado y catálogos en el registro | T-200 a T-210 (11) | Registrar eligiendo cultivo y plaga de las listas, también sin conexión; un producto dado de alta con un número del listado sale enlazado |
 | H13 Avisos con reglas | T-211 a T-225 (15) | Escenarios 1 a 3 y 5 a 12 de la [guía](quickstart.md): avisos antes de guardar, «Guardar igualmente», fuente literal con la fecha del listado, aviso informativo, completar la eficacia y lista de avisos; SC-801 al 100 % en el CI con su tabla |
 | H14 Preguntar al asistente | T-226 a T-230 (5) | Preguntar al asistente desde un aviso (escenario 4) |
-| H15 Cierre | T-231 y T-232 (2) | Informe con SC-801 y SC-803 a SC-807 y gasto dentro del límite |
+| H15 Cierre | T-231 a T-233 (3) | Informe con SC-801 y SC-803 a SC-807 y gasto dentro del límite |
 
 Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la normativa (plan, Riesgos).
 
@@ -168,6 +168,10 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
   REQ-80, REQ-87)
 - [ ] T-232 Recorrer el [quickstart](quickstart.md), comprobar que cada REQ tiene una prueba que lo cita, medir SC-806 en la demo y ejecutar
   `/speckit-converge`. (Principio III; REQ-80 a REQ-88, REQ-91 a REQ-93)
+- [ ] T-233 **Antes de T-232**, en los avisos de la eficacia (falta y vencida), añadir como segunda fuente el fragmento del anexo III del
+  RD 1311/2012 que nombra la eficacia, comprobando antes su texto literal en el corpus. Es una corrección de la fuente que ve el agricultor: el
+  art. 16.1 da el plazo, pero no la nombra. Primero la especificación y las pruebas. Llegará también al asistente, que recibe las fuentes del aviso,
+  pero **su efecto en las respuestas no se ha medido**. (REQ-81, REQ-87)
 
 ---
 
@@ -185,7 +189,7 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
 | Requisito | Pruebas (antes) | Implementación | Validación |
 | --- | --- | --- | --- |
 | REQ-80 | T-215, T-219, T-221 | T-216, T-220, T-222 | T-231, T-232 |
-| REQ-81 | T-211, T-213 | T-212, T-214 | T-225 |
+| REQ-81 | T-211, T-213, T-233 | T-212, T-214, T-233 | T-225 |
 | REQ-82 | T-201, T-213 | T-202, T-214 | T-225 |
 | REQ-83 | T-201, T-203, T-213 | T-202, T-204, T-214 | T-225 |
 | REQ-84 | T-201, T-213 | T-202, T-214 | T-225, T-231 |
