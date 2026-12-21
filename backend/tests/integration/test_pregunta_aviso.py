@@ -210,7 +210,7 @@ def test_req88_la_pregunta_dice_que_esta_guardado_y_pide_solo_ese_aviso(entorno:
     _, pregunta = entorno.enviado()
     assert "ya está realizado y guardado, y no se puede modificar en el cuaderno." in pregunta
     assert "Explica solo por qué sale este aviso" in pregunta
-    assert f"sus fuentes: «{USO}» y «{RLG7}»" in pregunta
+    assert "1049/2022" not in pregunta and "Listado del MAPA" not in pregunta
     assert "qué puedo hacer" not in pregunta
     assert "eficacia" not in pregunta
 
@@ -473,6 +473,10 @@ def con_texto_sin_cita(texto: str) -> Callable[[dict[str, Any]], Any]:
     [
         ("El 15/03/2026 anotaste 2,86 kg/ha de NORDOX 75 WG (nº ES-00123).", "respondida"),
         ("Tu dosis supera los 2 kg/ha.", "respondida"),
+        ("Lo pide el RD 1049/2022.", "respondida"),
+        ("Lo pide el RD 1311/2012.", "sin_respaldo"),
+        ("Lo pide el Reglamento (CE) 1107/2009.", "sin_respaldo"),
+        ("Lo pide el artículo 55 del RD 1049/2022.", "sin_respaldo"),
         ("Tu dosis supera los 3 kg/ha.", "sin_respaldo"),
         ("Has echado casi el doble.", "sin_respaldo"),
         ("Espera 10 días.", "sin_respaldo"),
@@ -514,6 +518,7 @@ def test_req88_los_valores_admitidos_salen_del_aviso_y_del_tratamiento() -> None
         "de este. El intervalo mínimo autorizado entre aplicaciones es de 7 días.",
         date(2026, 3, 4),
         [ProductoPreguntado("ABC 5 días", "24826", "1,5 kg/ha")],
+        ["RD 1049/2022", "Listado del MAPA"],
     )
     assert set(valores) == {
         "01/03/2026",
@@ -525,6 +530,7 @@ def test_req88_los_valores_admitidos_salen_del_aviso_y_del_tratamiento() -> None
         "nº 24826",
         "número 24826",
         "número de registro 24826",
+        "1049/2022",
     }
 
 

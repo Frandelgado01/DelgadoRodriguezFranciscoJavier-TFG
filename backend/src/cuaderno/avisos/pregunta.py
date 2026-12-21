@@ -103,14 +103,6 @@ def fragmentos_de_usos(fuentes: Sequence[FuenteListado]) -> list[Resultado]:
     return resultado
 
 
-def _con_sus_fuentes(fuentes: Sequence[str]) -> str:
-    nombres = [f"«{f}»" for f in dict.fromkeys(fuentes)]
-    if not nombres:
-        return ""
-    lista = nombres[0] if len(nombres) == 1 else ", ".join(nombres[:-1]) + " y " + nombres[-1]
-    return f", apoyándote en sus fuentes: {lista}"
-
-
 @dataclass(frozen=True)
 class ProductoPreguntado:
     nombre: str
@@ -125,11 +117,12 @@ _VALOR_DEL_MENSAJE = re.compile(
 
 
 def valores_admitidos(
-    mensaje: str, fecha: date, productos: Sequence[ProductoPreguntado]
+    mensaje: str, fecha: date, productos: Sequence[ProductoPreguntado], normas: Sequence[str]
 ) -> list[str]:
     """Los valores que ha calculado el servidor, que la respuesta puede dar sin cita (REQ-88).
 
-    Son los del tratamiento y los del mensaje del aviso, sin los nombres entre comillas.
+    Son los del tratamiento, los del mensaje del aviso, sin los nombres entre comillas, y el número
+    de las `normas` que son su fuente («1049/2022» de «RD 1049/2022»).
     """
     valores = _VALOR_DEL_MENSAJE.findall(re.sub("«[^»]*»", "", mensaje))
     valores.append(f"{fecha:%d/%m/%Y}")
@@ -138,6 +131,8 @@ def valores_admitidos(
         valores += [p.dosis, f"nº {numero}", f"número {numero}", f"número de registro {numero}"]
         # Un número suelto podría pasar por cualquier otra cantidad.
         valores += [v for v in (numero, p.nombre) if any(c.isalpha() for c in v)]
+    for norma in normas:
+        valores += re.findall(r"\d+/\d{4}", norma)
     return list(dict.fromkeys(valores))
 
 
@@ -148,13 +143,13 @@ def componer(
     plaga: str | None,
     productos: Sequence[ProductoPreguntado],
     usos_totales: int,
-    fuentes: Sequence[str],
     *,
     falta_la_eficacia: bool,
 ) -> str:
     """La pregunta: el aviso y los datos permitidos del tratamiento (REQ-88).
 
-    Pide solo por qué sale el aviso, con sus `fuentes`: qué hacer ya lo dice la tarjeta (REQ-87).
+    Pide solo por qué sale el aviso: qué hacer ya lo dice la tarjeta (REQ-87). No nombra las
+    normas, para que la respuesta no repita su número sin cita.
     Dice que ya está guardado, para que la respuesta no proponga corregirlo; con
     `falta_la_eficacia`, que es lo que avisa el aviso, solo se puede anotar esta (REQ-93).
     """
@@ -177,6 +172,6 @@ def componer(
     lineas += [
         "El tratamiento ya está realizado y guardado, y no se puede modificar en el cuaderno"
         f"{salvo}.",
-        "Explica solo por qué sale este aviso" + _con_sus_fuentes(fuentes) + ".",
+        "Explica solo por qué sale este aviso.",
     ]
     return "\n".join(lineas)

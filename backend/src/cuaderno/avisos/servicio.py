@@ -23,7 +23,6 @@ from sqlmodel import Session, col, func, select
 from cuaderno import modelos
 from cuaderno.avisos import pregunta, reglas
 from cuaderno.consultas.buscar import Resultado
-from cuaderno.consultas.generar import titulo
 from cuaderno.consultas.servicio import Contexto
 from cuaderno.dominio.dosis import calcular_dosis
 from cuaderno.esquemas.aviso import (
@@ -456,11 +455,12 @@ def para_preguntar(
         None if plaga is None else plaga.nombre,
         productos,
         usos_totales=len(usos),
-        fuentes=[titulo(f) for f in fragmentos],
         falta_la_eficacia=aviso.tipo in ("falta_eficacia", "eficacia_vencida"),
     )
     normas = [pregunta.norma_listado(aviso.fecha_listado)] if aviso.fecha_listado else []
-    admitidos = pregunta.valores_admitidos(aviso.mensaje, datos.fecha, productos)
+    admitidos = pregunta.valores_admitidos(
+        aviso.mensaje, datos.fecha, productos, [f.titulo_corto for f in fragmentos]
+    )
     return AvisoPreguntado(
         texto, Contexto(fragmentos, normas, admitidos, pregunta.MENSAJE_SIN_EXPLICACION)
     )

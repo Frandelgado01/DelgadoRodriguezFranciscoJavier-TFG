@@ -170,6 +170,9 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
   - La fuente del producto cancelado que se envía no lleva la fecha de cancelación, y la 18 y la 19 lo dicen.
   - Varias respuestas terminan diciendo que no saben qué hacer con el tratamiento guardado, aunque ya no se les pregunta.
   - No demuestra la causa del fallo de la prueba a mano: aquella pregunta era otra y no quedó registrado su motivo.
+- **Segunda ronda de cambios** (2026-12-21, aprobados por el alumno tras los fallos de la comprobación):
+  - La pregunta ya no nombra las normas, y entre los valores admitidos están los números de las que son fuente del aviso («1049/2022»); los de
+    otras normas y los de artículos siguen descartando.
 - **Gasto en llamadas reales** (SC-807): T-230, 1 llamada, 0,0028 USD; diagnóstico, 3 llamadas, 0,0076 USD; comprobación, 20 llamadas, 0,0501 USD. No incluye las de la prueba a mano
   del alumno.
 - **Motivo**: reutiliza todo el asistente de la 002; el contexto del tratamiento es lo que lo une al cuaderno.
