@@ -56,6 +56,9 @@ No se han hecho más.
 
 Servidor: `ubuntu-24.04`, 4 CPU virtuales (2 núcleos) y 15 GiB de memoria. Usa un listado ficticio del mismo tamaño que el real.
 
+Con los cambios de T-234 a T-236, el flujo se ejecutó una vez más al subir 9454e9a (Intel Xeon 6975P-C, 4 CPU): 2 338 peticiones, 0 %
+fallidas, mediana de 20 ms y p95 de 30 ms. Es la comprobación automática de ese commit, no una cuarta ejecución del criterio.
+
 **En el portátil del alumno no lo cumple** (Intel i5-8250U, con otros programas abiertos):
 
 | Código | Pasada | Mediana | p95 |
@@ -102,7 +105,8 @@ Los requisitos vigentes (REQ-80 a REQ-88 y REQ-91 a REQ-93) tienen pruebas que l
 | PWA (Vitest), lint y tipos | 428 en verde |
 | E2E (Playwright) | 6 en verde |
 | Evaluación SC-801 | 28 de 28, con C07 actualizado por el alumno |
-| CI y flujo de rendimiento | **No ejecutados**: los commits no se han subido hasta que el alumno revise C07 |
+| CI (9454e9a) | En verde: backend, PWA y E2E; la evaluación SC-801 da 28 de 28 ([ejecución 51182644859](https://github.com/Frandelgado01/DelgadoRodriguezFranciscoJavier-TFG/actions/runs/51182644859)) |
+| Flujo de rendimiento (9454e9a) | En verde: p95 de 30 ms y 0 % de peticiones fallidas ([ejecución 51182629138](https://github.com/Frandelgado01/DelgadoRodriguezFranciscoJavier-TFG/actions/runs/51182629138)) |
 
 ## Pendiente para cerrar y fusionar
 
