@@ -34,6 +34,8 @@ la instrucción y se valida igual (R62); la decisión se anota en el registro.
 | `superficie` | Número y `unidad` (`ha` u `otra`) |
 | `equipo` | Texto |
 
+El `texto` y la `cantidad` de una mención tienen que salir de su `fragmento` (R62, precisión 2).
+
 La instrucción pide no deducir nada que la frase no diga, no extraer personas, eficacia ni observaciones (Supuestos de la spec) y
 devolver la lista vacía si la frase no describe un tratamiento.
 
@@ -42,6 +44,10 @@ devolver la lista vacía si la frase no describe un tratamiento.
 **Decisión**: la API descarta toda mención cuyo `fragmento`, normalizado (minúsculas, sin tildes, espacios simples), no esté en la frase
 normalizada; también las fechas futuras o mal formadas y los tipos desconocidos (REQ-62, REQ-65). Es una función pura
 (`borradores/comprobar.py`) probada sin red.
+
+**Precisión 2 (2026-12-22)**: comprobar que el fragmento esté en la frase no basta, porque «2 litros» podría volver con cantidad 20.
+Se descarta también la cantidad que no figure en su fragmento, en cifra o en letra («2» y «dos» valen para 2; «20», no), y el texto
+que no esté en su fragmento, normalizado igual.
 
 **Motivo**: es la garantía de SC-602 que no depende del modelo: un valor sin apoyo literal en la frase no llega al formulario.
 
@@ -56,8 +62,13 @@ cuaderno para la 006. Reglas, sin búsquedas aproximadas (Supuestos):
 - **Producto**: número de registro igual; o todas las palabras de la mención son palabras completas del nombre comercial de un solo
   producto activo («Decis» → «DECIS EVO»). Cero o varios → vacío y marcado.
 - **Equipo**: la misma regla de palabras completas con el nombre del equipo.
-- **Plaga**: nombre igual en el catálogo de plagas del listado (REQ-91 de la 008); si no, se escribe como texto («otra»), que la 001
-  permite.
+- **Plaga**: nombre igual en el catálogo de plagas del listado (REQ-91 de la 008). Si no hay ninguno igual (precisión 1, 2026-12-22),
+  la regla de palabras completas del producto, con singular y plural, **solo entre las plagas autorizadas** para el producto y el
+  cultivo ya emparejados (las que pone primero `plagasOrdenadas`, con la jerarquía de REQ-83). Con una sola coincidencia se elige
+  («pulgón» → «Áfidos, pulgones, Aphididae» con DECIS EVO en cebada); con ninguna o varias, queda el texto escrito («otra», que la 001
+  permite), sin plaga del listado y marcado para que el agricultor la elija. No es una búsqueda aproximada. Motivo: los nombres del
+  listado son largos («Mildiu de la vid, Plasmopara viticola»), y con el nombre igual «mildiu» o «pulgón» no coincidirían nunca.
+- **Fecha**: la de la mención; sin mención de fecha, vacía (precisión 3), y con varias fechas, vacía y marcada.
 - **Cantidad**: solo con unidad `kg` o `l` (REQ-65). **Superficie**: solo en `ha` y si hay una sola parcela emparejada.
 
 **Motivo**: datos mínimos (REQ-61): las listas no salen del móvil. Mismo resultado siempre, probado con Vitest. Funciona con lo dado de
@@ -68,9 +79,11 @@ alta sin conexión.
 ## R64. El borrador en el formulario de la 001
 
 **Decisión**: la página nueva «Registrar con una frase» (`paginas/tratamiento/RegistroFrase.tsx`) llama a la API, empareja y navega al
-formulario de tratamiento con el borrador en el estado de la navegación. `Tratamiento.tsx` acepta unos valores iniciales y un mapa de
+formulario de tratamiento con el borrador en memoria, como `mensaje.ts`, y no en el historial del navegador, que lo conservaría al
+recargar (REQ-61; precisión 5, 2026-12-22). `Tratamiento.tsx` acepta unos valores iniciales y un mapa de
 marcas: «De la frase» para lo rellenado y «Has escrito: …» para lo no emparejado. Al rellenar la parcela se propone su cultivo como
-siempre (REQ-05 de la 001). Nada se escribe en Dexie hasta «Guardar», que sigue el camino normal: validaciones de la 001 y avisos
+siempre (REQ-05 de la 001). Los campos no mencionados quedan como en el formulario normal, salvo la fecha, que queda vacía si la frase
+no la dice (precisión 3: el caso límite de la spec es más concreto que la regla general de REQ-64). Nada se escribe en Dexie hasta «Guardar», que sigue el camino normal: validaciones de la 001 y avisos
 de la 008 (REQ-64).
 
 **Motivo**: un solo formulario; la 006 no duplica validaciones ni avisos.
@@ -113,12 +126,17 @@ R63, y el agricultor confirma antes de guardar. Las frases de referencia incluye
    conjunto; el alumno lo revisa y lo corrige antes de medir (como el etiquetado de la 002). Incluye los casos de la spec: sin
    coincidencia, ambigua, sin fecha, unidad no válida, sin tratamiento, varias fechas e instrucciones.
 2. `backend/scripts/evaluar_frases.py --real`: con permiso del alumno, una sola pasada real que guarda las menciones devueltas en
-   `evaluacion/informes/AAAA-MM-DD-frases-respuestas.json`, con los tokens y el gasto (SC-605) y los tiempos (SC-604).
+   `evaluacion/informes/AAAA-MM-DD-frases-respuestas.json`, con los tokens y el gasto (SC-605) y los tiempos (SC-604). **Precisión 4
+   (2026-12-22)**: en la 008 la misma pregunta dio respuestas distintas, así que cada frase se repite 3 veces en esa única pasada y no
+   se elige la mejor: SC-601 y SC-602 se calculan sobre todas las repeticiones, y se informa también de cada una. Antes, una prueba
+   previa con 5 frases de ajuste, distintas de las de referencia y que no cuentan en los resultados, para comprobar el esquema y
+   ajustar la instrucción si hace falta; después de la pasada ya no se ajusta.
 3. Una prueba de Vitest reproduce esas respuestas con `emparejar.ts` y calcula SC-601 y SC-602; el CI falla si no se cumplen. Antes de
    la pasada real usa respuestas simuladas escritas a mano.
 
-**Estimación del gasto** (a comprobar en la pasada): unas 20 peticiones de alrededor de 1 000 tokens de entrada y 200 de salida, del
-orden de 0,005 USD con los precios de Haiku 5.5; muy por debajo de SC-605.
+**Estimación del gasto** (a comprobar en la pasada): unas 60 peticiones (20 frases por 3 repeticiones) de alrededor de 1 000 tokens
+de entrada y 200 de salida, del orden de 0,015 USD con los precios de Haiku 5.5 (la estimación anterior, de 0,005 USD, era para una
+sola repetición); muy por debajo de SC-605.
 
 **Motivo**: el CI no tiene clave ni gasta, y aun así comprueba el emparejamiento con respuestas reales del modelo.
 

@@ -131,15 +131,20 @@ formulario normal sigue disponible.
   principio VI (datos mínimos).*
 - **REQ-62**: La IA MUST devolver, en un formato estructurado que el sistema comprueba, solo lo que la frase menciona: fecha,
   parcelas, plaga o problema, productos con su cantidad y unidad, superficie y equipo. Cada valor MUST ir con el fragmento literal
-  de la frase del que sale; el sistema MUST descartar cualquier valor cuyo fragmento no esté en la frase. *Apoyo: constitución,
-  principio IV (nunca se inventan datos).*
+  de la frase del que sale; el sistema MUST descartar cualquier valor cuyo fragmento no esté en la frase, la cantidad que no
+  figure en su fragmento, en cifra o en letra («2» y «dos» valen para 2; «20», no), y el texto que no esté en su fragmento
+  (precisión 2, 2026-12-22). *Apoyo: constitución, principio IV (nunca se inventan datos).*
 - **REQ-63**: El sistema MUST emparejar cada mención con el cuaderno del agricultor mediante reglas deterministas: parcela por
   número de orden o nombre; producto por nombre comercial o número de registro entre los dados de alta; equipo por nombre; plaga
-  con el catálogo del listado (REQ-91 de la 008) o como texto. Si no hay coincidencia o hay más de una, el campo MUST quedar vacío
-  y marcado con lo que se entendió. El sistema MUST NOT proponer el elemento más parecido ni dar de alta nada. *Apoyo: constitución,
+  con el catálogo del listado (REQ-91 de la 008) o como texto. Para la plaga, si no hay un nombre igual en el catálogo, MUST usarse
+  la regla de palabras completas del producto, con singular y plural, solo entre las plagas autorizadas para el producto y el
+  cultivo ya emparejados: con una sola coincidencia se elige; con ninguna o varias, queda el texto escrito, sin plaga del listado,
+  marcado para que el agricultor la elija (precisión 1, 2026-12-22). Si no hay coincidencia o hay más de una, el campo MUST quedar
+  vacío y marcado con lo que se entendió, salvo la plaga, que conserva el texto. El sistema MUST NOT proponer el elemento más parecido ni dar de alta nada. *Apoyo: constitución,
   principios IV y V.*
 - **REQ-64**: El borrador MUST ser el formulario de tratamiento de la 001 con los campos emparejados ya puestos y marcados como
-  «rellenado desde la frase». Los campos no mencionados MUST quedar como en el formulario normal. Nada MUST guardarse hasta que el
+  «rellenado desde la frase». Los campos no mencionados MUST quedar como en el formulario normal, salvo la fecha, que MUST quedar
+  vacía si la frase no la dice (casos límite; precisión 3, 2026-12-22). Nada MUST guardarse hasta que el
   agricultor pulse «Guardar», y al guardar MUST aplicarse lo mismo que a un tratamiento escrito a mano: REQ-02 y REQ-04 de la 001 y
   los avisos de la 008 (REQ-80). *Fuente: constitución, principio IV («el agricultor lo confirma antes de guardar»).*
 - **REQ-65**: La cantidad MUST rellenarse solo si su unidad es kg o l; en otra unidad, el campo MUST quedar vacío y marcado. Una
@@ -156,7 +161,8 @@ formulario normal sigue disponible.
 - **REQ-69**: MUST existir un conjunto versionado de unas 20 frases de referencia, escritas o revisadas por el alumno, con un
   cuaderno de prueba y el borrador esperado de cada una (incluidas frases con datos que no coinciden, ambiguas, sin fecha, con
   unidades no válidas y con instrucciones), y un procedimiento repetible que mida SC-601 y SC-602: con el modelo simulado en el CI
-  y una sola pasada real con permiso del alumno. *Apoyo: constitución, principio III.*
+  y una sola pasada real con permiso del alumno, con cada frase repetida 3 veces y sin elegir la mejor repetición; antes, una prueba
+  previa con frases de ajuste distintas de las de referencia (precisión 4, 2026-12-22). *Apoyo: constitución, principio III.*
 
 ### Correspondencia entre requisitos y escenarios
 

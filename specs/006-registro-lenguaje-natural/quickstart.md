@@ -14,7 +14,7 @@
 
 | # | Paso | Resultado esperado | Requisitos |
 | --- | --- | --- | --- |
-| 1 | «Registrar con una frase» y escribir: «ayer eché 2 litros de Decis en la parcela 3 contra el pulgón con el atomizador» | Formulario con la fecha de ayer, la parcela 3 y su cultivo, DECIS EVO con 2 l, pulgón y Atomizador, todo marcado «De la frase». Superficie y aplicador vacíos | REQ-60, REQ-62 a REQ-64 |
+| 1 | «Registrar con una frase» y escribir: «ayer eché 2 litros de Decis en la parcela 3 contra el pulgón con el atomizador» | Formulario con la fecha de ayer, la parcela 3 y su cultivo, DECIS EVO con 2 l, la plaga del listado que contiene «pulgones» si es la única autorizada para DECIS EVO en cebada (si no, «pulgón» como texto, marcado) y Atomizador, todo marcado «De la frase». Superficie y aplicador vacíos | REQ-60, REQ-62 a REQ-64 |
 | 2 | Completar lo que falte y guardar | Se guarda con las validaciones de la 001 y los avisos de la 008, como uno escrito a mano | REQ-64 |
 | 3 | Frase con un producto que no está dado de alta («eché cobre en la parcela 3») | Producto vacío con «Has escrito: cobre»; el resto rellenado | REQ-63 |
 | 4 | Frase ambigua («traté la de la viña») | Parcela vacía y marcada; no elige ninguna de las dos | REQ-63 |
@@ -29,6 +29,7 @@
 ## Evaluación (R68)
 
 1. El alumno revisa `evaluacion/frases.yaml`.
-2. Con su permiso, una pasada real: `python backend/scripts/evaluar_frases.py --real` (gasto estimado de céntimos; se anota en el
-   registro).
-3. El CI reproduce las respuestas grabadas y comprueba SC-601 y SC-602.
+2. Con su permiso, una prueba previa con las 5 frases de ajuste (T-314).
+3. Con su permiso, una sola pasada real: `python backend/scripts/evaluar_frases.py --real`, con cada frase repetida 3 veces y sin
+   elegir la mejor (gasto estimado de céntimos; se anota en `research.md`).
+4. El CI reproduce las respuestas grabadas y comprueba SC-601 y SC-602.

@@ -53,7 +53,7 @@ Salen de contrastar el plan con la 008 ya implementada. El alumno las aprobó ju
 
 - [X] T-300 Fusionar en la rama la 008 ya cerrada (H15 aprobado) y comprobar que sus pruebas pasan. Hacer que la utilidad de contrato lea también
   `specs/006-registro-lenguaje-natural/contracts/openapi.yaml`. (Plan, orden de hitos)
-- [ ] T-301 Llevar las precisiones aprobadas a `spec.md` (REQ-62, REQ-63, REQ-64 y REQ-69), `research.md` (R61 a R64 y R68), `data-model.md` y
+- [X] T-301 Llevar las precisiones aprobadas a `spec.md` (REQ-62, REQ-63, REQ-64 y REQ-69), `research.md` (R61 a R64 y R68), `data-model.md` y
   `quickstart.md`. (Principio I)
 - [ ] T-302 [P] [US1] Escribir las pruebas (deben fallar) de `backend/tests/unit/test_comprobar_menciones.py`: se conserva la mención cuyo
   fragmento está en la frase, sin contar mayúsculas, tildes ni espacios; se descarta la que no está, la de tipo desconocido, la fecha futura o
