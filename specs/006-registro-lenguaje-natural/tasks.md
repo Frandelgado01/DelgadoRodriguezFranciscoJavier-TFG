@@ -65,7 +65,7 @@ Salen de contrastar el plan con la 008 ya implementada. El alumno las aprobó ju
   R60 y R61; un error de la API, un final distinto de `end_turn` o una salida que no cumple el esquema dan `NoDisponible`. (REQ-61, REQ-62,
   REQ-68; SC-603; R60, R61, R67)
 - [X] T-305 [US1] Implementar `borradores/extraer.py` con el cliente de la 002. Pasan las pruebas de T-304. (REQ-61, REQ-62, REQ-68; R60, R61)
-- [ ] T-306 [US2] Escribir las pruebas (deben fallar) de `POST /borradores/frase` en `backend/tests/integration/test_borradores.py` y el
+- [X] T-306 [US2] Escribir las pruebas (deben fallar) de `POST /borradores/frase` en `backend/tests/integration/test_borradores.py` y el
   contrato: 200 con las menciones comprobadas, la fecha del día en hora peninsular y las consultas restantes; lista vacía si no hay tratamiento;
   401 sin sesión; 422 con la frase vacía o de más de 500 caracteres, sin contar; 429 con el mensaje de la 002 y sin llamar al modelo; 503 sin
   clave, con fallo o con salida no válida, devolviendo el uso; responde aunque el modelo de búsqueda se esté cargando; comparte el contador con
