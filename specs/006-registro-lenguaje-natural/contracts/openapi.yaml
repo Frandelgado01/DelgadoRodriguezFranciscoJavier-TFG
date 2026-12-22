@@ -1,0 +1,81 @@
+openapi: 3.1.0
+info:
+  title: Cuaderno de Campo - Registro en lenguaje natural (006)
+  version: 0.1.0
+  description: >-
+    Amplía la API de la 001, la 002 y la 008 con la misma sesión (cookie __Host-sesion) y el mismo formato de errores.
+    No guarda la frase ni las menciones (REQ-61); el emparejamiento con el cuaderno se hace en la PWA (R63).
+    Respuestas comunes (401, 422, 429, 503) como en la 002.
+servers:
+  - url: /api
+security:
+  - sesion: []
+tags:
+  - name: borradores
+
+paths:
+  /borradores/frase:
+    post:
+      tags: [borradores]
+      summary: Extraer de una frase los datos de un tratamiento (REQ-60 a REQ-62, REQ-65, REQ-66; R60 a R62, R65)
+      description: >-
+        Envía al modelo solo la frase y la fecha del día, calculada por la API en hora peninsular. Devuelve solo las menciones
+        cuyo fragmento está en la frase. Cuenta para el límite diario de la 002 salvo si responde 422, 429 o 503.
+        No lee ni escribe el cuaderno.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Frase' }
+      responses:
+        '200':
+          description: Menciones comprobadas (puede ser una lista vacía si la frase no describe un tratamiento)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Extraccion' }
+        '401': { description: Sin sesión }
+        '422': { description: Frase vacía o de más de 500 caracteres }
+        '429':
+          description: Se ha llegado al límite diario (REQ-36 de la 002, REQ-66)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LimiteAlcanzado' }
+        '503': { description: Sin clave, fallo del servicio o respuesta del modelo no válida; no cuenta (REQ-67) }
+
+components:
+  securitySchemes:
+    sesion:
+      type: apiKey
+      in: cookie
+      name: __Host-sesion
+  schemas:
+    Frase:
+      type: object
+      required: [frase]
+      properties:
+        frase: { type: string, minLength: 1, maxLength: 500 }
+    Extraccion:
+      type: object
+      required: [hoy, menciones, consultasRestantes]
+      properties:
+        hoy: { type: string, format: date, description: Fecha del día usada para las fechas relativas }
+        menciones:
+          type: array
+          items: { $ref: '#/components/schemas/Mencion' }
+        consultasRestantes: { type: integer, minimum: 0 }
+    Mencion:
+      type: object
+      required: [tipo, fragmento]
+      properties:
+        tipo: { type: string, enum: [fecha, parcela, plaga, producto, superficie, equipo] }
+        fragmento: { type: string, description: Texto literal de la frase del que sale la mención (R62) }
+        texto: { type: string, description: Parcela, plaga, producto o equipo tal como se dice }
+        fecha: { type: string, format: date, description: Solo en el tipo fecha; nunca posterior a hoy }
+        cantidad: { type: number, exclusiveMinimum: 0, description: Cantidad de producto o superficie }
+        unidad: { type: string, enum: [kg, l, ha, otra] }
+    LimiteAlcanzado:
+      type: object
+      required: [mensaje, disponibleEn]
+      properties:
+        mensaje: { type: string }
+        disponibleEn: { type: string, format: date-time }

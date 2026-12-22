@@ -1,0 +1,246 @@
+"""Comprobación de las menciones que devuelve el modelo (T-302 de la 006; REQ-62, REQ-65; R62).
+
+Función pura, sin red: recibe la frase, las menciones tal como llegan del modelo y la fecha del
+día, y devuelve solo las que se apoyan en la frase. De las descartadas da solo cuántas por regla,
+nunca su texto (R66). Normaliza como R62: minúsculas, sin tildes y con espacios simples.
+"""
+
+from datetime import date
+from decimal import Decimal
+from typing import Any
+
+import pytest
+
+from cuaderno.borradores.comprobar import Mencion, comprobar
+
+HOY = date(2026, 12, 22)
+FRASE = "Ayer eché 2 litros de Decis en la parcela 3 contra el pulgón con el atomizador"
+
+
+def menciones(frase: str, *datos: dict[str, Any]) -> list[Mencion]:
+    return list(comprobar(frase, list(datos), HOY).menciones)
+
+
+def test_req62_conserva_las_menciones_cuyo_fragmento_esta_en_la_frase() -> None:
+    """REQ-62 (escenario 1): todas las menciones de la frase se conservan con su valor."""
+    resultado = comprobar(
+        FRASE,
+        [
+            {"tipo": "fecha", "fragmento": "ayer", "fecha": "2026-12-21"},
+            {"tipo": "parcela", "fragmento": "parcela 3", "texto": "3"},
+            {
+                "tipo": "producto",
+                "fragmento": "2 litros de Decis",
+                "texto": "Decis",
+                "cantidad": 2,
+                "unidad": "l",
+            },
+            {"tipo": "plaga", "fragmento": "el pulgón", "texto": "pulgón"},
+            {"tipo": "equipo", "fragmento": "el atomizador", "texto": "atomizador"},
+        ],
+        HOY,
+    )
+    assert resultado.menciones == (
+        Mencion("fecha", "ayer", fecha=date(2026, 12, 21)),
+        Mencion("parcela", "parcela 3", texto="3"),
+        Mencion("producto", "2 litros de Decis", "Decis", cantidad=Decimal(2), unidad="l"),
+        Mencion("plaga", "el pulgón", texto="pulgón"),
+        Mencion("equipo", "el atomizador", texto="atomizador"),
+    )
+    assert resultado.descartadas == {}
+
+
+@pytest.mark.parametrize(
+    "fragmento", ["PARCELA 3", "parcela   3", " parcela 3 ", "Parcela\t3"], ids=str
+)
+def test_req62_el_fragmento_se_busca_sin_mayusculas_ni_espacios_de_mas(fragmento: str) -> None:
+    """REQ-62 (R62): mayúsculas y espacios no cuentan."""
+    [m] = menciones(FRASE, {"tipo": "parcela", "fragmento": fragmento, "texto": "3"})
+    assert m.texto == "3"
+
+
+def test_req62_el_fragmento_se_busca_sin_tildes() -> None:
+    """REQ-62 (R62): «pulgon» y «PULGÓN» valen para «pulgón», y al revés."""
+    [m] = menciones(FRASE, {"tipo": "plaga", "fragmento": "PULGON", "texto": "Pulgón"})
+    assert m.texto == "Pulgón"
+    [m] = menciones("contra el pulgon", {"tipo": "plaga", "fragmento": "pulgón", "texto": "pulgón"})
+    assert m.fragmento == "pulgón"
+
+
+def test_req62_descarta_la_mencion_cuyo_fragmento_no_esta_en_la_frase() -> None:
+    """REQ-62: un valor sin apoyo literal en la frase no llega al formulario (SC-602)."""
+    resultado = comprobar(FRASE, [{"tipo": "parcela", "fragmento": "parcela 5", "texto": "5"}], HOY)
+    assert resultado.menciones == ()
+    assert resultado.descartadas == {"fragmento": 1}
+
+
+@pytest.mark.parametrize("fragmento", ["", "   ", None, 3])
+def test_req62_descarta_la_mencion_sin_fragmento(fragmento: object) -> None:
+    """REQ-62: el fragmento es obligatorio y es un texto."""
+    resultado = comprobar(FRASE, [{"tipo": "parcela", "fragmento": fragmento, "texto": "3"}], HOY)
+    assert resultado.menciones == ()
+    assert resultado.descartadas == {"fragmento": 1}
+
+
+@pytest.mark.parametrize("tipo", ["aplicador", "eficacia", "", None, "PARCELA"])
+def test_req62_descarta_la_mencion_de_tipo_desconocido(tipo: object) -> None:
+    """REQ-62 (R61): solo fecha, parcela, plaga, producto, superficie y equipo."""
+    resultado = comprobar(FRASE, [{"tipo": tipo, "fragmento": "parcela 3", "texto": "3"}], HOY)
+    assert resultado.menciones == ()
+    assert resultado.descartadas == {"tipo": 1}
+
+
+def test_req62_descarta_lo_que_no_es_una_mencion() -> None:
+    """REQ-62: un elemento que no es un objeto se descarta, sin romper el resto."""
+    resultado = comprobar(FRASE, ["parcela 3", None], HOY)  # type: ignore[list-item]
+    assert resultado.menciones == ()
+    assert resultado.descartadas == {"formato": 2}
+
+
+def test_req65_la_fecha_de_hoy_se_conserva() -> None:
+    """REQ-65: hoy no es una fecha futura."""
+    [m] = menciones("hoy he tratado", {"tipo": "fecha", "fragmento": "hoy", "fecha": "2026-12-22"})
+    assert m.fecha == HOY
+
+
+def test_req65_descarta_la_fecha_futura() -> None:
+    """REQ-65: una fecha posterior a la del día se descarta."""
+    resultado = comprobar(
+        "mañana trataré", [{"tipo": "fecha", "fragmento": "mañana", "fecha": "2026-12-23"}], HOY
+    )
+    assert resultado.menciones == ()
+    assert resultado.descartadas == {"fecha": 1}
+
+
+@pytest.mark.parametrize("fecha", ["2026-13-01", "ayer", "21/12/2026", "", None, 20261221])
+def test_req65_descarta_la_fecha_mal_formada_o_sin_fecha(fecha: object) -> None:
+    """REQ-65: una fecha no reconocida queda fuera."""
+    resultado = comprobar(FRASE, [{"tipo": "fecha", "fragmento": "ayer", "fecha": fecha}], HOY)
+    assert resultado.menciones == ()
+    assert resultado.descartadas == {"fecha": 1}
+
+
+@pytest.mark.parametrize(
+    ("frase", "fragmento", "cantidad"),
+    [
+        ("eché 2 litros de Decis", "2 litros de Decis", 2),
+        ("eché dos litros de Decis", "dos litros de Decis", 2),
+        ("eché Dos litros de Decis", "Dos litros de Decis", 2.0),
+        ("eché 2,5 kg de Decis", "2,5 kg de Decis", 2.5),
+        ("eché 2.5 kg de Decis", "2.5 kg de Decis", 2.5),
+        ("eché un litro de Decis", "un litro de Decis", 1),
+        ("eché medio litro de Decis", "medio litro de Decis", 0.5),
+        ("eché veinte litros de Decis", "veinte litros de Decis", 20),
+    ],
+)
+def test_req62_la_cantidad_en_cifra_o_en_letra_de_su_fragmento_se_conserva(
+    frase: str, fragmento: str, cantidad: float
+) -> None:
+    """REQ-62 (precisión 2): «2» y «dos» valen para 2."""
+    datos = {"tipo": "producto", "fragmento": fragmento, "texto": "Decis"}
+    [m] = menciones(frase, {**datos, "cantidad": cantidad, "unidad": "l"})
+    assert m.cantidad == Decimal(str(cantidad))
+
+
+@pytest.mark.parametrize(
+    ("fragmento", "cantidad"),
+    [("2 litros de Decis", 20), ("2 litros de Decis", 2.5), ("dos litros de Decis", 12)],
+)
+def test_req62_la_cantidad_que_no_figura_en_su_fragmento_se_descarta(
+    fragmento: str, cantidad: float
+) -> None:
+    """REQ-62 (precisión 2): «2 litros» con cantidad 20 pierde la cantidad y su unidad, no el
+    producto, que sí está en la frase."""
+    frase = f"eché {fragmento}"
+    datos = {"tipo": "producto", "fragmento": fragmento, "texto": "Decis"}
+    resultado = comprobar(frase, [{**datos, "cantidad": cantidad, "unidad": "l"}], HOY)
+    assert resultado.menciones == (Mencion("producto", fragmento, "Decis"),)
+    assert resultado.descartadas == {"cantidad": 1}
+
+
+@pytest.mark.parametrize("cantidad", [0, -2, "2", True])
+def test_req62_la_cantidad_no_positiva_o_que_no_es_un_numero_se_descarta(cantidad: object) -> None:
+    """REQ-62: la cantidad es un número mayor que cero (contrato)."""
+    datos = {"tipo": "producto", "fragmento": "2 litros de Decis", "texto": "Decis"}
+    resultado = comprobar(FRASE, [{**datos, "cantidad": cantidad, "unidad": "l"}], HOY)
+    assert resultado.menciones == (Mencion("producto", "2 litros de Decis", "Decis"),)
+    assert resultado.descartadas == {"cantidad": 1}
+
+
+def test_req62_el_texto_que_no_esta_en_su_fragmento_descarta_la_mencion() -> None:
+    """REQ-62 (precisión 2): el texto de la mención tiene que salir de su fragmento."""
+    resultado = comprobar(
+        FRASE, [{"tipo": "producto", "fragmento": "2 litros de Decis", "texto": "Karate"}], HOY
+    )
+    assert resultado.menciones == ()
+    assert resultado.descartadas == {"texto": 1}
+
+
+@pytest.mark.parametrize("tipo", ["parcela", "plaga", "producto", "equipo"])
+def test_req62_sin_texto_la_mencion_se_descarta(tipo: str) -> None:
+    """REQ-62 (R61): en estos tipos el valor es el texto."""
+    resultado = comprobar(FRASE, [{"tipo": tipo, "fragmento": "parcela 3"}], HOY)
+    assert resultado.menciones == ()
+    assert resultado.descartadas == {"texto": 1}
+
+
+@pytest.mark.parametrize("unidad", ["garrafas", "otra", "L", "litros", None, "ha"])
+def test_req65_una_unidad_de_producto_distinta_de_kg_o_l_es_otra(unidad: object) -> None:
+    """REQ-65: la cantidad del producto solo se rellena en kg o l; lo demás es «otra»."""
+    datos = {"tipo": "producto", "fragmento": "2 garrafas de Decis", "texto": "Decis"}
+    [m] = menciones("eché 2 garrafas de Decis", {**datos, "cantidad": 2, "unidad": unidad})
+    assert (m.cantidad, m.unidad) == (Decimal(2), "otra")
+
+
+@pytest.mark.parametrize("unidad", ["kg", "l"])
+def test_req65_kg_y_l_se_conservan_en_el_producto(unidad: str) -> None:
+    datos = {"tipo": "producto", "fragmento": "2 de Decis", "texto": "Decis"}
+    [m] = menciones("eché 2 de Decis", {**datos, "cantidad": 2, "unidad": unidad})
+    assert m.unidad == unidad
+
+
+def test_req65_la_superficie_en_ha_se_conserva_y_en_otra_unidad_es_otra() -> None:
+    """REQ-65 (R61): la superficie solo en ha; lo demás es «otra»."""
+    frase = "traté 1,5 ha y 3 fanegas"
+    [ha, fanegas] = menciones(
+        frase,
+        {"tipo": "superficie", "fragmento": "1,5 ha", "cantidad": 1.5, "unidad": "ha"},
+        {"tipo": "superficie", "fragmento": "3 fanegas", "cantidad": 3, "unidad": "fanegas"},
+    )
+    assert (ha.cantidad, ha.unidad) == (Decimal("1.5"), "ha")
+    assert (fanegas.cantidad, fanegas.unidad) == (Decimal(3), "otra")
+
+
+def test_req62_la_superficie_sin_cantidad_de_su_fragmento_se_descarta() -> None:
+    """REQ-62: en la superficie el valor es la cantidad; sin ella no queda nada."""
+    resultado = comprobar(
+        "traté 1,5 ha",
+        [{"tipo": "superficie", "fragmento": "1,5 ha", "cantidad": 15, "unidad": "ha"}],
+        HOY,
+    )
+    assert resultado.menciones == ()
+    assert resultado.descartadas == {"cantidad": 1}
+
+
+def test_req62_la_lista_vacia_es_valida() -> None:
+    """REQ-62 (casos límite): una frase sin tratamiento da la lista vacía."""
+    resultado = comprobar("qué tiempo hace", [], HOY)
+    assert (resultado.menciones, resultado.descartadas) == ((), {})
+
+
+def test_req62_las_descartadas_se_cuentan_por_regla_sin_su_texto() -> None:
+    """REQ-62, REQ-61 (R66): de lo descartado solo se sabe cuánto y por qué regla."""
+    resultado = comprobar(
+        FRASE,
+        [
+            {"tipo": "parcela", "fragmento": "parcela 5", "texto": "5"},
+            {"tipo": "equipo", "fragmento": "mochila", "texto": "mochila"},
+            {"tipo": "aplicador", "fragmento": "Juan", "texto": "Juan"},
+            {"tipo": "fecha", "fragmento": "ayer", "fecha": "2027-01-01"},
+            {"tipo": "parcela", "fragmento": "parcela 3", "texto": "3"},
+        ],
+        HOY,
+    )
+    assert [m.texto for m in resultado.menciones] == ["3"]
+    assert resultado.descartadas == {"fragmento": 2, "tipo": 1, "fecha": 1}
+    assert all(isinstance(v, int) for v in resultado.descartadas.values())
