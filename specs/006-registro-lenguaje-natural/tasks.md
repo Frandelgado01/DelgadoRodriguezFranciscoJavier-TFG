@@ -71,7 +71,7 @@ Salen de contrastar el plan con la 008 ya implementada. El alumno las aprobó ju
   clave, con fallo o con salida no válida, devolviendo el uso; responde aunque el modelo de búsqueda se esté cargando; comparte el contador con
   las consultas; no cambia ninguna tabla del cuaderno; una marca en la frase no aparece en los registros ni en la base. (REQ-60, REQ-61, REQ-66,
   REQ-67, REQ-68; SC-603, SC-606; R65, R66)
-- [ ] T-307 [US2] Implementar `borradores/servicio.py`, `api/borradores.py` y `esquemas/borrador.py`; regenerar `frontend/src/api/openapi.json` y
+- [X] T-307 [US2] Implementar `borradores/servicio.py`, `api/borradores.py` y `esquemas/borrador.py`; regenerar `frontend/src/api/openapi.json` y
   los tipos. De las menciones descartadas se registra solo cuántas y por qué regla, nunca su texto. Pasan las pruebas de T-306. (REQ-61, REQ-66 a
   REQ-68; R65, R66)
 - [ ] T-308 [P] [US1] Escribir las pruebas (deben fallar) de `frontend/tests/borrador/emparejar.test.ts`: parcela por número de orden o nombre;

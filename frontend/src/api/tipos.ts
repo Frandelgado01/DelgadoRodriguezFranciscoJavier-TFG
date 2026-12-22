@@ -585,6 +585,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/borradores/frase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Extraer de una frase los datos de un tratamiento (REQ-60 a REQ-62, REQ-65, REQ-66)
+         * @description Envía al modelo solo la frase y la fecha del día, calculada por la API en hora peninsular. Devuelve solo las menciones cuyo fragmento está en la frase. Cuenta para el límite diario de la 002 salvo si responde 422, 429 o 503. No lee ni escribe el cuaderno.
+         */
+        post: operations["preparar_borrador_borradores_frase_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -846,6 +866,24 @@ export interface components {
             /** Segundosrestantes */
             segundosRestantes: number;
         };
+        /** Extraccion */
+        Extraccion: {
+            /**
+             * Hoy
+             * Format: date
+             * @description Fecha del día usada para las fechas relativas
+             */
+            hoy: string;
+            /** Menciones */
+            menciones: components["schemas"]["Mencion"][];
+            /** Consultasrestantes */
+            consultasRestantes: number;
+        };
+        /** Frase */
+        Frase: {
+            /** Frase */
+            frase: string;
+        };
         /**
          * FuenteNorma
          * @description Fragmento literal de la norma del corpus, como una cita de la 002 (REQ-87).
@@ -929,6 +967,36 @@ export interface components {
         ListaAvisos: {
             /** Avisos */
             avisos: components["schemas"]["Aviso"][];
+        };
+        /** Mencion */
+        Mencion: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "fecha" | "parcela" | "plaga" | "producto" | "superficie" | "equipo";
+            /**
+             * Fragmento
+             * @description Texto literal de la frase del que sale la mención (R62)
+             */
+            fragmento: string;
+            /**
+             * Texto
+             * @description Parcela, plaga, producto o equipo tal como se dice
+             */
+            texto?: string | null;
+            /**
+             * Fecha
+             * @description Solo en el tipo fecha; nunca posterior a hoy
+             */
+            fecha?: string | null;
+            /**
+             * Cantidad
+             * @description Cantidad de producto o superficie
+             */
+            cantidad?: number | null;
+            /** Unidad */
+            unidad?: ("kg" | "l" | "ha" | "otra") | null;
         };
         /**
          * Mensaje
@@ -3022,6 +3090,66 @@ export interface operations {
                 };
             };
             /** @description No se ha podido buscar o redactar la respuesta; se puede reintentar (REQ-37) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+        };
+    };
+    preparar_borrador_borradores_frase_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Frase"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Extraccion"];
+                };
+            };
+            /** @description Sin sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mensaje"];
+                };
+            };
+            /** @description Datos no válidos */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorValidacion"];
+                };
+            };
+            /** @description Se ha llegado al límite diario (REQ-66) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LimiteAlcanzado"];
+                };
+            };
+            /** @description Sin clave, fallo del servicio o respuesta del modelo no válida; no cuenta (REQ-67) */
             503: {
                 headers: {
                     [name: string]: unknown;

@@ -11,6 +11,7 @@ from fastapi import FastAPI
 
 from cuaderno.api import (
     avisos,
+    borradores,
     catalogo,
     consultas,
     cuenta,
@@ -41,6 +42,7 @@ api.include_router(productos_autorizados.router)
 api.include_router(consultas.router)
 api.include_router(catalogo.router)
 api.include_router(avisos.router)
+api.include_router(borradores.router)
 
 
 @asynccontextmanager

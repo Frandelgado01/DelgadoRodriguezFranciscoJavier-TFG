@@ -2200,6 +2200,83 @@
           }
         ]
       }
+    },
+    "/borradores/frase": {
+      "post": {
+        "tags": [
+          "borradores"
+        ],
+        "summary": "Extraer de una frase los datos de un tratamiento (REQ-60 a REQ-62, REQ-65, REQ-66)",
+        "description": "Envía al modelo solo la frase y la fecha del día, calculada por la API en hora peninsular. Devuelve solo las menciones cuyo fragmento está en la frase. Cuenta para el límite diario de la 002 salvo si responde 422, 429 o 503. No lee ni escribe el cuaderno.",
+        "operationId": "preparar_borrador_borradores_frase_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Frase"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Extraccion"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos no válidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidacion"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Se ha llegado al límite diario (REQ-66)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimiteAlcanzado"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Sin clave, fallo del servicio o respuesta del modelo no válida; no cuenta (REQ-67)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -2834,6 +2911,50 @@
         "title": "EsperaAcceso",
         "description": "Respuesta 429 del inicio de sesión (REQ-22)."
       },
+      "Extraccion": {
+        "properties": {
+          "hoy": {
+            "type": "string",
+            "format": "date",
+            "title": "Hoy",
+            "description": "Fecha del día usada para las fechas relativas"
+          },
+          "menciones": {
+            "items": {
+              "$ref": "#/components/schemas/Mencion"
+            },
+            "type": "array",
+            "title": "Menciones"
+          },
+          "consultasRestantes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Consultasrestantes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hoy",
+          "menciones",
+          "consultasRestantes"
+        ],
+        "title": "Extraccion"
+      },
+      "Frase": {
+        "properties": {
+          "frase": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Frase"
+          }
+        },
+        "type": "object",
+        "required": [
+          "frase"
+        ],
+        "title": "Frase"
+      },
       "FuenteNorma": {
         "properties": {
           "tipo": {
@@ -3045,6 +3166,88 @@
           "avisos"
         ],
         "title": "ListaAvisos"
+      },
+      "Mencion": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "fecha",
+              "parcela",
+              "plaga",
+              "producto",
+              "superficie",
+              "equipo"
+            ],
+            "title": "Tipo"
+          },
+          "fragmento": {
+            "type": "string",
+            "title": "Fragmento",
+            "description": "Texto literal de la frase del que sale la mención (R62)"
+          },
+          "texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Texto",
+            "description": "Parcela, plaga, producto o equipo tal como se dice"
+          },
+          "fecha": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha",
+            "description": "Solo en el tipo fecha; nunca posterior a hoy"
+          },
+          "cantidad": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantidad",
+            "description": "Cantidad de producto o superficie"
+          },
+          "unidad": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "kg",
+                  "l",
+                  "ha",
+                  "otra"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidad"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "fragmento"
+        ],
+        "title": "Mencion"
       },
       "Mensaje": {
         "properties": {
