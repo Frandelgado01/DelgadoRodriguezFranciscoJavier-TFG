@@ -169,8 +169,8 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
   REQ-80, REQ-87) **Cerrada el 2026-12-21**: el umbral se cumple en las 3 ejecuciones de GitHub Actions; en el portátil del alumno, no
   (research, R84).
 - [X] T-232 Recorrer el [quickstart](quickstart.md), comprobar que cada REQ tiene una prueba que lo cita, medir SC-806 en la demo y ejecutar
-  `/speckit-converge`. (Principio III; REQ-80 a REQ-88, REQ-91 a REQ-93) **Cerrada el 2026-12-22**: SC-806 lo midió el alumno (menos de
-  2 minutos; la unidad del dato, por confirmar); el escenario 10 está cubierto solo por su prueba automática
+  `/speckit-converge`. (Principio III; REQ-80 a REQ-88, REQ-91 a REQ-93) **Cerrada el 2026-12-22**: SC-806 lo midió el alumno (1 min 49 s,
+  menos de 2 minutos); el escenario 10 está cubierto solo por su prueba automática
   ([informe de cierre](informe-cierre.md)).
 - [X] T-233 **Antes de T-232**, en los avisos de la eficacia (falta y vencida), añadir como segunda fuente el fragmento del anexo III del
   RD 1311/2012 que nombra la eficacia, comprobando antes su texto literal en el corpus. Es una corrección de la fuente que ve el agricultor: el

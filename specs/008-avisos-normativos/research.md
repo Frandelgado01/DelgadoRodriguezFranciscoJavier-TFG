@@ -156,7 +156,8 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
   listado es ficticio, del mismo tamaño que el real, y los contenedores usan la red del servidor y no la de Compose. El resultado vale para ese
   servidor; en el portátil del alumno el umbral sigue sin cumplirse.
 - **Excepción (decisión del alumno, 2026-12-21)**: `GET /avisos` se deja en 0,37 s, por encima de los 300 ms, y se revisará con T-67 de la 001. Con
-  20 usuarios no se ha medido.
+  20 usuarios no se ha medido: los 0,37 s son una mediana con un solo usuario. El 2026-12-22 el alumno decide no enmendar la constitución
+  hasta medir toda la API con T-67. Motivo del alumno: «De 0,37 a 0,30 segundos van 0,07, que no es prácticamente nada de tiempo; por tanto, sería una pérdida de tiempo que podríamos emplear en implementar algo más importante».
 
 ## R85. Revisión de las condiciones con la IA (retirada el 2026-12-16)
 

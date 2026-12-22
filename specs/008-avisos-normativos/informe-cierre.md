@@ -2,28 +2,27 @@
 
 Fecha: 2026-12-22 (primera versión, 2026-12-21, con el código ee6034e). Código medido: 466db98. Detalle de las medidas en [research.md](research.md) (R84 y R86).
 
-**Estado**: H15 abierto, pendiente de la aprobación del alumno. T-231 a T-236 están hechas; SC-806 ya está medido. T-235 cambia el resultado
-de un tratamiento de referencia (C07), que **no se ha modificado**: lo revisa el alumno. Hasta entonces la evaluación del CI fallaría, así que
-estos cambios no se han subido y el CI y el flujo de rendimiento no se han ejecutado con ellos.
+**Estado**: H15 abierto, pendiente de la aprobación del alumno. T-231 a T-236 están hechas y SC-806 ya está medido. T-235 cambió el
+resultado de C07, y el alumno dio por bueno el nuevo y cambió el esperado.
 
 ## Criterios de éxito
 
 | Criterio | Resultado | Estado |
 | --- | --- | --- |
-| SC-801: avisos esperados | 27 de 28 (96 %) con T-235: C07 da ahora un aviso informativo y esperaba ninguno. Antes, 28 de 28 | **Pendiente de revisar C07** |
+| SC-801: avisos esperados | 28 de 28 tratamientos de referencia (100 %), todos revisados, con C07 actualizado por el alumno tras T-235; se comprueba en el CI en cada PR | Cumplido |
 | SC-803: fuentes | En la demo, 50 avisos y ninguno sin fuente; sus 80 fuentes (10 filas del listado y 70 citas de normas) coinciden con el listado o el corpus | Cumplido |
 | SC-804: sin datos identificativos | Las pruebas con el cliente falso revisan la petición que saldría hacia Claude | Cumplido |
 | SC-805: avisos en menos de 2 s | 10 medidas entre 0,13 y 1,10 s desde «Guardar» | Cumplido en el portátil; no medido en un móvil real |
-| SC-806: registrar en menos de 2 minutos | Medido por el alumno: «1,49» (unidad por confirmar), en un ordenador con Chrome, sin avisos | Cumplido |
+| SC-806: registrar en menos de 2 minutos | Medido por el alumno: 1 min 49 s, en un ordenador con Chrome, sin avisos | Cumplido |
 | SC-807: gasto | 0,0809 USD en la 008 y 0,747 USD con la 002, dentro del límite de unos 10 € | Cumplido |
 
 SC-802 se retiró el 2026-12-16.
 
 - **SC-801** no detectó el fallo de T-234: ningún tratamiento de referencia usa las plagas afectadas. Con T-235, C07 (AMPEXIO anotado en
-  litros con la dosis máxima en Kg/ha) da un aviso `faltan_datos_listado` que dice que la dosis no se ha comprobado y por qué. Es el caso límite
-  que pedía T-235, pero el resultado esperado lo decide el alumno ([informe de la evaluación](../../evaluacion/informes/2026-12-22-avisos.md)).
-- **SC-806**: el alumno dio el tiempo como «1,49 segundos»; registrar un tratamiento en 1,49 s no parece posible, y puede ser 1 min 49 s. En
-  los dos casos son menos de 2 minutos. Ya había usado el formulario antes y le costó encontrar la plaga. No se midió en un móvil, y fue antes
+  litros con la dosis máxima en Kg/ha) da un aviso `faltan_datos_listado` que dice que la dosis no se ha comprobado y por qué. El alumno dio
+  por bueno ese resultado y cambió el esperado de C07; ningún otro caso cambia
+  ([informe de la evaluación](../../evaluacion/informes/2026-12-22-avisos.md)).
+- **SC-806**: 1 min 49 s. Ya había usado el formulario antes y le costó encontrar la plaga. No se midió en un móvil, y fue antes
   de T-236, que pone entre las autorizadas las plagas que cubre un uso más general. El alumno comprobó también que, en los avisos de la
   eficacia, «Ver la fuente» muestra el art. 16 y el anexo III (T-233).
 - **SC-805** se midió en un navegador que imita un Pixel 7, con una sola conexión y pocos tratamientos.
@@ -71,7 +70,7 @@ Con un solo usuario, el p95 en el portátil es de 143 ms. No se ha demostrado cu
 
 **`GET /avisos` supera los 300 ms**: 0,37 s de mediana, con 1 000 tratamientos y un solo usuario en el portátil; antes tardaba entre 15 y 18 s.
 Con 20 usuarios no se ha medido. El alumno lo deja como excepción anotada y **no enmienda la constitución por ahora**: espera a medir toda la
-API con T-67 de la 001 (decisión del 2026-12-22). El motivo de aceptar la excepción mientras tanto está pendiente de que lo complete el alumno.
+API con T-67 de la 001 (decisión del 2026-12-22). Motivo del alumno para aceptar la excepción mientras tanto: «De 0,37 a 0,30 segundos van 0,07, que no es prácticamente nada de tiempo; por tanto, sería una pérdida de tiempo que podríamos emplear en implementar algo más importante».
 
 ## Recorrido de la guía (T-232)
 
@@ -102,15 +101,11 @@ Los requisitos vigentes (REQ-80 a REQ-88 y REQ-91 a REQ-93) tienen pruebas que l
 | Backend (pytest) | 1 162 en verde con T-235; con T-236 se repitieron los casos compartidos y la jerarquía (126 en verde) |
 | PWA (Vitest), lint y tipos | 428 en verde |
 | E2E (Playwright) | 6 en verde |
-| Evaluación SC-801 | 27 de 28: C07, pendiente de revisar |
+| Evaluación SC-801 | 28 de 28, con C07 actualizado por el alumno |
 | CI y flujo de rendimiento | **No ejecutados**: los commits no se han subido hasta que el alumno revise C07 |
 
 ## Pendiente para cerrar y fusionar
 
-1. Revisar el resultado esperado de C07 en `evaluacion/tratamientos.yaml`.
-2. Subir los commits y comprobar que el CI y el flujo de rendimiento quedan en verde.
-3. Completar el motivo de la excepción de `GET /avisos` en Decisiones.
-4. Confirmar la unidad del tiempo de SC-806.
-5. Aprobar el punto de control de H15.
+1. Aprobar el punto de control de H15.
 
 Las demás limitaciones, incluida la del asistente (16 de 20, con un criterio de 18), están en [spec.md](spec.md), «Limitaciones conocidas».

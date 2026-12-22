@@ -135,8 +135,8 @@ tratamientos:
   otros: []
   esperados: []
 - id: C07
-  caso: 'AMPEXIO anotado en litros cuando la dosis del uso está en kg/ha: unidades distintas, no se compara (REQ-84), aunque
-    el número sea mayor.'
+  caso: 'AMPEXIO anotado en litros cuando la dosis del uso está en kg/ha: unidades distintas, no se compara, aunque el número
+    sea mayor, y se avisa de por qué (REQ-84, T-235).'
   revisada: true
   fecha: '2026-06-12'
   eficacia: buena
@@ -151,7 +151,8 @@ tratamientos:
     cantidad: 5
     unidad: L
   otros: []
-  esperados: []
+  esperados:
+  - tipo: faltan_datos_listado
 - id: C08
   caso: 'HIDRO 40 WG en tomate contra la mancha bacteriana del tomate, Xanthomonas vesicatoria (9.11.7): en tomate está
     autorizado contra «Bacteriosis» (9), que es general y contiene ese código, así que lo cubre (REQ-83). El código 9.11.7
