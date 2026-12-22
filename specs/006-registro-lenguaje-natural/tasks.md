@@ -8,7 +8,8 @@ description: "Tareas de implementación de la funcionalidad 006: registro de tra
 le ha dicho que empiece, según comunica el alumno el 2026-12-21), [research.md](research.md) (R60–R69), [data-model.md](data-model.md),
 [contracts/openapi.yaml](contracts/openapi.yaml), [quickstart.md](quickstart.md) y constitución v3.0.0.
 
-> **Estado**: propuestas el 2026-12-21; pendientes de la aprobación del alumno (principio II). No se implementa ninguna antes.
+> **Estado**: aprobadas por el alumno el 2026-12-22 (principio II), con las cinco precisiones. La implementación empieza cuando la 008
+> esté cerrada (T-300).
 
 **Numeración**: de T-300 a T-318, para que cada `T-xx` sea único en el proyecto (la 008 llega a T-236).
 
@@ -17,9 +18,9 @@ tras cada tarea, y parada en el punto de control de cada hito. Cada prueba cita 
 Claude.** Las únicas llamadas reales son las de T-314 y T-316, cada una con permiso del alumno; su gasto se anota en `research.md`, no en el
 registro del proceso.
 
-## Precisiones propuestas
+## Precisiones aprobadas (2026-12-22)
 
-Salen de contrastar el plan con la 008 ya implementada. El alumno las aprueba o las rechaza junto con las tareas; T-301 las lleva a los artefactos.
+Salen de contrastar el plan con la 008 ya implementada. El alumno las aprobó junto con las tareas; T-301 las lleva a los artefactos.
 
 1. **Plaga (R63).** El plan pide que el nombre sea igual al del catálogo. Los nombres del listado son largos («Mildiu de la vid, Plasmopara
    viticola»; «Áfidos, pulgones, Aphididae»), así que «mildiu» o «pulgón» no coincidirían nunca y el aviso de plaga no se podría calcular.

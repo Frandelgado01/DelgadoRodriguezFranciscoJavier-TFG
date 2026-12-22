@@ -4,7 +4,7 @@
 2026-12-17)
 
 **Estado**: aprobado por el alumno (2026-12-17, «Sí, lo apruebo»); el tutor da paso a empezar (comunicado por el alumno el
-2026-12-21); tareas en [tasks.md](tasks.md), pendientes de la aprobación del alumno
+2026-12-21); tareas en [tasks.md](tasks.md), aprobadas por el alumno el 2026-12-22
 
 **Entrada**: spec de la 006; planes de la 001 (formulario, sesión, PWA sin conexión), de la 002 (cliente de Claude, límite y consumo)
 y de la 008 (catálogos del listado y avisos al guardar); constitución v3.0.0.
