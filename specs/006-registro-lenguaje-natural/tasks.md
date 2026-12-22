@@ -55,7 +55,7 @@ Salen de contrastar el plan con la 008 ya implementada. El alumno las aprobó ju
   `specs/006-registro-lenguaje-natural/contracts/openapi.yaml`. (Plan, orden de hitos)
 - [X] T-301 Llevar las precisiones aprobadas a `spec.md` (REQ-62, REQ-63, REQ-64 y REQ-69), `research.md` (R61 a R64 y R68), `data-model.md` y
   `quickstart.md`. (Principio I)
-- [ ] T-302 [P] [US1] Escribir las pruebas (deben fallar) de `backend/tests/unit/test_comprobar_menciones.py`: se conserva la mención cuyo
+- [X] T-302 [P] [US1] Escribir las pruebas (deben fallar) de `backend/tests/unit/test_comprobar_menciones.py`: se conserva la mención cuyo
   fragmento está en la frase, sin contar mayúsculas, tildes ni espacios; se descarta la que no está, la de tipo desconocido, la fecha futura o
   mal formada, la cantidad que no figura en el fragmento («2» y «dos» valen para 2; «20», no) y el texto que no está en él; una unidad distinta
   de kg, l o ha es `otra`; la lista vacía es válida. (REQ-62, REQ-65; R62)
