@@ -498,6 +498,24 @@ describe("cultivo y plaga del listado (REQ-91, REQ-06; historia 4)", () => {
     ]);
   });
 
+  it("escenario 2 (T-236): una plaga general autorizada pone también entre las autorizadas las que contiene, sin conexión", async () => {
+    // REQ-83: la misma jerarquía que las reglas. «Gramíneas anuales» (1.2.1.1) cubre «Vallico» (1.2.1.1.10), pero no
+    // a su hermana «Ciperáceas anuales» (1.2.1.2) ni a la más general «Gramíneas» (1.2.1).
+    await base.plagasListado.bulkPut([
+      { codigo: "1.2.1", nombre: "Gramíneas" },
+      { codigo: "1.2.1.1", nombre: "Gramíneas anuales" },
+      { codigo: "1.2.1.1.10", nombre: "Vallico, Lolium rigidum" },
+      { codigo: "1.2.1.2", nombre: "Ciperáceas anuales" },
+    ]);
+    await base.usosExplotacion.put({ numeroRegistro: "ES-00123", codigoCultivo: VID, codigoPlaga: "1.2.1.1" });
+    await abrir();
+    await rellenar();
+    expect(grupos()).toEqual([
+      ["Autorizadas para el producto y el cultivo", ["Gramíneas anuales", "Mildiu de la vid", "Vallico, Lolium rigidum"]],
+      ["Resto del listado", ["Ciperáceas anuales", "Gramíneas", "Oídio de la vid", "Polilla del racimo"]],
+    ]);
+  });
+
   it("escenario 2: sin producto del listado elegido ofrece todas las plagas por nombre, y «otra» la primera", async () => {
     await abrir();
     expect(plagas()).toEqual([

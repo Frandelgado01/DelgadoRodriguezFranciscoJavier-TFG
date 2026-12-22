@@ -3,7 +3,7 @@
 import type { Esquemas } from "../../api/cliente";
 import { baseActual } from "../../db/base";
 import type { CodigoListado, Maestro, OperacionCola, ProductoListado, UsoExplotacion } from "../../db/esquema";
-import { cubreCultivo, numeroComparable } from "../../dominio/codigos";
+import { cubreCultivo, cubrePlaga, numeroComparable } from "../../dominio/codigos";
 import { fechaEnMadrid, hoyEnMadrid } from "../../dominio/fechas";
 import type { TratamientoNuevo } from "../../sync/cola";
 import { buscarCorregible } from "../../sync/pendientes";
@@ -82,8 +82,9 @@ export async function leerCatalogos(): Promise<Catalogos> {
 }
 
 /**
- * Plagas del listado con las autorizadas primero: las de algún uso de un producto elegido en un cultivo que cubre el
- * de alguna parcela (historia 4, escenario 2). Sin ninguna autorizada, todas van en el resto.
+ * Plagas del listado con las autorizadas primero: las que cubre, con la jerarquía de REQ-83, la de algún uso de un
+ * producto elegido en un cultivo que cubre el de alguna parcela (historia 4, escenario 2). Sin ninguna autorizada, todas
+ * van en el resto.
  */
 export function plagasOrdenadas(
   c: Catalogos,
@@ -93,15 +94,17 @@ export function plagasOrdenadas(
   const numeros = new Set(
     c.productos.filter((p) => productoIds.includes(p.id)).map((p) => numeroComparable(p.numeroRegistro)),
   );
-  const autorizadas = new Set(
+  const plagasUsos = new Set(
     c.usos
       .filter((uso) => numeros.has(numeroComparable(uso.numeroRegistro)))
       .filter((uso) => codigosCultivo.some((codigo) => cubreCultivo(uso.codigoCultivo, codigo)))
       .map((uso) => uso.codigoPlaga),
   );
+  // Una plaga está autorizada si la cubre la de algún uso: la general cubre las que contiene (REQ-83; T-236).
+  const autorizada = (p: CodigoListado) => [...plagasUsos].some((general) => cubrePlaga(general, p.codigo));
   return {
-    autorizadas: c.plagasListado.filter((p) => autorizadas.has(p.codigo)),
-    resto: c.plagasListado.filter((p) => !autorizadas.has(p.codigo)),
+    autorizadas: c.plagasListado.filter(autorizada),
+    resto: c.plagasListado.filter((p) => !autorizada(p)),
   };
 }
 

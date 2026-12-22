@@ -19,6 +19,7 @@ from typing import Any
 
 import pytest
 
+from cuaderno.avisos.codigos import cubre_cultivo, cubre_plaga
 from cuaderno.dominio import dosis, validacion
 
 FICHERO_CASOS = Path(__file__).resolve().parents[3] / "compartido" / "casos-validacion.json"
@@ -41,7 +42,8 @@ def _dosis(entrada: dict[str, Any]) -> list[dict[str, str]]:
 
 
 # Regla del fichero de casos → función del dominio que la implementa. Se amplía con cada regla nueva
-# (contraseña y correo en T-17; REQ-02 y REQ-04 en T-31; plazos en T-44; dosis en T-73).
+# (contraseña y correo en T-17; REQ-02 y REQ-04 en T-31; plazos en T-44; dosis en T-73; jerarquía de
+# cultivos y plagas de REQ-83 en T-236 de la 008).
 REGLAS: dict[str, Callable[[Any], Any]] = {
     "contrasena": validacion.validar_contrasena,
     "correo": validacion.validar_correo,
@@ -49,6 +51,8 @@ REGLAS: dict[str, Callable[[Any], Any]] = {
         e["datos"], date.fromisoformat(e["hoy"]), e["superficies"]
     ),
     "dosis": _dosis,
+    "jerarquia_cultivo": lambda e: cubre_cultivo(e["uso"], e["tratamiento"]),
+    "jerarquia_plaga": lambda e: cubre_plaga(e["uso"], e["tratamiento"]),
 }
 
 

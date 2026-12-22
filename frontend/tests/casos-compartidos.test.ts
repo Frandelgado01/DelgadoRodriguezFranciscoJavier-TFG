@@ -5,6 +5,7 @@
 // regla divergen, falla la prueba de una de ellas. Cada caso es una prueba con su REQ-xx en el nombre.
 import { describe, expect, it } from "vitest";
 import datos from "../../compartido/casos-validacion.json";
+import { cubreCultivo, cubrePlaga } from "../src/dominio/codigos";
 import { calcularDosis } from "../src/dominio/dosis";
 import { validarContrasena, validarCorreo, validarTratamiento } from "../src/dominio/validacion";
 
@@ -17,12 +18,15 @@ interface Caso {
 }
 
 // Regla del fichero de casos → función del dominio que la implementa. Se amplía con cada regla nueva
-// (contraseña y correo en T-17; REQ-02 y REQ-04 en T-32; plazos en T-45; dosis en T-74).
+// (contraseña y correo en T-17; REQ-02 y REQ-04 en T-32; plazos en T-45; dosis en T-74; jerarquía de cultivos y
+// plagas de REQ-83 en T-236 de la 008).
 const reglas: Record<string, (entrada: never) => unknown> = {
   contrasena: validarContrasena,
   correo: validarCorreo,
   tratamiento: validarTratamiento,
   dosis: calcularDosis,
+  jerarquia_cultivo: (e: { uso: string; tratamiento: string }) => cubreCultivo(e.uso, e.tratamiento),
+  jerarquia_plaga: (e: { uso: string; tratamiento: string }) => cubrePlaga(e.uso, e.tratamiento),
 };
 
 const casos = (datos as { casos: Caso[] }).casos;

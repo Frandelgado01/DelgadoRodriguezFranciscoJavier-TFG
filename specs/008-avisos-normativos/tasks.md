@@ -218,5 +218,5 @@ Añadida por `/speckit-converge` el 2026-12-21 (T-232). Propuestas pendientes de
   como «Avenas locas», da un aviso falso de plaga no autorizada. per REQ-83, REQ-91 (contradicts)
 - [X] T-235 Decir por qué no se compara la dosis cuando la unidad de la cantidad no es la del uso (L frente a kg/ha), o quitarlo de la
   especificación: hoy no se compara y no se dice nada. per Casos límite, REQ-84 (partial)
-- [ ] T-236 Poner entre las plagas autorizadas del formulario también las que cubre un uso más general, con la jerarquía de REQ-83: hoy
+- [X] T-236 Poner entre las plagas autorizadas del formulario también las que cubre un uso más general, con la jerarquía de REQ-83: hoy
   `plagasOrdenadas` solo compara el código exacto. per US4/AC2 (partial)
