@@ -90,8 +90,13 @@ describe("crear cuenta (REQ-20)", () => {
 
     await waitFor(() => expect(window.location.pathname).toBe("/"));
     expect(llamadas[0]).toEqual({ clave: "POST /api/cuenta", cuerpo: { correo: CUENTA.correo, contrasena: FRASE } });
-    // Después descarga los datos maestros (T-28) y los tratamientos (T-83); aquí fallan y no impiden abrirlo.
+    // Después descarga los datos maestros (T-28), los catálogos del listado (T-210 de la 008; REQ-91) y los
+    // tratamientos (T-83); aquí fallan y no impiden abrirlo.
     expect(llamadas.slice(1).map((l) => l.clave).sort()).toEqual([
+      "GET /api/catalogo/cultivos",
+      "GET /api/catalogo/plagas",
+      "GET /api/catalogo/productos",
+      "GET /api/catalogo/usos-explotacion",
       "GET /api/equipos",
       "GET /api/parcelas",
       "GET /api/personas",

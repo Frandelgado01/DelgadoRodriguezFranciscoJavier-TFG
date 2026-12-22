@@ -1324,6 +1324,83 @@
       }
     },
     "/tratamientos/{id}": {
+      "patch": {
+        "tags": [
+          "tratamientos"
+        ],
+        "summary": "Completar la eficacia de un tratamiento guardado (REQ-93; R90 de la 008)",
+        "description": "Versión reducida del PATCH de la 001: solo la eficacia, y solo si el tratamiento no la tiene. Idempotente por `idOperacion`.",
+        "operationId": "completar_eficacia_tratamientos__id__patch",
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompletarEficacia"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tratamiento"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe en la explotación del usuario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "La versión ha cambiado o ya tiene eficacia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos no válidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidacion"
+                }
+              }
+            }
+          }
+        }
+      },
       "get": {
         "tags": [
           "tratamientos"
@@ -1751,10 +1828,508 @@
           }
         ]
       }
+    },
+    "/catalogo/cultivos": {
+      "get": {
+        "tags": [
+          "catalogo"
+        ],
+        "summary": "Catálogo de cultivos del listado (REQ-91)",
+        "operationId": "listar_cultivos_catalogo_cultivos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Codigo"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Cultivos Catalogo Cultivos Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ]
+      }
+    },
+    "/catalogo/plagas": {
+      "get": {
+        "tags": [
+          "catalogo"
+        ],
+        "summary": "Catálogo de plagas del listado (REQ-91)",
+        "operationId": "listar_plagas_catalogo_plagas_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Codigo"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Plagas Catalogo Plagas Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ]
+      }
+    },
+    "/catalogo/productos": {
+      "get": {
+        "tags": [
+          "catalogo"
+        ],
+        "summary": "Productos del listado, para proponer el nombre y el estado al dar de alta uno (REQ-91)",
+        "operationId": "listar_productos_catalogo_productos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProductoCatalogo"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Productos Catalogo Productos Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ]
+      }
+    },
+    "/catalogo/usos-explotacion": {
+      "get": {
+        "tags": [
+          "catalogo"
+        ],
+        "summary": "Pares cultivo–plaga autorizados de los productos de la explotación, para ordenar la lista de plagas (REQ-91; R87)",
+        "operationId": "listar_usos_explotacion_catalogo_usos_explotacion_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UsoExplotacion"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Usos Explotacion Catalogo Usos Explotacion Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ]
+      }
+    },
+    "/avisos/comprobar": {
+      "post": {
+        "tags": [
+          "avisos"
+        ],
+        "summary": "Comprobar un borrador sin guardarlo (REQ-80 a REQ-86; R84)",
+        "description": "Mismos datos que POST /tratamientos (el id y registradoEn son opcionales). No guarda nada ni cuenta para el límite. Lo usan el formulario al pulsar «Guardar» y la 006.",
+        "operationId": "comprobar_borrador_avisos_comprobar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Borrador"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListaAvisos"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos no válidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidacion"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ]
+      }
+    },
+    "/tratamientos/{id}/avisos": {
+      "get": {
+        "tags": [
+          "avisos"
+        ],
+        "summary": "Avisos de un tratamiento guardado (REQ-80, REQ-87)",
+        "operationId": "avisos_de_tratamiento_tratamientos__id__avisos_get",
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvisosTratamiento"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe en la explotación del usuario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/avisos": {
+      "get": {
+        "tags": [
+          "avisos"
+        ],
+        "summary": "Avisos abiertos de la explotación, por tratamiento (REQ-80)",
+        "operationId": "avisos_de_la_explotacion_avisos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AvisosTratamiento"
+                  },
+                  "type": "array",
+                  "title": "Response Avisos De La Explotacion Avisos Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ]
+      }
+    },
+    "/avisos/pregunta": {
+      "post": {
+        "tags": [
+          "avisos"
+        ],
+        "summary": "Preguntar al asistente por un aviso (REQ-88; R86)",
+        "description": "Responde como POST /consultas de la 002 y cuenta para el mismo límite. Solo salen del servidor el producto, el cultivo, la plaga, la fecha, la dosis, el aviso y sus fuentes, sin el condicionamiento de los usos. No busca en el corpus: el asistente solo recibe las fuentes de ese aviso.",
+        "operationId": "preguntar_por_un_aviso_avisos_pregunta_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreguntaAviso"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Respuesta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe en la explotación del usuario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos no válidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidacion"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Se ha llegado al límite diario (REQ-36)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimiteAlcanzado"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No se ha podido buscar o redactar la respuesta; se puede reintentar (REQ-37)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieSesion": []
+          }
+        ]
+      }
     }
   },
   "components": {
     "schemas": {
+      "Aviso": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "falta_eficacia",
+              "eficacia_vencida",
+              "producto_no_figura",
+              "producto_cancelado",
+              "producto_caducado",
+              "faltan_datos_listado",
+              "cultivo_no_autorizado",
+              "plaga_no_autorizada",
+              "dosis_superior",
+              "intervalo_menor"
+            ],
+            "title": "Tipo"
+          },
+          "gravedad": {
+            "type": "string",
+            "enum": [
+              "falta",
+              "posible_incumplimiento"
+            ],
+            "title": "Gravedad"
+          },
+          "parcelaId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parcelaid"
+          },
+          "numeroRegistro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numeroregistro",
+            "description": "Producto del aviso; null en los que son de todo el tratamiento"
+          },
+          "mensaje": {
+            "type": "string",
+            "title": "Mensaje"
+          },
+          "queHacer": {
+            "type": "string",
+            "title": "Quehacer"
+          },
+          "fechaListado": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fechalistado",
+            "description": "Fecha del listado con que se calculó; null en los de la eficacia"
+          },
+          "fuentes": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/FuenteUso"
+                },
+                {
+                  "$ref": "#/components/schemas/FuenteNorma"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "tipo",
+                "mapping": {
+                  "norma": "#/components/schemas/FuenteNorma",
+                  "uso": "#/components/schemas/FuenteUso"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Fuentes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "gravedad",
+          "mensaje",
+          "queHacer",
+          "fuentes"
+        ],
+        "title": "Aviso"
+      },
+      "AvisosTratamiento": {
+        "properties": {
+          "tratamientoId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Tratamientoid"
+          },
+          "avisos": {
+            "items": {
+              "$ref": "#/components/schemas/Aviso"
+            },
+            "type": "array",
+            "title": "Avisos",
+            "description": "Solo de reglas (REQ-80)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tratamientoId",
+          "avisos"
+        ],
+        "title": "AvisosTratamiento"
+      },
       "Bloque": {
         "properties": {
           "texto": {
@@ -1776,6 +2351,136 @@
           "citas"
         ],
         "title": "Bloque"
+      },
+      "Borrador": {
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha",
+            "description": "≤ hoy (REQ-04)"
+          },
+          "problema": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Problema"
+          },
+          "codigoPlaga": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigoplaga",
+            "description": "Código del catálogo de plagas; null si es «otra» (REQ-91)"
+          },
+          "aplicadorId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Aplicadorid"
+          },
+          "asesorId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asesorid"
+          },
+          "equipoId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Equipoid"
+          },
+          "parcelas": {
+            "items": {
+              "$ref": "#/components/schemas/ParcelaTratadaNueva"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Parcelas"
+          },
+          "productos": {
+            "items": {
+              "$ref": "#/components/schemas/ProductoAplicadoNuevo"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Productos"
+          },
+          "eficacia": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "buena",
+                  "regular",
+                  "mala"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eficacia"
+          },
+          "observaciones": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observaciones"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "registradoEn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registradoen"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha",
+          "problema",
+          "aplicadorId",
+          "equipoId",
+          "parcelas",
+          "productos"
+        ],
+        "title": "Borrador",
+        "description": "Datos de POST /tratamientos sin guardar: el id y registradoEn son opcionales (R84)."
       },
       "Cita": {
         "properties": {
@@ -1834,6 +2539,58 @@
           "urlOficial"
         ],
         "title": "Cita"
+      },
+      "Codigo": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "nombre"
+        ],
+        "title": "Codigo",
+        "description": "Cultivo o plaga del listado, con su código y su nombre literal."
+      },
+      "CompletarEficacia": {
+        "properties": {
+          "idOperacion": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Idoperacion",
+            "description": "Idempotencia (R4 de la 001)"
+          },
+          "versionBase": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Versionbase"
+          },
+          "eficacia": {
+            "type": "string",
+            "enum": [
+              "buena",
+              "regular",
+              "mala"
+            ],
+            "title": "Eficacia"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "idOperacion",
+          "versionBase",
+          "eficacia"
+        ],
+        "title": "CompletarEficacia",
+        "description": "PATCH reducido de la 008: solo la eficacia, si el tratamiento no la tiene (REQ-93; R90)."
       },
       "ConfirmacionRecuperacion": {
         "properties": {
@@ -2077,6 +2834,150 @@
         "title": "EsperaAcceso",
         "description": "Respuesta 429 del inicio de sesión (REQ-22)."
       },
+      "FuenteNorma": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "const": "norma",
+            "title": "Tipo",
+            "default": "norma"
+          },
+          "cita": {
+            "$ref": "#/components/schemas/Cita"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cita"
+        ],
+        "title": "FuenteNorma",
+        "description": "Fragmento literal de la norma del corpus, como una cita de la 002 (REQ-87)."
+      },
+      "FuenteUso": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "const": "uso",
+            "title": "Tipo",
+            "default": "uso"
+          },
+          "numeroRegistro": {
+            "type": "string",
+            "title": "Numeroregistro"
+          },
+          "producto": {
+            "type": "string",
+            "title": "Producto"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          },
+          "fechaListado": {
+            "type": "string",
+            "format": "date",
+            "title": "Fechalistado"
+          },
+          "cultivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cultivo"
+          },
+          "plaga": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plaga"
+          },
+          "dosisMin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dosismin"
+          },
+          "dosisMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dosismax"
+          },
+          "unidadDosis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidaddosis"
+          },
+          "aplicaciones": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aplicaciones"
+          },
+          "intervalo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intervalo"
+          },
+          "condicionamiento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condicionamiento",
+            "description": "Literal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "numeroRegistro",
+          "producto",
+          "estado",
+          "fechaListado"
+        ],
+        "title": "FuenteUso",
+        "description": "Datos del producto en el listado y, si el aviso es de un uso, la fila literal (REQ-87)."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -2128,6 +3029,22 @@
           "disponibleEn"
         ],
         "title": "LimiteAlcanzado"
+      },
+      "ListaAvisos": {
+        "properties": {
+          "avisos": {
+            "items": {
+              "$ref": "#/components/schemas/Aviso"
+            },
+            "type": "array",
+            "title": "Avisos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "avisos"
+        ],
+        "title": "ListaAvisos"
       },
       "Mensaje": {
         "properties": {
@@ -2579,6 +3496,18 @@
             ],
             "title": "Productosemilla"
           },
+          "codigoCultivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigocultivo",
+            "description": "Código del catálogo de cultivos; null en los anteriores a la 008 (REQ-91)"
+          },
           "numeroOrden": {
             "type": "integer",
             "minimum": 1.0,
@@ -2592,6 +3521,7 @@
           "superficieTratada",
           "cultivoEspecie",
           "cultivoVariedad",
+          "codigoCultivo",
           "numeroOrden"
         ],
         "title": "ParcelaTratada"
@@ -2633,6 +3563,13 @@
               }
             ],
             "title": "Productosemilla"
+          },
+          "codigoCultivo": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Codigocultivo",
+            "description": "Código del catálogo de cultivos (REQ-91)"
           }
         },
         "type": "object",
@@ -2640,7 +3577,8 @@
           "parcelaId",
           "superficieTratada",
           "cultivoEspecie",
-          "cultivoVariedad"
+          "cultivoVariedad",
+          "codigoCultivo"
         ],
         "title": "ParcelaTratadaNueva"
       },
@@ -2747,6 +3685,60 @@
           "pregunta"
         ],
         "title": "Pregunta"
+      },
+      "PreguntaAviso": {
+        "properties": {
+          "tratamientoId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Tratamientoid"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "falta_eficacia",
+              "eficacia_vencida",
+              "producto_cancelado",
+              "producto_caducado",
+              "cultivo_no_autorizado",
+              "plaga_no_autorizada",
+              "dosis_superior",
+              "intervalo_menor"
+            ],
+            "title": "Tipo"
+          },
+          "parcelaId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parcelaid"
+          },
+          "numeroRegistro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numeroregistro",
+            "description": "El del aviso: distingue dos avisos iguales de productos distintos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tratamientoId",
+          "tipo"
+        ],
+        "title": "PreguntaAviso",
+        "description": "El aviso por el que se pregunta: se vuelve a calcular en el servidor (R86)."
       },
       "Producto": {
         "properties": {
@@ -2945,6 +3937,30 @@
           "fechaListado"
         ],
         "title": "ProductoAutorizado"
+      },
+      "ProductoCatalogo": {
+        "properties": {
+          "numeroRegistro": {
+            "type": "string",
+            "title": "Numeroregistro"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "numeroRegistro",
+          "nombre",
+          "estado"
+        ],
+        "title": "ProductoCatalogo",
+        "description": "Producto del listado, para proponer el nombre oficial y el estado al dar de alta uno."
       },
       "ProductoConCultivos": {
         "properties": {
@@ -3201,6 +4217,19 @@
             "minLength": 1,
             "title": "Problema"
           },
+          "codigoPlaga": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigoplaga",
+            "description": "Código del catálogo de plagas; null si es «otra» (REQ-91)"
+          },
           "aplicadorId": {
             "type": "string",
             "format": "uuid",
@@ -3316,6 +4345,19 @@
             "maxLength": 200,
             "minLength": 1,
             "title": "Problema"
+          },
+          "codigoPlaga": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigoplaga",
+            "description": "Código del catálogo de plagas; null si es «otra» (REQ-91)"
           },
           "aplicadorId": {
             "type": "string",
@@ -3491,6 +4533,30 @@
           "tipoUsuario"
         ],
         "title": "UsoAutorizado"
+      },
+      "UsoExplotacion": {
+        "properties": {
+          "numeroRegistro": {
+            "type": "string",
+            "title": "Numeroregistro"
+          },
+          "codigoCultivo": {
+            "type": "string",
+            "title": "Codigocultivo"
+          },
+          "codigoPlaga": {
+            "type": "string",
+            "title": "Codigoplaga"
+          }
+        },
+        "type": "object",
+        "required": [
+          "numeroRegistro",
+          "codigoCultivo",
+          "codigoPlaga"
+        ],
+        "title": "UsoExplotacion",
+        "description": "Par cultivo–plaga autorizado de un producto de la explotación (con el número del listado)."
       },
       "ValidationError": {
         "properties": {

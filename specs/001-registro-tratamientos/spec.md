@@ -40,6 +40,10 @@
   2026-11-25): se amplía REQ-06 con dos reglas que faltaban, la pertenencia de los registros del dispositivo a su cuenta y
   qué ocurre con un registro que el servidor rechaza, y se añaden sus casos límite. No cambia ningún dato del
   registro ni su base normativa. El 2026-11-25 se añaden sus escenarios 8 a 10 (principio III de la constitución).
+- 2026-12-01, funcionalidad 008 (avisos normativos; spec aprobada por el alumno): para comparar cada tratamiento con los
+  usos autorizados, el cultivo de cada parcela tratada se elige además del catálogo del listado del MAPA, la plaga puede
+  elegirse de él y el producto se enlaza al del listado por su número de registro (REQ-01, REQ-05 y REQ-16). Se
+  conservan la especie, la variedad, el texto del problema y el alta libre de productos. Detalle en REQ-91 de la 008.
 
 **Entrada**: descripción del alumno: "Registro de tratamientos fitosanitarios según
 docs/conceptos/04-normativa-cuaderno-de-campo.md"
@@ -260,8 +264,10 @@ Cada requisito cita la norma de la que deriva (principio IV de la constitución)
   fitosanitario, con nombre comercial y número de registro; (h) equipo de aplicación, con su número ROMA si
   procede; (i) cantidad de producto en kg o l; (j) valoración de la eficacia; (k) observaciones.
   La valoración de la eficacia se elige de una escala cerrada (buena, regular, mala); los matices se escriben en
-  observaciones, que es texto libre. *Fuente: RD 1311/2012, art. 16 y anexo III, parte I, sección B; escala de
-  la eficacia: apoyo, a contrastar en el plan con los catálogos del SIEX (anexo VII).*
+  observaciones, que es texto libre. Para la 008, el cultivo (e) se elige además del catálogo de cultivos del
+  listado del MAPA, y la plaga (c) puede elegirse de su catálogo de plagas o escribirse. *Fuente: RD 1311/2012,
+  art. 16 y anexo III, parte I, sección B; escala de la eficacia: apoyo, a contrastar en el plan con los catálogos
+  del SIEX (anexo VII); catálogos: listado del MAPA (REQ-91 de la 008).*
 - **REQ-02**: El sistema MUST exigir para guardar un tratamiento los datos a, b, c, d (aplicador), e (especie y
   variedad), f, g, h (equipo) e i. El asesor, el número ROMA, el producto de la semilla, la eficacia y las
   observaciones son opcionales al guardar. *Fuente: RD 1311/2012, anexo III, parte I, sección B ("en su caso",
@@ -273,7 +279,8 @@ Cada requisito cita la norma de la que deriva (principio IV de la constitución)
   explicar en lenguaje llano qué dato es incorrecto y por qué. *Apoyo: constitución, principio V.*
 - **REQ-05**: Al elegir una parcela, el sistema MUST proponer su cultivo actual (especie y variedad), que el
   agricultor puede cambiar. El tratamiento MUST conservar el cultivo con que se registró aunque el de la parcela
-  cambie después. *Fuente: RD 1311/2012, anexo III, parte I, secciones A y B (e).*
+  cambie después. El cultivo del catálogo del MAPA se propone con el último usado en esa parcela (REQ-91 de la
+  008). *Fuente: RD 1311/2012, anexo III, parte I, secciones A y B (e).*
 - **REQ-06**: El registro de tratamientos MUST funcionar sin conexión: los tratamientos registrados o
   modificados sin conexión se guardan en el dispositivo, se identifican como pendientes de sincronizar y se
   sincronizan sin pérdida al recuperar la conexión. Los registros guardados en un dispositivo pertenecen a la cuenta
@@ -348,8 +355,9 @@ Cada requisito cita la norma de la que deriva (principio IV de la constitución)
   RD 1311/2012, anexo III, parte I, secciones A.1 (c, h) y B (d); minimización de datos: constitución,
   principio VI.*
 - **REQ-16**: El agricultor MUST poder dar de alta un producto fitosanitario (nombre comercial y número de
-  registro) desde el propio registro del tratamiento, y reutilizarlo después. *Fuente: RD 1311/2012, anexo III,
-  sección B (g).*
+  registro) desde el propio registro del tratamiento, y reutilizarlo después. Si el número de registro está en el
+  listado del MAPA, el producto queda enlazado a él; si no, se guarda igual (REQ-91 y REQ-82 de la 008). *Fuente:
+  RD 1311/2012, anexo III, sección B (g).*
 - **REQ-17**: Dar de baja una parcela, persona, equipo o producto MUST impedir su uso en tratamientos nuevos sin
   alterar los tratamientos ya registrados. *Apoyo: trazabilidad del registro.*
 

@@ -9,10 +9,10 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 import { llamar, type Esquemas } from "../../api/cliente";
 import { AreaTexto } from "../../componentes/AreaTexto";
 import { Enlace } from "../../componentes/Enlace";
+import { BUSCANDO, instante, VerRespuesta } from "../../componentes/Respuesta";
 import { fechaCorta } from "../explotacion/formato";
 
 type Respuesta = Esquemas["Respuesta"];
-type Cita = Esquemas["Cita"];
 type Limite = Esquemas["Limite"];
 type Norma = Esquemas["Norma"];
 
@@ -20,16 +20,6 @@ const MAXIMO_PREGUNTA = 500;
 const SIN_CONEXION =
   "Las consultas necesitan conexión. Lo que has escrito se conserva: inténtalo cuando tengas cobertura.";
 const ERROR_GENERICO = "Ahora mismo no se puede preparar la respuesta. Inténtalo de nuevo dentro de un rato.";
-
-const ZONA = "Europe/Madrid";
-const DIA = new Intl.DateTimeFormat("es-ES", { timeZone: ZONA, day: "2-digit", month: "2-digit", year: "numeric" });
-const HORA = new Intl.DateTimeFormat("es-ES", { timeZone: ZONA, hour: "numeric", minute: "2-digit", hourCycle: "h23" });
-
-/** «16/03/2026 a las 0:00», en hora peninsular. */
-function instante(iso: string): string {
-  const fecha = new Date(iso);
-  return `${DIA.format(fecha)} a las ${HORA.format(fecha)}`;
-}
 
 const AMBITO: Record<Norma["ambito"], string> = {
   europeo: "Norma europea",
@@ -77,89 +67,9 @@ function NormasIncluidas() {
   );
 }
 
-function referencia(cita: Cita): string {
-  const base = `${cita.norma}, ${cita.unidad}`;
-  return cita.apartado ? `${base}, apartado ${cita.apartado}` : base;
-}
-
 function quedan(restantes: number): string {
   if (restantes <= 0) return "Hoy ya no te quedan consultas.";
   return restantes === 1 ? "Te queda 1 consulta hoy." : `Te quedan ${restantes} consultas hoy.`;
-}
-
-/** El fragmento literal, con el extracto citado marcado dentro de él (REQ-39). */
-function Literal({ cita }: { cita: Cita }) {
-  const inicio = cita.texto.indexOf(cita.extracto);
-  if (inicio < 0 || cita.extracto === "") return <blockquote className="literal">{cita.texto}</blockquote>;
-  const fin = inicio + cita.extracto.length;
-  return (
-    <blockquote className="literal">
-      {cita.texto.slice(0, inicio)}
-      <mark>{cita.extracto}</mark>
-      {cita.texto.slice(fin)}
-    </blockquote>
-  );
-}
-
-function FichaCita({ cita }: { cita: Cita }) {
-  const nombre = referencia(cita);
-  return (
-    <section aria-label={nombre}>
-      <h3>{nombre}</h3>
-      <p>
-        {cita.organismo} · Última actualización: {fechaCorta(cita.fechaActualizacion)}
-      </p>
-      <Literal cita={cita} />
-      <p>
-        <a href={cita.urlOficial} target="_blank" rel="noopener noreferrer">
-          Ver el texto oficial
-        </a>
-      </p>
-    </section>
-  );
-}
-
-function VerRespuesta({ respuesta }: { respuesta: Respuesta }) {
-  const [abierta, setAbierta] = useState<number | null>(null);
-  const citaAbierta = abierta === null ? undefined : respuesta.citas[abierta];
-  return (
-    <section aria-label="Respuesta">
-      <h2>Respuesta</h2>
-      {respuesta.estado === "parcial" && (
-        <p>
-          <strong>Responde solo a una parte de tu pregunta:</strong> el resto no está en la normativa incluida.
-        </p>
-      )}
-      <p>
-        {respuesta.bloques.map((bloque, i) => (
-          <span key={i}>
-            {bloque.texto}
-            {bloque.citas.map((c) => (
-              <sup key={c}>[{c + 1}]</sup>
-            ))}
-          </span>
-        ))}
-      </p>
-      {respuesta.citas.length > 0 && (
-        <>
-          <h3>Fuentes</h3>
-          <ol>
-            {respuesta.citas.map((cita, i) => (
-              <li key={i}>
-                <button type="button" aria-expanded={abierta === i} onClick={() => setAbierta(abierta === i ? null : i)}>
-                  {referencia(cita)}
-                </button>
-              </li>
-            ))}
-          </ol>
-        </>
-      )}
-      {citaAbierta && <FichaCita cita={citaAbierta} />}
-      <p>
-        <small>{respuesta.aviso}</small>
-      </p>
-    </section>
-  );
 }
 
 export function Consultas() {
@@ -250,7 +160,7 @@ export function Consultas() {
         </button>
       </form>
       {restantes !== null && <p>{quedan(restantes)}</p>}
-      {esperando && <p role="status">Buscando en la normativa y redactando la respuesta…</p>}
+      {esperando && <p role="status">{BUSCANDO}</p>}
       {error && <p role="alert">{error}</p>}
       {reintentar && !esperando && (
         <button type="button" onClick={() => void enviar()}>

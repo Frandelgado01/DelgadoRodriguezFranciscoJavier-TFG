@@ -1,17 +1,30 @@
-// Qué operación de la cola toca enviar (T-40 y T-83; research R3 y R16).
+// Qué operación de la cola toca enviar (T-40 y T-83; research R3 y R16). Completar la eficacia se envía con PATCH
+// (T-220 de la 008; REQ-93).
+import type { Metodo } from "../api/cliente";
 import type { BaseLocal, OperacionCola } from "../db/esquema";
 import type { TratamientoNuevo } from "./cola";
 
-/** Ruta de la API de cada operación. Las demás operaciones llegan en T-61. */
-export const RUTAS = { crear_producto: "/productos", crear_tratamiento: "/tratamientos" } as const;
+/** Método y ruta de la API de cada operación; null si aún no se envía (las demás llegan en T-61). */
+export function peticion(operacion: OperacionCola): { metodo: Metodo; ruta: string } | null {
+  switch (operacion.tipo) {
+    case "crear_producto":
+      return { metodo: "POST", ruta: "/productos" };
+    case "crear_tratamiento":
+      return { metodo: "POST", ruta: "/tratamientos" };
+    case "corregir_tratamiento":
+      return { metodo: "PATCH", ruta: `/tratamientos/${operacion.entidadId}` };
+    default:
+      return null;
+  }
+}
 
 /** Primera operación que se puede enviar: un tratamiento espera a que se creen sus productos (R16). */
 export async function siguiente(base: BaseLocal): Promise<OperacionCola | undefined> {
   const operaciones = await base.cola.orderBy("orden").toArray();
   const sinCrear = new Set(operaciones.filter((o) => o.tipo === "crear_producto").map((o) => o.entidadId));
   return operaciones.find((o) => {
-    if (o.estado !== "pendiente" || !(o.tipo in RUTAS)) return false;
-    if (o.tipo === "crear_producto") return true;
+    if (o.estado !== "pendiente" || peticion(o) === null) return false;
+    if (o.tipo !== "crear_tratamiento") return true;
     return !(o.cuerpo as TratamientoNuevo).productos.some((linea) => sinCrear.has(linea.productoId));
   });
 }

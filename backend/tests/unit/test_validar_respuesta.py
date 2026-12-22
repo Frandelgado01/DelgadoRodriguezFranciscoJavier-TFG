@@ -449,3 +449,83 @@ def test_req39_el_texto_citado_se_compara_sin_tener_en_cuenta_los_espacios_de_ma
     cita = CitaModelo(0, 2, 3, "  " + CITA_TRES_ANOS.texto_citado.replace(" ", "  ") + "\n")
     respuesta = validar(_respondida(BloqueModelo("tres años", (cita,))), FRAGMENTOS)
     assert respuesta.estado == "respondida"
+
+
+# --- Valores que calcula el servidor en las preguntas desde un aviso (REQ-88 de la 008) ---
+
+ADMITIDOS = ("15/03/2026", "1,5 kg/ha", "nº ES-00288", "ES-00288", "nº 24826", "3 días", "un mes")
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "Anotaste 1,5 kg/ha el 15/03/2026.",
+        "Anotaste 1,5\u00a0Kg/ha.",
+        "El producto ES-00288 (nº 24826), a 3 días del otro.",
+        "Tienes un mes.",
+    ],
+)
+def test_req88_los_valores_admitidos_no_cuentan_como_cantidad(texto: str) -> None:
+    assert contiene_cifra_o_plazo(texto)
+    assert not contiene_cifra_o_plazo(texto, ADMITIDOS)
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "11,5 kg/ha",
+        "0,1,5 kg/ha",
+        "1,5",
+        "1,5 l/ha",
+        "1,5 kg",
+        "1,5 kg/ha/año",
+        "1,5 kg/hab",
+        "0,5 kg/ha",
+        "el triple de 1,5 kg/ha",
+        "entre 1 y 1,5 kg/ha",
+        "1-3 días",
+        "13 días",
+        "3 días y 2 horas",
+        "un mes y medio",
+        "dos meses",
+        "15/03/2027",
+        "24826 kg",
+        "ES-002889",
+        "ES-00288 kg",
+    ],
+)
+def test_req88_cualquier_otra_cantidad_sigue_contando(texto: str) -> None:
+    """Solo se admite el valor entero, con su unidad."""
+    assert contiene_cifra_o_plazo(texto, ADMITIDOS)
+
+
+def test_req88_sin_valores_admitidos_no_cambia_la_002() -> None:
+    fragmento = _fragmento("RD", "artículo 1", "La dosis tiene un tope.")
+    bloques = [
+        BloqueModelo("ESTADO: RESPONDIDA\nAnotaste 1,5 kg/ha. "),
+        BloqueModelo("Hay un tope", (CitaModelo(0, 0, 1, "La dosis tiene un tope."),)),
+    ]
+    assert validar(bloques, [fragmento]).estado == "sin_respaldo"
+    assert validar(bloques, [fragmento], ADMITIDOS).estado == "respondida"
+
+
+@pytest.mark.parametrize(
+    ("bloques", "motivo"),
+    [
+        ([], "sin_estado"),
+        ([BloqueModelo("Hola")], "sin_estado"),
+        ([BloqueModelo("ESTADO: OTRO\nHola")], "sin_estado"),
+        ([BloqueModelo("ESTADO: SIN_RESPALDO")], "abstencion_sin_respaldo"),
+        ([BloqueModelo("ESTADO: FUERA_DE_AMBITO")], "abstencion_fuera_de_ambito"),
+        ([BloqueModelo("ESTADO: PARCIAL\nEn 3 días")], "cantidad_sin_cita"),
+        ([BloqueModelo("ESTADO: PARCIAL\nSí")], "sin_citas"),
+        ([BloqueModelo("ESTADO: PARCIAL\nSí", (CitaModelo(0, 0, 1, "No"),))], "cita_no_valida"),
+        ([BloqueModelo("ESTADO: PARCIAL\nSí", (CitaModelo(4, 0, 1, "Sí"),))], "cita_no_valida"),
+        ([BloqueModelo("ESTADO: PARCIAL\nSí", (CitaModelo(0, 0, 1, "Sí"),))], None),
+    ],
+)
+def test_req88_motivo_de_que_no_haya_respuesta(
+    bloques: list[BloqueModelo], motivo: str | None
+) -> None:
+    """REQ-88 de la 008: distingue la abstención del modelo de la regla que lo descarta."""
+    assert validar(bloques, [_fragmento("RD", "artículo 1", "Sí")]).motivo == motivo

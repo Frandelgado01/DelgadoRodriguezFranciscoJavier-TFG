@@ -71,6 +71,15 @@ jobs:
           uv run pip-audit -r "$RUNNER_TEMP/requisitos.txt" --require-hashes --disable-pip --strict
       - name: Pruebas
         run: uv run pytest
+      # T-225 (008, research R88): SC-801 con los tratamientos de referencia revisados por el alumno, con
+      # las reglas de los avisos y sin base de datos, red ni Claude. Falla si alguno no coincide (por debajo
+      # del 100 %), si alguno está sin revisar o si el fichero no es válido; la tabla va al resumen.
+      - name: SC-801 avisos de los tratamientos de referencia (evaluacion/tratamientos.yaml)
+        run: |
+          codigo=0
+          uv run python scripts/evaluar_avisos.py --informe "$RUNNER_TEMP/sc801.md" || codigo=$?
+          if [ -f "$RUNNER_TEMP/sc801.md" ]; then cat "$RUNNER_TEMP/sc801.md" >> "$GITHUB_STEP_SUMMARY"; fi
+          exit "$codigo"
       # T-114 (research R28): SC-101 con el conjunto de ajuste, sobre la instantánea versionada del
       # corpus y los vectores versionados de las preguntas; sin modelo ni API de Claude. Hasta H11 un
       # valor bajo solo se informa y no pone el CI en rojo; un fichero de preguntas no válido, sí.

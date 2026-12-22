@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 // Pruebas de componentes del cuaderno (T-42 y T-77; REQ-01, REQ-06 y REQ-23, escenarios 6, 7, 9 y 10; research R15
-// y R16).
+// y R16), completar la eficacia desde el detalle (T-219; REQ-93 de la 008) y los avisos de cada tratamiento con su
+// fuente (T-221; REQ-80 y REQ-87 de la 008), y preguntar al asistente desde un aviso (T-228; REQ-88 de la 008).
 import "fake-indexeddb/auto";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Esquemas } from "../../src/api/cliente";
 import { App } from "../../src/App";
 import { abrirBase } from "../../src/db/base";
 import type { BaseLocal, EstadoSincronizacion, OperacionCola } from "../../src/db/esquema";
@@ -42,6 +44,7 @@ function tratamiento(cambios: Partial<TratamientoNuevo> = {}): TratamientoNuevo 
         cultivoEspecie: "Vitis vinifera",
         cultivoVariedad: "Airén",
         productoSemilla: null,
+        codigoCultivo: "0101020700000000",
       },
     ],
     productos: [{ productoId: "pro-1", cantidad: 2, unidadMedida: "kg" }],
@@ -186,6 +189,7 @@ describe("detalle con los datos de la sección B (REQ-01)", () => {
             cultivoEspecie: "Vitis vinifera",
             cultivoVariedad: "Airén",
             productoSemilla: "Tebuconazol",
+            codigoCultivo: "0101020700000000",
           },
         ],
       }),
@@ -355,6 +359,375 @@ describe("registros rechazados (REQ-06, escenarios 9 y 10; R16)", () => {
     await screen.findByText("15/03/2026 · Mildiu");
     expect(screen.queryByRole("link", { name: "Corregir" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Descartar" })).toBeNull();
+  });
+});
+
+describe("completar la eficacia desde el detalle (REQ-93; historia 1, escenarios 12 y 13)", () => {
+  it("escenario 12: un tratamiento enviado sin eficacia la anota sin conexión y queda pendiente de enviar", async () => {
+    const t = tratamiento();
+    await base.tratamientos.put({
+      ...t,
+      estadoSincronizacion: "sincronizado",
+      parcelaIds: ["par-1"],
+      productoIds: ["pro-1"],
+      version: 1,
+    });
+    render(<Cuaderno />);
+    const item = await abrirDetalle("15/03/2026 · Mildiu");
+    await userEvent.selectOptions(item.getByLabelText("Eficacia del tratamiento"), "Buena");
+    await userEvent.click(item.getByRole("button", { name: "Anotar la eficacia" }));
+
+    await waitFor(async () =>
+      expect(await base.cola.toArray()).toMatchObject([
+        { tipo: "corregir_tratamiento", entidadId: t.id, versionBase: 1 },
+      ]),
+    );
+    expect(await base.tratamientos.get(t.id)).toMatchObject({ eficacia: "buena", estadoSincronizacion: "pendiente" });
+    await waitFor(() => expect(dato(item, "Eficacia")).toEqual(["Buena"]));
+  });
+
+  it("solo se ofrece en los enviados que aún no la tienen", async () => {
+    await poner(tratamiento(), "pendiente");
+    await poner(tratamiento({ problema: "Oídio", eficacia: "regular" }), "sincronizado");
+    render(<Cuaderno />);
+    for (const texto of ["15/03/2026 · Mildiu", "15/03/2026 · Oídio"]) {
+      const item = await abrirDetalle(texto);
+      expect(item.queryByRole("button", { name: "Anotar la eficacia" })).toBeNull();
+    }
+  });
+
+  it("escenario 13: si se rechaza, muestra el motivo y se puede descartar", async () => {
+    const MOTIVO = "Este tratamiento ya tiene la eficacia anotada desde otro dispositivo: no se ha sobrescrito.";
+    const t = tratamiento({ problema: "Oídio" });
+    await base.tratamientos.put({
+      ...t,
+      eficacia: "buena",
+      estadoSincronizacion: "rechazado",
+      parcelaIds: ["par-1"],
+      productoIds: ["pro-1"],
+      version: 1,
+    });
+    await base.cola.add({
+      idOperacion: crypto.randomUUID(),
+      tipo: "corregir_tratamiento",
+      entidadId: t.id,
+      versionBase: 1,
+      cuerpo: { idOperacion: "x", versionBase: 1, eficacia: "buena" },
+      creadaEn: "2026-03-15T10:00:00Z",
+      intentos: 1,
+      estado: "rechazada",
+      errores: [{ campo: "", mensaje: MOTIVO }],
+      codigoRechazo: 409,
+    });
+    render(<Cuaderno />);
+    const item = await elemento("15/03/2026 · Oídio");
+    expect(item.getByText(MOTIVO)).toBeTruthy();
+    await userEvent.click(item.getByRole("button", { name: "Descartar" }));
+    await userEvent.click(item.getByRole("button", { name: "Sí, descartar" }));
+
+    await waitFor(async () => expect(await base.cola.count()).toBe(0));
+    expect(await base.tratamientos.get(t.id)).toMatchObject({ eficacia: null, estadoSincronizacion: "sincronizado" });
+  });
+});
+
+describe("avisos del cuaderno (REQ-80, REQ-87; historia 1, escenario 11; historia 2, escenarios 1, 2 y 7)", () => {
+  const INFORMATIVO =
+    "Este aviso es informativo y no es asesoramiento vinculante. Ante cualquier duda, prevalecen la etiqueta del " +
+    "producto y el listado oficial.";
+  const TEXTO_16 =
+    "3. Cada explotación agraria mantendrá actualizado el registro de tratamientos fitosanitarios.\nSe conservará tres años.";
+  const CITA = {
+    norma: "RD 1311/2012",
+    unidad: "artículo 16",
+    apartado: "3",
+    extracto: "Cada explotación agraria mantendrá actualizado el registro de tratamientos fitosanitarios",
+    texto: TEXTO_16,
+    fechaActualizacion: "2025-12-19",
+    organismo: "Agencia Estatal Boletín Oficial del Estado",
+    urlOficial: "https://www.boe.es/buscar/act.php?id=BOE-A-2012-11605",
+  };
+  const DOSIS: Esquemas["Aviso"] = {
+    tipo: "dosis_superior",
+    gravedad: "posible_incumplimiento",
+    parcelaId: null,
+    mensaje: "La dosis de «NORDOX 75 WG» (nº ES-00123) es de 3 kg/ha, mayor que la máxima autorizada (2 kg/ha).",
+    queHacer: "Revisa la etiqueta del producto o consulta a tu asesor.",
+    fechaListado: "2026-11-23",
+    fuentes: [
+      {
+        tipo: "uso",
+        numeroRegistro: "ES-00123",
+        producto: "NORDOX 75 WG",
+        estado: "Vigente",
+        fechaListado: "2026-11-23",
+        cultivo: "Vid",
+        plaga: "Mildiu",
+        dosisMin: 1.5,
+        dosisMax: 2,
+        unidadDosis: "Kg/ha",
+        aplicaciones: "3",
+        intervalo: "10 días",
+        condicionamiento: "No aplicar con temperaturas superiores a 30 ºC.",
+      },
+    ],
+  };
+  const EFICACIA: Esquemas["Aviso"] = {
+    tipo: "falta_eficacia",
+    gravedad: "falta",
+    parcelaId: null,
+    mensaje: "Falta anotar la eficacia de este tratamiento. El plazo para hacerlo vence el 15/04/2026.",
+    queHacer: "Anota si el tratamiento fue eficaz desde su detalle.",
+    fechaListado: null,
+    fuentes: [{ tipo: "norma", cita: CITA }],
+  };
+  const INTERVALO: Esquemas["Aviso"] = {
+    ...DOSIS,
+    tipo: "intervalo_menor",
+    mensaje:
+      "Entre dos aplicaciones de «NORDOX 75 WG» (nº ES-00123) en la parcela 1 han pasado 4 días; el mínimo es 10.",
+    queHacer: "Espera el intervalo indicado en la etiqueta antes de volver a aplicarlo.",
+  };
+  const AL_ENVIARLO = "Los avisos de este tratamiento se mostrarán cuando se envíe.";
+
+  /** Tres tratamientos enviados: con dos avisos, con uno y sin ninguno. */
+  async function conAvisos() {
+    const mildiu = await poner(tratamiento(), "sincronizado");
+    const oidio = await poner(tratamiento({ problema: "Oídio", fecha: "2026-03-14" }), "sincronizado");
+    await poner(tratamiento({ problema: "Polilla", fecha: "2026-03-13" }), "sincronizado");
+    await base.avisos.bulkPut([
+      { tratamientoId: mildiu.id, avisos: [DOSIS, EFICACIA] },
+      { tratamientoId: oidio.id, avisos: [INTERVALO] },
+    ]);
+    render(<Cuaderno />);
+    await screen.findByText("15/03/2026 · Mildiu");
+    return within(screen.getByRole("region", { name: "Avisos de la explotación" }));
+  }
+
+  it("escenario 11: cada tratamiento dice cuántos avisos tiene, también sin conexión", async () => {
+    await conAvisos();
+    expect((await elemento("15/03/2026 · Mildiu")).getByText("2 avisos")).toBeTruthy();
+    expect((await elemento("14/03/2026 · Oídio")).getByText("1 aviso")).toBeTruthy();
+    expect((await elemento("13/03/2026 · Polilla")).queryByText(/aviso/)).toBeNull();
+  });
+
+  it("escenario 11: hay una lista con todos los avisos de la explotación, con su tratamiento", async () => {
+    const lista = await conAvisos();
+    expect(lista.getAllByRole("listitem").filter((li) => li.classList.contains("aviso"))).toHaveLength(3);
+    for (const aviso of [DOSIS, EFICACIA, INTERVALO]) expect(lista.getByText(aviso.mensaje)).toBeTruthy();
+    expect(lista.getByText("Tratamiento del 15/03/2026 · Mildiu")).toBeTruthy();
+    expect(lista.getByText("Tratamiento del 14/03/2026 · Oídio")).toBeTruthy();
+  });
+
+  it("sin avisos no hay lista", async () => {
+    await poner(tratamiento(), "sincronizado");
+    render(<Cuaderno />);
+    await screen.findByText("15/03/2026 · Mildiu");
+    expect(screen.queryByRole("region", { name: "Avisos de la explotación" })).toBeNull();
+  });
+
+  it("los avisos se ven también en el detalle del tratamiento (REQ-80)", async () => {
+    await conAvisos();
+    const item = await abrirDetalle("15/03/2026 · Mildiu");
+    expect(item.getByText(DOSIS.mensaje)).toBeTruthy();
+    expect(item.getByText(EFICACIA.mensaje)).toBeTruthy();
+    expect(item.queryByText(INTERVALO.mensaje)).toBeNull();
+  });
+
+  it("escenario 7: cada aviso con qué ocurre, qué hacer y el texto informativo", async () => {
+    const lista = await conAvisos();
+    for (const aviso of [DOSIS, EFICACIA, INTERVALO]) {
+      const tarjeta = within(lista.getByText(aviso.mensaje).closest("li") as HTMLElement);
+      expect(tarjeta.getByText(aviso.queHacer)).toBeTruthy();
+      expect(tarjeta.getByText(INFORMATIVO)).toBeTruthy();
+    }
+  });
+
+  it("escenario 7: un aviso de una parcela dice cuál es, en la lista y en el detalle (REQ-87)", async () => {
+    const DE_PARCELA: Esquemas["Aviso"] = { ...INTERVALO, parcelaId: "par-1" };
+    const t = await poner(tratamiento(), "sincronizado");
+    await base.avisos.put({ tratamientoId: t.id, avisos: [DE_PARCELA, EFICACIA] });
+    render(<Cuaderno />);
+    await abrirDetalle("15/03/2026 · Mildiu");
+    const tarjetas = screen.getAllByText(DE_PARCELA.mensaje).map((p) => within(p.closest("li") as HTMLElement));
+    expect(tarjetas).toHaveLength(2);
+    for (const tarjeta of tarjetas) expect(tarjeta.getByText("Parcela 1 · Viña Grande")).toBeTruthy();
+    // El de la eficacia es de todo el tratamiento: no nombra ninguna parcela.
+    for (const p of screen.getAllByText(EFICACIA.mensaje)) {
+      expect(within(p.closest("li") as HTMLElement).queryByText(/^Parcela/)).toBeNull();
+    }
+  });
+
+  it("escenario 1: la fuente de un uso es su fila del listado con todos sus campos y la fecha del listado", async () => {
+    const lista = await conAvisos();
+    const tarjeta = within(lista.getByText(DOSIS.mensaje).closest("li") as HTMLElement);
+    await userEvent.click(tarjeta.getByRole("button", { name: "Ver la fuente" }));
+
+    const fuente = tarjeta.getByRole("region", { name: "Uso autorizado en el listado del MAPA del 23/11/2026" });
+    for (const texto of ["NORDOX 75 WG", "ES-00123", "Vigente", "Vid", "Mildiu", "1,5", "2 Kg/ha", "3", "10 días"]) {
+      expect(fuente.textContent).toContain(texto);
+    }
+    expect(fuente.textContent).toContain("No aplicar con temperaturas superiores a 30 ºC.");
+  });
+
+  it("escenario 2: la fuente de una norma es el fragmento literal con su fecha y su enlace, como en la 002", async () => {
+    const lista = await conAvisos();
+    const tarjeta = within(lista.getByText(EFICACIA.mensaje).closest("li") as HTMLElement);
+    await userEvent.click(tarjeta.getByRole("button", { name: "Ver la fuente" }));
+
+    const cita = tarjeta.getByRole("region", { name: /RD 1311\/2012, artículo 16, apartado 3/ });
+    expect(cita.querySelector("blockquote")?.textContent).toBe(TEXTO_16);
+    expect(cita.querySelector("mark")?.textContent).toBe(CITA.extracto);
+    expect(cita.textContent).toContain("19/12/2025");
+    expect(cita.textContent).toContain(CITA.organismo);
+    const enlace = within(cita).getByRole("link", { name: /texto oficial/i }) as HTMLAnchorElement;
+    expect(enlace.href).toBe(CITA.urlOficial);
+  });
+
+  it("un tratamiento pendiente dice que sus avisos llegarán al enviarlo y no muestra los antiguos", async () => {
+    const t = await poner(tratamiento(), "pendiente");
+    await base.avisos.put({ tratamientoId: t.id, avisos: [EFICACIA] });
+    render(<Cuaderno />);
+    const item = await elemento("15/03/2026 · Mildiu");
+    expect(item.getByText(AL_ENVIARLO)).toBeTruthy();
+    expect(item.queryByText(/aviso$/)).toBeNull();
+    expect(screen.queryByText(EFICACIA.mensaje)).toBeNull();
+  });
+});
+
+describe("preguntar al asistente desde un aviso (REQ-88; historia 2, escenarios 3 y 6)", () => {
+  const AVISO: Esquemas["Aviso"] = {
+    tipo: "plaga_no_autorizada",
+    gravedad: "posible_incumplimiento",
+    parcelaId: "par-1",
+    numeroRegistro: "ES-00123",
+    mensaje: "«NORDOX 75 WG» (nº ES-00123) no figura autorizado contra esta plaga en el cultivo de esta parcela.",
+    queHacer: "Revisa la etiqueta del producto o consulta a tu asesor.",
+    fechaListado: "2026-11-23",
+    fuentes: [],
+  };
+  const TEXTO_USO = "Producto: NORDOX 75 WG (nº ES-00123)\nCultivo: Vid\nPlaga: Mildiu de la vid";
+  const RESPUESTA: Esquemas["Respuesta"] = {
+    estado: "respondida",
+    bloques: [
+      { texto: "El listado solo lo autoriza contra ", citas: [] },
+      { texto: "el mildiu de la vid", citas: [0] },
+      { texto: ".", citas: [] },
+    ],
+    citas: [
+      {
+        norma: "Listado del MAPA",
+        unidad: "uso autorizado de NORDOX 75 WG (nº ES-00123)",
+        apartado: null,
+        extracto: "Plaga: Mildiu de la vid",
+        texto: TEXTO_USO,
+        fechaActualizacion: "2026-11-23",
+        organismo: "Ministerio de Agricultura, Pesca y Alimentación",
+        urlOficial: "https://servicio.mapa.gob.es/regfiweb",
+      },
+    ],
+    aviso: "Respuesta informativa: no sustituye al asesoramiento de un técnico.",
+    restantes: 12,
+  };
+  const SERVICIO_EXTERNO = /servicio externo \(la API de Claude, de Anthropic\)/;
+
+  let enviados: unknown[];
+  let responder: () => Response | Promise<Response>;
+
+  beforeEach(() => {
+    enviados = [];
+    responder = () => json(200, RESPUESTA);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, opciones?: RequestInit) => {
+        if (`${opciones?.method} ${url}` !== "POST /api/avisos/pregunta") throw new TypeError("Failed to fetch");
+        enviados.push(JSON.parse(String(opciones?.body)));
+        return responder();
+      }),
+    );
+  });
+
+  function json(estado: number, cuerpo: unknown) {
+    return new Response(JSON.stringify(cuerpo), { status: estado, headers: { "Content-Type": "application/json" } });
+  }
+
+  /** La tarjeta del aviso en la lista de la explotación. */
+  async function tarjeta() {
+    const t = await poner(tratamiento(), "sincronizado");
+    await base.avisos.put({ tratamientoId: t.id, avisos: [AVISO] });
+    render(<Cuaderno />);
+    const lista = within(await screen.findByRole("region", { name: "Avisos de la explotación" }));
+    return { t, tarjeta: within(lista.getByText(AVISO.mensaje).closest("li") as HTMLElement) };
+  }
+
+  it("escenario 3: envía solo el aviso y muestra la respuesta con sus citas", async () => {
+    const { t, tarjeta: aviso } = await tarjeta();
+    expect(aviso.getByText(SERVICIO_EXTERNO)).toBeTruthy();
+    await userEvent.click(aviso.getByRole("button", { name: "Preguntar al asistente" }));
+
+    const respuesta = within(await aviso.findByRole("region", { name: "Respuesta" }));
+    expect(respuesta.getByText("el mildiu de la vid")).toBeTruthy();
+    expect(respuesta.getByText(RESPUESTA.aviso)).toBeTruthy();
+    expect(enviados).toEqual([
+      { tratamientoId: t.id, tipo: AVISO.tipo, parcelaId: "par-1", numeroRegistro: "ES-00123" },
+    ]);
+    await userEvent.click(respuesta.getByRole("button", { name: /Listado del MAPA, uso autorizado/ }));
+    const cita = respuesta.getByRole("region", { name: /Listado del MAPA/ });
+    expect(cita.querySelector("mark")?.textContent).toBe("Plaga: Mildiu de la vid");
+    expect(cita.textContent).toContain("23/11/2026");
+    expect(aviso.getByText(AVISO.mensaje)).toBeTruthy();
+  });
+
+  it("escenario 3: mientras espera lo dice y no deja preguntar otra vez", async () => {
+    let contestar: (r: Response) => void = () => undefined;
+    responder = () => new Promise<Response>((r) => (contestar = r));
+    const { tarjeta: aviso } = await tarjeta();
+    await userEvent.click(aviso.getByRole("button", { name: "Preguntar al asistente" }));
+    expect((await aviso.findByRole("status")).textContent).toBe("Redactando la respuesta…");
+    expect((aviso.getByRole("button", { name: "Preguntar al asistente" }) as HTMLButtonElement).disabled).toBe(true);
+    contestar(json(200, RESPUESTA));
+    await aviso.findByRole("region", { name: "Respuesta" });
+    expect(enviados).toHaveLength(1);
+  });
+
+  it.each(["faltan_datos_listado", "producto_no_figura"] as const)(
+    "REQ-88: en «%s» no se ofrece preguntar, porque su fuente no demuestra el motivo",
+    async (tipo) => {
+      const t = await poner(tratamiento(), "sincronizado");
+      await base.avisos.put({ tratamientoId: t.id, avisos: [{ ...AVISO, tipo }] });
+      render(<Cuaderno />);
+      expect((await screen.findAllByText(AVISO.mensaje)).length).toBeGreaterThan(0);
+      expect(screen.queryByRole("button", { name: "Preguntar al asistente" })).toBeNull();
+      expect(screen.queryByText(SERVICIO_EXTERNO)).toBeNull();
+    },
+  );
+
+  it("REQ-88: si solo responde a una parte, no dice que el resto no está en la normativa", async () => {
+    responder = () => json(200, { ...RESPUESTA, estado: "parcial" });
+    const { tarjeta: aviso } = await tarjeta();
+    await userEvent.click(aviso.getByRole("button", { name: "Preguntar al asistente" }));
+    const respuesta = await aviso.findByRole("region", { name: "Respuesta" });
+    expect(respuesta.textContent).toContain("el resto no está en las fuentes de este aviso");
+    expect(respuesta.textContent).not.toContain("normativa incluida");
+  });
+
+  it.each([
+    ["sin conexión", () => Promise.reject(new TypeError("Failed to fetch")), /necesitan conexión/],
+    ["el límite", () => json(429, { mensaje: "Has llegado al máximo.", disponibleEn: "2026-03-15T23:00:00Z" }),
+      /Has llegado al máximo\. Podrás volver a preguntar desde el 16\/03\/2026 a las 0:00/],
+    ["un fallo", () => json(503, { mensaje: "Ahora mismo no se puede." }), /Ahora mismo no se puede/],
+    ["un aviso que ya no está", () => json(404, { mensaje: "Este aviso ya no está." }), /Este aviso ya no está/],
+  ])("escenario 6: con %s lo explica y el aviso se sigue viendo", async (_caso, respuesta, mensaje) => {
+    responder = respuesta as () => Response;
+    const { tarjeta: aviso } = await tarjeta();
+    await userEvent.click(aviso.getByRole("button", { name: "Preguntar al asistente" }));
+    expect((await aviso.findByRole("alert")).textContent).toMatch(mensaje);
+    expect(aviso.getByText(AVISO.mensaje)).toBeTruthy();
+    expect(aviso.queryByRole("region", { name: "Respuesta" })).toBeNull();
+    // Se puede volver a intentar.
+    responder = () => json(200, RESPUESTA);
+    await userEvent.click(aviso.getByRole("button", { name: "Preguntar al asistente" }));
+    expect(await aviso.findByRole("region", { name: "Respuesta" })).toBeTruthy();
+    expect(aviso.queryByRole("alert")).toBeNull();
   });
 });
 

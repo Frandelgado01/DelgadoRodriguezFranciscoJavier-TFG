@@ -2,7 +2,10 @@
 import { useState } from "react";
 import { descartar } from "../../sync/cola";
 
-export function Descartar({ id }: { id: string }) {
+const BORRAR_REGISTRO = "¿Descartar este registro? Se borrará de este dispositivo y no se enviará nunca.";
+
+/** `pregunta` cambia la confirmación cuando no se borra el registro entero (la eficacia rechazada, REQ-93). */
+export function Descartar({ id, pregunta = BORRAR_REGISTRO }: { id: string; pregunta?: string }) {
   const [confirmando, setConfirmando] = useState(false);
   const [aviso, setAviso] = useState("");
 
@@ -15,7 +18,7 @@ export function Descartar({ id }: { id: string }) {
   if (confirmando) {
     return (
       <p>
-        ¿Descartar este registro? Se borrará de este dispositivo y no se enviará nunca.{" "}
+        {pregunta}{" "}
         <button type="button" onClick={() => void confirmar()}>
           Sí, descartar
         </button>

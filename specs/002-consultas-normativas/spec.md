@@ -10,6 +10,10 @@
 fitosanitarios), porque suprimió el artículo 40 del RD 1311/2012 y sin él esa pregunta no tiene respuesta (REQ-42, escenario 13
 de la historia 1). El Decreto 80/2025 entra completo: su PDF oficial del DOCM tiene texto en los anexos.
 
+**Modificación del 2026-12-01** (funcionalidad 008, spec aprobada por el alumno): desde un aviso del cuaderno, el asistente
+recibe el producto, el cultivo, la plaga, la fecha y la dosis del tratamiento (REQ-35 y supuesto «Sin datos del cuaderno»;
+detalle en REQ-88 de la 008). Ningún dato identificativo sale del servidor.
+
 **Entrada**: descripción del alumno: "comienza […] spec 002", con la hoja de ruta (consultas normativas con RAG), el
 módulo 06 (`docs/conceptos/06-rag.md`) y sus decisiones del 2026-11-25: el Reglamento (UE) 2023/564 entra en el corpus;
 los datos de productos salen del listado oficial del MAPA y no de las etiquetas.
@@ -199,7 +203,8 @@ son propuesta del agente aceptada por el alumno (2026-11-25), sin fuente normati
   corpus, y MUST rechazar, explicándolo, las peticiones de recomendar productos o dosis, diagnosticar plagas o tratar de otras
   comunidades autónomas. *Apoyo: constitución, principio IV (ámbito); indicación del alumno del 2026-10-26.*
 - **REQ-35**: Para responder, el sistema MUST enviar fuera del servidor solo la pregunta y los fragmentos del corpus; nunca datos de la
-  cuenta ni de la explotación. Las preguntas y respuestas MUST NOT guardarse. La pantalla MUST pedir que no se escriban datos personales e
+  cuenta ni de la explotación, salvo en las preguntas desde un aviso de la 008, que llevan además el producto, el cultivo, la
+  plaga, la fecha y la dosis del tratamiento y nunca nombres ni el correo (REQ-88 de la 008). Las preguntas y respuestas MUST NOT guardarse. La pantalla MUST pedir que no se escriban datos personales e
   informar de que la pregunta la procesa un servicio externo. *Apoyo: constitución, principio VI (RGPD, datos mínimos).*
 - **REQ-36**: El sistema MUST limitar las consultas a 20 por cuenta y día natural, en hora peninsular, y explicar al llegar al
   límite cuándo se puede volver a preguntar. MUST registrar el consumo de cada consulta sin guardar su texto. *Apoyo: constitución
@@ -287,8 +292,8 @@ ellas 10 sin respuesta en el corpus. Con ese tamaño, cada pregunta con respuest
 
 - **Usuario**: el titular de la cuenta de la 001, con la misma sesión. No hay consultas sin identificarse.
 - **Sin conversación**: cada pregunta es independiente; no hay memoria de las anteriores.
-- **Sin datos del cuaderno**: no responde sobre los tratamientos propios («¿puedo cosechar ya la parcela 4?»). Muestra el plazo del producto y
-  el agricultor cuenta los días. Unir ambas cosas es la 003 (próximos pasos).
+- **Sin datos del cuaderno** (salvo la 008): una pregunta escrita en las consultas no usa los tratamientos propios («¿puedo cosechar ya la
+  parcela 4?»). La 008 une el cuaderno con el asistente desde cada aviso; la fecha de cosecha sigue siendo la 003 (próximos pasos).
 - **Sin historial de consultas** (REQ-35): se prefiere no guardar lo que no hace falta.
 - **Etiquetas**: no se incluyen sus textos. El listado del MAPA no sustituye a la etiqueta, y la pantalla lo dice.
 - **Relación con la 001**: no cambia sus requisitos. Que el listado sea descargable permitiría comprobar el producto al registrar (REQ-16);

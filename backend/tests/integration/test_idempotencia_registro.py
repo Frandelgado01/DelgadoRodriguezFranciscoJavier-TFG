@@ -25,6 +25,8 @@ from tests.integration.test_registrar_tratamiento import (
     tratamiento_valido,
 )
 
+pytestmark = pytest.mark.usefixtures("catalogo")  # REQ-91: cultivo del listado
+
 
 def test_req06_reintento_con_el_mismo_contenido_responde_200_y_no_duplica(
     cliente: TestClient, bd: Engine

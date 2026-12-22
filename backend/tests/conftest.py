@@ -96,6 +96,34 @@ def bd(motor_pruebas: Engine) -> Iterator[Engine]:
             conexion.execute(text(f"TRUNCATE {lista} RESTART IDENTITY CASCADE"))  # noqa: S608
 
 
+# Códigos reales del listado del MAPA del 23/11/2026 (muestra de tests/datos/productos).
+CULTIVO_VID = "0101020700000000"
+CULTIVO_VID_VINIFICACION = "0101020702000000"
+PLAGA_MILDIU_VID = "8.48.5.3"
+PLAGA_POLILLA_RACIMO = "6.2.4.22.14"
+
+
+@pytest.fixture
+def catalogo(bd: Engine) -> Engine:
+    """Catálogo mínimo de cultivos y plagas del listado para registrar tratamientos (REQ-91)."""
+    with bd.begin() as conexion:
+        conexion.execute(
+            text("INSERT INTO cultivo_listado (codigo, nombre) VALUES (:c, :n)"),
+            [
+                {"c": CULTIVO_VID, "n": "Vid"},
+                {"c": CULTIVO_VID_VINIFICACION, "n": "Vid de vinificación"},
+            ],
+        )
+        conexion.execute(
+            text("INSERT INTO plaga_listado (codigo, nombre) VALUES (:c, :n)"),
+            [
+                {"c": PLAGA_MILDIU_VID, "n": "Mildiu de la vid, Plasmopara viticola"},
+                {"c": PLAGA_POLILLA_RACIMO, "n": "Polilla del racimo, Lobesia botrana"},
+            ],
+        )
+    return bd
+
+
 # --- Reloj ---
 
 

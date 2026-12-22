@@ -2,12 +2,12 @@
 //
 // Guardar escribe en el dispositivo y encola la operación en la misma transacción: si la app se cierra, o se ha
 // guardado todo o nada. El envío lo hace vaciado.ts. Aquí están también corregir y descartar lo rechazado y lo que
-// espera a un producto rechazado.
+// espera a un producto rechazado, y completar la eficacia de un tratamiento ya enviado (T-220 de la 008; REQ-93).
 import type { Esquemas } from "../api/cliente";
 import { baseAbierta, baseActual } from "../db/base";
 import type { BaseLocal, EstadoSincronizacion, OperacionCola, TipoOperacion, TratamientoLocal } from "../db/esquema";
 import { buscarCorregible } from "./pendientes";
-import { sincronizar } from "./vaciado";
+import { pedirDescarga, sincronizar } from "./vaciado";
 
 export type ParcelaTratadaNueva = Omit<Esquemas["ParcelaTratadaNueva"], "productoSemilla"> & {
   productoSemilla: string | null;
@@ -27,6 +27,8 @@ export interface TratamientoNuevo {
   productos: ProductoAplicadoNuevo[];
   eficacia: "buena" | "regular" | "mala" | null;
   observaciones: string | null;
+  /** Plaga del listado; null si es «otra» (REQ-91 de la 008). */
+  codigoPlaga?: string | null;
 }
 
 /** Cuerpo de POST /productos. */
@@ -54,12 +56,18 @@ export function aLocal(
   };
 }
 
-function operacion(tipo: TipoOperacion, entidadId: string, cuerpo: unknown): OperacionCola {
+function operacion(
+  tipo: TipoOperacion,
+  entidadId: string,
+  cuerpo: unknown,
+  idOperacion: string = crypto.randomUUID(),
+  versionBase: number | null = null,
+): OperacionCola {
   return {
-    idOperacion: crypto.randomUUID(),
+    idOperacion,
     tipo,
     entidadId,
-    versionBase: null,
+    versionBase,
     cuerpo,
     creadaEn: new Date().toISOString(),
     intentos: 0,
@@ -88,6 +96,29 @@ export async function guardarProducto(producto: ProductoNuevo): Promise<void> {
   await base.transaction("rw", [base.productos, base.cola], async () => {
     await base.productos.put({ ...producto, estado: "activa", fechaBaja: null });
     await base.cola.add(operacion("crear_producto", producto.id, producto));
+  });
+  enviarSiHayRed();
+}
+
+export type Eficacia = NonNullable<TratamientoNuevo["eficacia"]>;
+
+/**
+ * Completa la eficacia de un tratamiento ya enviado que no la tiene, con o sin conexión (REQ-93). Se envía con la
+ * versión de la que parte: si al llegar ya tiene eficacia o ha cambiado, el servidor no la sobrescribe (409) y queda
+ * rechazada con el motivo. El id de la operación va en el cuerpo para que el reintento no la aplique dos veces.
+ */
+export async function completarEficacia(id: string, eficacia: Eficacia): Promise<void> {
+  const base = baseActual();
+  await base.transaction("rw", [base.tratamientos, base.cola], async () => {
+    const local = await base.tratamientos.get(id);
+    const version = local?.["version"];
+    if (local?.estadoSincronizacion !== "sincronizado" || typeof version !== "number" || local["eficacia"]) {
+      throw new Error("Solo se puede completar la eficacia de un tratamiento ya enviado que aún no la tiene.");
+    }
+    const idOperacion = crypto.randomUUID();
+    const cuerpo: Esquemas["CompletarEficacia"] = { idOperacion, versionBase: version, eficacia };
+    await base.cola.add(operacion("corregir_tratamiento", id, cuerpo, idOperacion, version));
+    await base.tratamientos.put({ ...local, eficacia, estadoSincronizacion: "pendiente" });
   });
   enviarSiHayRed();
 }
@@ -168,11 +199,15 @@ export type ResultadoDescarte = { ok: true } | { ok: false; mensaje: string };
 
 /**
  * Borra un registro rechazado, o que espera a un producto rechazado, y su copia local: nunca llegó al servidor (R16).
- * La página pide confirmación.
+ * Si lo rechazado es completar la eficacia, solo se borra ese cambio y se descarga el tratamiento como lo tiene el
+ * servidor, quizá con la eficacia de otro dispositivo; sin conexión, llega al recuperarla (REQ-93). La página pide
+ * confirmación.
  */
 export async function descartar(entidadId: string): Promise<ResultadoDescarte> {
   const base = baseActual();
-  return base.transaction("rw", [base.productos, base.tratamientos, base.cola], async () => {
+  let copiaAntigua = false;
+  const tablas = [base.productos, base.tratamientos, base.cola];
+  const resultado = await base.transaction<ResultadoDescarte>("rw", tablas, async () => {
     const operacion = await buscarCorregible(base, entidadId);
     if (operacion?.orden === undefined) {
       return { ok: false, mensaje: "Solo se puede descartar un registro rechazado o que espera a un producto rechazado." };
@@ -186,12 +221,17 @@ export async function descartar(entidadId: string): Promise<ResultadoDescarte> {
         };
       }
       await base.productos.delete(entidadId);
+    } else if (operacion.tipo === "corregir_tratamiento") {
+      await base.tratamientos.update(entidadId, { eficacia: null, estadoSincronizacion: "sincronizado" });
+      copiaAntigua = true;
     } else {
       await base.tratamientos.delete(entidadId);
     }
     await base.cola.delete(operacion.orden);
     return { ok: true };
   });
+  if (copiaAntigua) pedirDescarga();
+  return resultado;
 }
 
 /** Operaciones de la cuenta abierta: pendientes de enviar y rechazadas. */

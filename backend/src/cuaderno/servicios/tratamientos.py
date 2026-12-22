@@ -20,6 +20,7 @@ from cuaderno.config import ZONA_HORARIA
 from cuaderno.dominio.dosis import calcular_dosis
 from cuaderno.dominio.validacion import DatosNoValidos, ErrorRegla, validar_tratamiento
 from cuaderno.esquemas.tratamiento import (
+    CompletarEficacia,
     DatosTratamiento,
     PaginaTratamientos,
     ParcelaTratada,
@@ -97,6 +98,49 @@ def _errores_de_la_base(
     return [error for error in candidatos if error is not None]
 
 
+MENSAJE_CULTIVO = "Este cultivo no está en el listado del MAPA: elígelo de la lista."
+MENSAJE_PLAGA = "Esta plaga no está en el listado del MAPA: elígela de la lista o elige «otra»."
+
+
+def _errores_del_listado(s: Session, datos: DatosTratamiento) -> list[ErrorRegla]:
+    """Cultivos y plaga que no están en los catálogos del listado del MAPA (REQ-91)."""
+    pedidos = {linea.codigo_cultivo for linea in datos.parcelas}
+    cultivos = set(
+        s.exec(
+            select(modelos.CultivoListado.codigo).where(
+                col(modelos.CultivoListado.codigo).in_(pedidos)
+            )
+        )
+    )
+    errores: list[ErrorRegla] = [
+        {"campo": f"parcelas.{i}.codigoCultivo", "mensaje": MENSAJE_CULTIVO, "req": "REQ-91"}
+        for i, linea in enumerate(datos.parcelas)
+        if linea.codigo_cultivo not in cultivos
+    ]
+    if datos.codigo_plaga is not None and s.get(modelos.PlagaListado, datos.codigo_plaga) is None:
+        errores.append({"campo": "codigoPlaga", "mensaje": MENSAJE_PLAGA, "req": "REQ-91"})
+    return errores
+
+
+def validar_borrador(
+    s: Session, datos: DatosTratamiento, explotacion_id: uuid.UUID, ahora: datetime
+) -> None:
+    """Las comprobaciones del registro salvo las del guardado, para comprobar un borrador sin
+    guardarlo (R84 de la 008); lanza DatosNoValidos con todos los errores."""
+    parcelas = _de_la_explotacion(
+        s, modelos.Parcela, [p.parcela_id for p in datos.parcelas], explotacion_id
+    )
+    errores = validar_tratamiento(
+        datos.model_dump(mode="json", by_alias=True),
+        hoy=ahora.astimezone(ZONA_HORARIA).date(),
+        superficies={str(id_): p.superficie for id_, p in parcelas.items()},
+    )
+    errores += _errores_de_la_base(s, datos, explotacion_id, parcelas)
+    errores += _errores_del_listado(s, datos)
+    if errores:
+        raise DatosNoValidos(errores)
+
+
 def _errores_de_registro(
     registrado_en: datetime, fecha_registro: date, fecha: date, ahora: datetime
 ) -> list[ErrorRegla]:
@@ -169,6 +213,7 @@ def registrar(
     if not any(error["campo"] == "fecha" for error in errores):
         errores += _errores_de_registro(datos.registrado_en, fecha_registro, datos.fecha, ahora)
     errores += _errores_de_la_base(s, datos, explotacion_id, parcelas)
+    errores += _errores_del_listado(s, datos)
     if errores:
         raise DatosNoValidos(errores)
 
@@ -215,6 +260,71 @@ def registrar(
     return s.get_one(modelos.Tratamiento, datos.id), True
 
 
+MENSAJE_YA_TIENE_EFICACIA = (
+    "Este tratamiento ya tiene la eficacia anotada, quizá desde otro dispositivo: "
+    "no se ha cambiado."
+)
+MENSAJE_OTRA_VERSION = (
+    "Este tratamiento ha cambiado desde que lo descargaste: no se ha cambiado la eficacia."
+)
+
+
+def completar_eficacia(
+    s: Session,
+    tratamiento_id: uuid.UUID,
+    datos: CompletarEficacia,
+    explotacion_id: uuid.UUID,
+    ahora: datetime,
+) -> modelos.Tratamiento:
+    """Guarda la eficacia de un tratamiento que no la tiene (REQ-93; R90 de la 008).
+
+    Idempotente por `idOperacion`: un reintento encuentra el cambio y no lo aplica otra vez (R4). Si
+    la versión no coincide o ya hay eficacia responde 409 sin sobrescribir ni marcar conflicto.
+    """
+    tratamiento = s.exec(
+        select(modelos.Tratamiento)
+        .where(col(modelos.Tratamiento.id) == tratamiento_id)
+        .with_for_update()
+    ).first()
+    if tratamiento is None or tratamiento.explotacion_id != explotacion_id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No existe en tu explotación.")
+    hecho = s.get(modelos.Cambio, datos.id_operacion)
+    if hecho is not None:
+        if hecho.tratamiento_id != tratamiento_id:
+            raise HTTPException(status.HTTP_409_CONFLICT, MENSAJE_ID_OCUPADO)
+        return tratamiento
+    if tratamiento.eficacia is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, MENSAJE_YA_TIENE_EFICACIA)
+    if tratamiento.version != datos.version_base:
+        raise HTTPException(status.HTTP_409_CONFLICT, MENSAJE_OTRA_VERSION)
+    ultimo = s.exec(
+        select(modelos.Cambio)
+        .where(col(modelos.Cambio.tratamiento_id) == tratamiento_id)
+        .order_by(col(modelos.Cambio.version_base).desc())
+    ).first()
+    assert ultimo is not None  # noqa: S101 (todo tratamiento tiene su cambio de creación)
+    anterior = ultimo.datos_nuevos
+    tratamiento.eficacia = datos.eficacia
+    tratamiento.version += 1
+    s.add(tratamiento)
+    s.add(
+        modelos.Cambio(
+            id=datos.id_operacion,
+            tratamiento_id=tratamiento_id,
+            tipo="correccion",
+            version_base=datos.version_base,
+            version_resultante=tratamiento.version,
+            datos_anteriores=anterior,
+            datos_nuevos=anterior | {"eficacia": datos.eficacia},
+            realizado_en=ahora,
+            recibido_en=ahora,
+        )
+    )
+    s.commit()
+    s.refresh(tratamiento)
+    return tratamiento
+
+
 def a_esquema(s: Session, t: modelos.Tratamiento) -> Tratamiento:
     return a_esquemas(s, [t])[0]
 
@@ -243,6 +353,7 @@ def a_esquemas(s: Session, filas: Sequence[modelos.Tratamiento]) -> list[Tratami
                 cultivo_especie=linea.cultivo_especie,
                 cultivo_variedad=linea.cultivo_variedad,
                 producto_semilla=linea.producto_semilla,
+                codigo_cultivo=linea.codigo_cultivo,
             )
         )
     productos: dict[uuid.UUID, list[ProductoAplicado]] = {id_: [] for id_ in ids}
@@ -271,6 +382,7 @@ def a_esquemas(s: Session, filas: Sequence[modelos.Tratamiento]) -> list[Tratami
             registrado_en=t.registrado_en.astimezone(UTC),
             fecha=t.fecha,
             problema=t.problema,
+            codigo_plaga=t.codigo_plaga,
             aplicador_id=t.aplicador_id,
             asesor_id=t.asesor_id,
             equipo_id=t.equipo_id,
