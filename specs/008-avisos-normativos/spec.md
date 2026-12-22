@@ -199,7 +199,8 @@ listas del listado oficial, en lugar de escribirlos.
   porque estaba autorizado cuando se aplicó.
 - **Tratamiento anterior a esta funcionalidad, sin cultivo ni plaga del listado**: se avisa de que faltan esos datos para
   comprobarlo, y no se calcula ningún otro aviso del listado.
-- **Producto con unidad distinta de la del uso** (cantidad en L y dosis máxima en kg/ha): no se compara y se dice por qué.
+- **Producto con unidad distinta de la del uso** (cantidad en L y dosis máxima en kg/ha): no se compara y se dice por qué, con un
+  aviso informativo de «faltan datos del listado» (REQ-84; T-235).
 - **Plaga escrita a mano («otra»)**: no se compara la plaga; el resto de comprobaciones sigue.
 - **Aviso resuelto**: si el agricultor completa la eficacia o la corrección cambia los datos, el aviso desaparece porque se
   recalcula; no hay que cerrarlo a mano, y tampoco se puede.
@@ -238,7 +239,9 @@ derivan de la constitución, de la usabilidad o de las decisiones del alumno del
   la vid»); uno concreto no cubre el general. *Fuente: listado del MAPA (usos por cultivo y plaga, códigos jerárquicos).*
 - **REQ-84**: Cuando la dosis máxima del uso está en kg/ha o en l/ha y su unidad coincide con la de la cantidad, el sistema
   MUST avisar si la dosis por hectárea calculada (REQ-23 de la 001) supera la máxima. En cualquier otra unidad MUST NOT
-  compararla. *Fuente: listado del MAPA (dosis máxima); Reglamento de Ejecución (UE) 2023/564, anexo (dosis de aplicación).*
+  compararla. Si la dosis máxima está en kg/ha o en l/ha y la cantidad, en otra unidad (L frente a kg/ha), MUST decir con un
+  aviso informativo de «faltan datos del listado» (`faltan_datos_listado`, gravedad «falta») que la dosis no se ha comprobado y
+  por qué, con la fila del uso como fuente (T-235). *Fuente: listado del MAPA (dosis máxima); Reglamento de Ejecución (UE) 2023/564, anexo (dosis de aplicación).*
 - **REQ-85**: Cuando el intervalo entre aplicaciones del uso es un número de días o un intervalo de días («7-14 días», del que
   se toma el menor), el sistema MUST avisar si en alguna parcela del tratamiento hay otro tratamiento con el mismo producto a
   menos días. Es la muestra de los avisos que usan el historial;
@@ -254,7 +257,7 @@ derivan de la constitución, de la usabilidad o de las decisiones del alumno del
   fecha y su enlace (REQ-39 de la 002). Cada aviso MUST indicar además que es informativo, que no es asesoramiento vinculante y
   que, ante cualquier duda, prevalecen la etiqueta del producto y el listado oficial. *Fuente: constitución, principios IV y V.*
 - **REQ-88**: Desde un aviso, el agricultor MUST poder preguntar al asistente de la 002 sobre ese aviso, salvo en los de «faltan datos del
-  listado» y «producto que no figura»: su única fuente es el RLG 7, que no demuestra el motivo, y el propio aviso ya lo explica. En esos dos la
+  listado» y «producto que no figura»: su fuente no demuestra un incumplimiento (el RLG 7 o, si la unidad no permite comparar la dosis, la fila del uso), y el propio aviso ya lo explica. En esos dos la
   aplicación MUST NOT ofrecerlo y el servidor MUST rechazarlo sin contar la consulta. La pregunta MUST
   llevar solo el producto, el cultivo, la plaga, la fecha, la dosis y el aviso, y la respuesta MUST cumplir REQ-31 a REQ-38 de
   la 002. Al asistente MUST enviarse solo las fuentes de ese aviso, sin buscar en el corpus. De los usos del listado que se envían como fuente MUST quitarse el condicionamiento: la IA no revisa las condiciones de

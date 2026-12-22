@@ -365,14 +365,32 @@ def _dosis(
     aplicables: Sequence[UsoListado],
     fecha_listado: date,
 ) -> list[Aviso]:
-    """REQ-84: la dosis del tratamiento frente a la máxima más permisiva comparable."""
-    comparables = [
-        u
-        for u in aplicables
-        if u.dosis_max is not None
-        and dosis_comparable(u.unidad_dosis)
-        and UNIDAD_CANTIDAD.get(u.unidad_dosis) == p.unidad
+    """REQ-84: la dosis del tratamiento frente a la máxima más permisiva comparable.
+
+    Si la máxima está en kg/ha o l/ha pero la cantidad, en la otra unidad, no se compara y se dice
+    por qué con un aviso informativo de faltan datos (T-235).
+    """
+    por_hectarea = [
+        u for u in aplicables if u.dosis_max is not None and dosis_comparable(u.unidad_dosis)
     ]
+    comparables = [u for u in por_hectarea if UNIDAD_CANTIDAD.get(u.unidad_dosis) == p.unidad]
+    if not comparables and por_hectarea:
+        unidades = sorted({u.unidad_dosis for u in por_hectarea})
+        return [
+            Aviso(
+                tipo="faltan_datos_listado",
+                gravedad="falta",
+                mensaje=(
+                    f"No se ha comprobado la dosis de «{d.nombre}» (nº {d.numero_registro}): la "
+                    f"cantidad está en {p.unidad} y la dosis máxima del listado, en "
+                    f"{_lista(unidades)}, así que no se pueden comparar."
+                ),
+                que_hacer=QUE_HACER_LISTADO,
+                fuentes=_con_usos(d, por_hectarea, fecha_listado),
+                fecha_listado=fecha_listado,
+                numero_registro=d.numero_registro,
+            )
+        ]
     if not comparables:
         return []
     [dosis] = calcular_dosis([(p.cantidad, p.unidad)], [x.superficie for x in t.parcelas])

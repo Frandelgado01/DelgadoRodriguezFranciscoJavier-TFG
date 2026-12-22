@@ -216,7 +216,7 @@ Añadida por `/speckit-converge` el 2026-12-21 (T-232). Propuestas pendientes de
   primero. El listado del 18/12/2026 trae tres con un espacio final: «Gramíneas anuales» (`1.2.1.1 `), «Ciperáceas anuales» y «Ciperáceas
   plurianuales», en 1 602 usos de 106 productos. Al elegirlas de la lista, el servidor rechaza el tratamiento (422), y una plaga que contienen,
   como «Avenas locas», da un aviso falso de plaga no autorizada. per REQ-83, REQ-91 (contradicts)
-- [ ] T-235 Decir por qué no se compara la dosis cuando la unidad de la cantidad no es la del uso (L frente a kg/ha), o quitarlo de la
+- [X] T-235 Decir por qué no se compara la dosis cuando la unidad de la cantidad no es la del uso (L frente a kg/ha), o quitarlo de la
   especificación: hoy no se compara y no se dice nada. per Casos límite, REQ-84 (partial)
 - [ ] T-236 Poner entre las plagas autorizadas del formulario también las que cubre un uso más general, con la jerarquía de REQ-83: hoy
   `plagasOrdenadas` solo compara el código exacto. per US4/AC2 (partial)

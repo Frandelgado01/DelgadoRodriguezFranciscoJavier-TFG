@@ -326,10 +326,46 @@ def test_req84_h1_7_dosis_en_concentracion_no_se_compara() -> None:
     assert avisos(t, [datos]) == []
 
 
-def test_req84_unidad_distinta_no_se_compara() -> None:
-    """Caso límite: cantidad en L y dosis máxima en kg/ha: no se compara."""
+def test_req84_unidad_distinta_no_se_compara_y_se_dice_por_que() -> None:
+    """REQ-84 y caso límite (T-235): cantidad en L y dosis máxima en kg/ha: no se compara, y un
+    aviso informativo de un tipo que ya existe dice que no se ha comprobado y por qué."""
     t = tratamiento(productos=(ProductoAplicado("ES-00123", "Cobre", Decimal("30"), "L"),))
-    assert avisos(t) == []
+    [aviso] = avisos(t)
+    assert (aviso.tipo, aviso.gravedad, aviso.parcela_id, aviso.numero_registro) == (
+        "faltan_datos_listado",
+        "falta",
+        None,
+        "ES-00123",
+    )
+    assert "No se ha comprobado la dosis" in aviso.mensaje
+    assert "«NORDOX 75 WG» (nº ES-00123)" in aviso.mensaje
+    assert "en L" in aviso.mensaje and "«Kg/ha»" in aviso.mensaje
+    assert "dosis_superior" not in {a.tipo for a in avisos(t)}
+    assert aviso.fecha_listado == LISTADO
+    assert [f.uso for f in aviso.fuentes if isinstance(f, FuenteListado)] == [uso()]
+    assert FuenteNorma(NORMA_RLG7) in aviso.fuentes
+
+
+def test_req84_unidad_distinta_tambien_en_kg_con_dosis_en_l_ha() -> None:
+    """REQ-84 (T-235): cantidad en kg y dosis máxima en l/ha: tampoco se compara, y se dice."""
+    datos = producto(uso(dosis_max=Decimal("2.5"), unidad_dosis="l/ha"))
+    [aviso] = avisos(tratamiento(), [datos])
+    assert aviso.tipo == "faltan_datos_listado"
+    assert "en kg" in aviso.mensaje and "«l/ha»" in aviso.mensaje
+
+
+def test_req84_si_algun_uso_es_comparable_no_hay_aviso_de_unidad() -> None:
+    """REQ-84, REQ-86 (T-235): con un uso en l/ha y otro en Kg/ha, 2 L se comparan con l/ha."""
+    usos = (uso(), uso(dosis_max=Decimal("2.5"), unidad_dosis="l/ha"))
+    t = tratamiento(productos=(ProductoAplicado("ES-00123", "Cobre", Decimal("2"), "L"),))
+    assert avisos(t, [producto(*usos)]) == []
+
+
+def test_req84_otra_unidad_de_dosis_no_da_aviso_de_unidad() -> None:
+    """REQ-84 (T-235): con la dosis en % no se compara nunca, sea cual sea la cantidad."""
+    datos = producto(uso(dosis_max=Decimal("0.5"), unidad_dosis="%"))
+    t = tratamiento(productos=(ProductoAplicado("ES-00123", "Cobre", Decimal("30"), "L"),))
+    assert avisos(t, [datos]) == []
 
 
 def test_req84_sin_dosis_maxima_no_se_compara() -> None:
@@ -444,6 +480,7 @@ def test_req87_antes_de_guardar_aconseja_corregir_y_guardado_no() -> None:
     dosis_alta = (ProductoAplicado("ES-00123", "Cobre", Decimal("3"), "kg"),)
     en_trigo = (Parcela(parcela_id="par-1", codigo_cultivo=TRIGO, superficie=Decimal("1")),)
     sin_cultivo = (Parcela(parcela_id="par-1", codigo_cultivo=None, superficie=Decimal("1")),)
+    en_litros = (ProductoAplicado("ES-00123", "Cobre", Decimal("2"), "L"),)
     casos: list[tuple[str, Tratamiento, list[OtroTratamiento]]] = [
         ("dosis_superior", tratamiento(productos=dosis_alta), []),
         ("cultivo_no_autorizado", tratamiento(parcelas=en_trigo), []),
@@ -454,6 +491,7 @@ def test_req87_antes_de_guardar_aconseja_corregir_y_guardado_no() -> None:
             [OtroTratamiento(date(2026, 3, 9), frozenset({"par-1"}), frozenset({"ES-00123"}))],
         ),
         ("faltan_datos_listado", tratamiento(parcelas=sin_cultivo), []),
+        ("faltan_datos_listado", tratamiento(productos=en_litros), []),
     ]
     for tipo, t, otros in casos:
         [borrador] = avisos(t, otros=otros)
