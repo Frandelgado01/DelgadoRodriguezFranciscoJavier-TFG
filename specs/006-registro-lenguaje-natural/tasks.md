@@ -51,7 +51,7 @@ Salen de contrastar el plan con la 008 ya implementada. El alumno las aprobó ju
 
 **Prueba independiente**: con el cliente de Claude falso y un cuaderno de prueba, la frase del escenario 1 da los valores esperados.
 
-- [ ] T-300 Fusionar en la rama la 008 ya cerrada (H15 aprobado) y comprobar que sus pruebas pasan. Hacer que la utilidad de contrato lea también
+- [X] T-300 Fusionar en la rama la 008 ya cerrada (H15 aprobado) y comprobar que sus pruebas pasan. Hacer que la utilidad de contrato lea también
   `specs/006-registro-lenguaje-natural/contracts/openapi.yaml`. (Plan, orden de hitos)
 - [ ] T-301 Llevar las precisiones aprobadas a `spec.md` (REQ-62, REQ-63, REQ-64 y REQ-69), `research.md` (R61 a R64 y R68), `data-model.md` y
   `quickstart.md`. (Principio I)
