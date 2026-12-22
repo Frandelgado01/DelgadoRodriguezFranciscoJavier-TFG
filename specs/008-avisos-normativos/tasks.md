@@ -177,6 +177,9 @@ Si falta tiempo, lo último es H14; H13 ya muestra la unión del registro con la
   art. 16.1 da el plazo, pero no la nombra. Primero la especificación y las pruebas. Llegará también al asistente, que recibe las fuentes del aviso,
   pero **su efecto en las respuestas no se ha medido**. (REQ-81, REQ-87)
 
+**Punto de control H15**: informe de cierre. Aprobado el 2026-12-22: la 008 queda cerrada, con las limitaciones documentadas en `spec.md`
+y en el [informe de cierre](informe-cierre.md).
+
 ---
 
 ## Dependencias y orden

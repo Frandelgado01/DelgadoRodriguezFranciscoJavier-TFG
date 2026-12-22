@@ -2,7 +2,8 @@
 
 Fecha: 2026-12-22 (primera versión, 2026-12-21, con el código ee6034e). Código medido: 466db98. Detalle de las medidas en [research.md](research.md) (R84 y R86).
 
-**Estado**: H15 abierto, pendiente de la aprobación del alumno. T-231 a T-236 están hechas y SC-806 ya está medido. T-235 cambió el
+**Estado**: H15 **aprobado por el alumno el 2026-12-22**: la 008 queda cerrada, con las limitaciones ya escritas. T-231 a T-236 están hechas y
+SC-806 ya está medido. T-235 cambió el
 resultado de C07, y el alumno dio por bueno el nuevo y cambió el esperado.
 
 ## Criterios de éxito
@@ -108,8 +109,8 @@ Los requisitos vigentes (REQ-80 a REQ-88 y REQ-91 a REQ-93) tienen pruebas que l
 | CI (9454e9a) | En verde: backend, PWA y E2E; la evaluación SC-801 da 28 de 28 ([ejecución 51182644859](https://github.com/Frandelgado01/DelgadoRodriguezFranciscoJavier-TFG/actions/runs/51182644859)) |
 | Flujo de rendimiento (9454e9a) | En verde: p95 de 30 ms y 0 % de peticiones fallidas ([ejecución 51182629138](https://github.com/Frandelgado01/DelgadoRodriguezFranciscoJavier-TFG/actions/runs/51182629138)) |
 
-## Pendiente para cerrar y fusionar
+## Cierre
 
-1. Aprobar el punto de control de H15.
+Punto de control de H15 aprobado por el alumno el 2026-12-22. La rama no se ha fusionado con main.
 
 Las demás limitaciones, incluida la del asistente (16 de 20, con un criterio de 18), están en [spec.md](spec.md), «Limitaciones conocidas».
