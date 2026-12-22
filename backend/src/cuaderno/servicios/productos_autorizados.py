@@ -127,9 +127,10 @@ def _uso(datos: Any, donde: str) -> UsoListado:
         raise ErrorListado(f"{donde}: el uso no es un objeto")
     intervalo = _literal(datos, "IntervaloAplicaciones", donde)
     return UsoListado(
-        codigo_cultivo=_texto(datos, "CodigoCultivo", donde),
+        # Los códigos, sin espacios a los lados: el listado del 18/12/2026 trae «1.2.1.1 » (T-234).
+        codigo_cultivo=_texto(datos, "CodigoCultivo", donde).strip(),
         cultivo=_texto(datos, "Cultivo", donde),
-        codigo_plaga=_texto(datos, "CodigoAgente", donde),
+        codigo_plaga=_texto(datos, "CodigoAgente", donde).strip(),
         plaga=_opcional(datos, "Agente", donde),
         plazo_seguridad=_literal(datos, "Plazo Seguridad", donde),
         dosis_min=_numero(datos, "Dosis_Min", donde),

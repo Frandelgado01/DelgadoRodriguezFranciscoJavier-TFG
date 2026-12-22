@@ -405,3 +405,25 @@ def test_req83_a_req85_un_uso_con_campos_no_validos_no_cambia_nada(
     assert _filas(importada, "SELECT DISTINCT fecha_listado FROM producto_autorizado") == [
         (FECHA_LISTADO,)
     ]
+
+
+def test_req91_req83_los_codigos_se_guardan_sin_espacios_a_los_lados(
+    importada: Engine, tmp_path: Path
+) -> None:
+    """REQ-91, REQ-83 (T-234): un código con espacios a los lados se guarda sin ellos.
+
+    El listado del 18/12/2026 trae «1.2.1.1 » (Gramíneas anuales) y otras dos plagas con un espacio
+    final: guardadas así, el servidor rechazaba el tratamiento y la jerarquía no las reconocía.
+    """
+    datos = _datos_muestra()
+    uso = datos["Productos"][0]["USOS"][0]
+    cultivo, plaga = uso["CodigoCultivo"], uso["CodigoAgente"]
+    uso["CodigoCultivo"], uso["CodigoAgente"] = f" {cultivo}", f"{plaga} "
+    importar(importada, leer_listado(_escribir(tmp_path / "espacios.json", datos)), FECHA_LISTADO)
+    for tabla in ("cultivo_listado", "plaga_listado"):
+        codigos = [f[0] for f in _filas(importada, f"SELECT codigo FROM {tabla}")]  # noqa: S608
+        assert codigos == [c.strip() for c in codigos], tabla
+    usos = _filas(importada, "SELECT codigo_cultivo, codigo_plaga FROM uso_autorizado")
+    assert all(c == c.strip() and p == p.strip() for c, p in usos)
+    assert (cultivo, plaga) in usos
+    assert (_numero(importada, "cultivo_listado"), _numero(importada, "plaga_listado")) == (18, 23)

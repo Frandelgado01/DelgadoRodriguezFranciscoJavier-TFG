@@ -212,7 +212,7 @@ SC-807 → T-230 (0,10 USD como máximo, que se suman a los de la 002).
 
 Añadida por `/speckit-converge` el 2026-12-21 (T-232). Propuestas pendientes de la aprobación del alumno: no se implementan sin su permiso.
 
-- [ ] T-234 Quitar los espacios de los lados de los códigos de plaga y de cultivo al importar el listado y volver a importarlo, con la prueba
+- [X] T-234 Quitar los espacios de los lados de los códigos de plaga y de cultivo al importar el listado y volver a importarlo, con la prueba
   primero. El listado del 18/12/2026 trae tres con un espacio final: «Gramíneas anuales» (`1.2.1.1 `), «Ciperáceas anuales» y «Ciperáceas
   plurianuales», en 1 602 usos de 106 productos. Al elegirlas de la lista, el servidor rechaza el tratamiento (422), y una plaga que contienen,
   como «Avenas locas», da un aviso falso de plaga no autorizada. per REQ-83, REQ-91 (contradicts)
