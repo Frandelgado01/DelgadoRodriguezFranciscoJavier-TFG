@@ -1,24 +1,31 @@
 # Informe de cierre: Avisos normativos del cuaderno (008, H15)
 
-Fecha: 2026-12-21. Código medido: ee6034e. Detalle de las medidas en [research.md](research.md) (R84 y R86).
+Fecha: 2026-12-22 (primera versión, 2026-12-21, con el código ee6034e). Código medido: 466db98. Detalle de las medidas en [research.md](research.md) (R84 y R86).
 
-**Estado**: H15 abierto. T-231 y T-233 están cerradas; T-232 sigue abierta porque falta medir SC-806. Hay un fallo sin corregir (T-234) y otras
-dos tareas propuestas, a la espera de la decisión del alumno.
+**Estado**: H15 abierto, pendiente de la aprobación del alumno. T-231 a T-236 están hechas; SC-806 ya está medido. T-235 cambia el resultado
+de un tratamiento de referencia (C07), que **no se ha modificado**: lo revisa el alumno. Hasta entonces la evaluación del CI fallaría, así que
+estos cambios no se han subido y el CI y el flujo de rendimiento no se han ejecutado con ellos.
 
 ## Criterios de éxito
 
 | Criterio | Resultado | Estado |
 | --- | --- | --- |
-| SC-801: avisos esperados | 28 de 28 tratamientos de referencia (100 %), todos revisados; se comprueba en el CI en cada PR | Cumplido |
+| SC-801: avisos esperados | 27 de 28 (96 %) con T-235: C07 da ahora un aviso informativo y esperaba ninguno. Antes, 28 de 28 | **Pendiente de revisar C07** |
 | SC-803: fuentes | En la demo, 50 avisos y ninguno sin fuente; sus 80 fuentes (10 filas del listado y 70 citas de normas) coinciden con el listado o el corpus | Cumplido |
 | SC-804: sin datos identificativos | Las pruebas con el cliente falso revisan la petición que saldría hacia Claude | Cumplido |
 | SC-805: avisos en menos de 2 s | 10 medidas entre 0,13 y 1,10 s desde «Guardar» | Cumplido en el portátil; no medido en un móvil real |
-| SC-806: registrar en menos de 2 minutos | Lo mide el alumno en la demo, con los pasos de la [guía](quickstart.md) | **Pendiente** |
+| SC-806: registrar en menos de 2 minutos | Medido por el alumno: «1,49» (unidad por confirmar), en un ordenador con Chrome, sin avisos | Cumplido |
 | SC-807: gasto | 0,0809 USD en la 008 y 0,747 USD con la 002, dentro del límite de unos 10 € | Cumplido |
 
 SC-802 se retiró el 2026-12-16.
 
-- **SC-801** no detectó el fallo de T-234: ningún tratamiento de referencia usa las plagas afectadas.
+- **SC-801** no detectó el fallo de T-234: ningún tratamiento de referencia usa las plagas afectadas. Con T-235, C07 (AMPEXIO anotado en
+  litros con la dosis máxima en Kg/ha) da un aviso `faltan_datos_listado` que dice que la dosis no se ha comprobado y por qué. Es el caso límite
+  que pedía T-235, pero el resultado esperado lo decide el alumno ([informe de la evaluación](../../evaluacion/informes/2026-12-22-avisos.md)).
+- **SC-806**: el alumno dio el tiempo como «1,49 segundos»; registrar un tratamiento en 1,49 s no parece posible, y puede ser 1 min 49 s. En
+  los dos casos son menos de 2 minutos. Ya había usado el formulario antes y le costó encontrar la plaga. No se midió en un móvil, y fue antes
+  de T-236, que pone entre las autorizadas las plagas que cubre un uso más general. El alumno comprobó también que, en los avisos de la
+  eficacia, «Ver la fuente» muestra el art. 16 y el anexo III (T-233).
 - **SC-805** se midió en un navegador que imita un Pixel 7, con una sola conexión y pocos tratamientos.
 
 ### Gasto (SC-807)
@@ -63,7 +70,8 @@ Servidor: `ubuntu-24.04`, 4 CPU virtuales (2 núcleos) y 15 GiB de memoria. Usa 
 Con un solo usuario, el p95 en el portátil es de 143 ms. No se ha demostrado cuánto de la diferencia se debe a los otros programas.
 
 **`GET /avisos` supera los 300 ms**: 0,37 s de mediana, con 1 000 tratamientos y un solo usuario en el portátil; antes tardaba entre 15 y 18 s.
-Con 20 usuarios no se ha medido. El alumno lo deja como excepción anotada, que se revisará con T-67 de la 001.
+Con 20 usuarios no se ha medido. El alumno lo deja como excepción anotada y **no enmienda la constitución por ahora**: espera a medir toda la
+API con T-67 de la 001 (decisión del 2026-12-22). El motivo de aceptar la excepción mientras tanto está pendiente de que lo complete el alumno.
 
 ## Recorrido de la guía (T-232)
 
@@ -77,30 +85,32 @@ Hecho por el agente con un navegador automatizado, sobre una base temporal con e
 
 Los requisitos vigentes (REQ-80 a REQ-88 y REQ-91 a REQ-93) tienen pruebas que los citan.
 
-## Fallo encontrado, sin corregir (T-234)
+## Tareas propuestas por `/speckit-converge`, hechas
 
-Tres plagas del listado del 18/12/2026 traen un espacio al final del código: «Gramíneas anuales», «Ciperáceas anuales» y «Ciperáceas
-plurianuales». Aparecen en 1 602 usos de 106 productos.
+| Tarea | Qué se ha hecho | Intentos | Commit |
+| --- | --- | --- | --- |
+| T-234 | Los códigos de cultivo y plaga se guardan sin espacios a los lados. El listado del 18/12/2026 se volvió a importar en la demo, con una copia de la base antes: siguen los 33 tratamientos, los 21 productos de la explotación, los 2 120 productos del listado y los 64 974 usos, y los 1 602 usos con espacios pasan a 0 | 0 | 4de734f |
+| T-235 | Si la dosis máxima está en kg/ha o l/ha y la cantidad en la otra unidad, un aviso informativo `faltan_datos_listado` dice que la dosis no se ha comprobado y por qué, con la fila del uso como fuente. Tipo existente, sin cambiar el contrato; se precisaron REQ-84, REQ-88 y el caso límite en la especificación | 1 | b7ea492 |
+| T-236 | La PWA pone entre las autorizadas las plagas que cubre la de un uso más general, sin conexión, con la misma jerarquía de REQ-83 que las reglas; 15 casos compartidos lo comprueban en pytest y Vitest | 0 | 466db98 |
 
-- Si el agricultor elige una de ellas, el servidor rechaza el tratamiento y **no se registra**.
-- Una plaga que contienen puede dar un aviso falso: ocurre con «Avenas locas» y QUICK 5 EC.
+`/speckit-converge` no se ha vuelto a ejecutar (indicación del alumno).
 
-En la demo no hay tratamientos afectados. Mientras tanto se puede elegir «otra».
+## Pruebas (2026-12-22)
 
-## Tareas propuestas por `/speckit-converge`
-
-| Tarea | Qué falta | Gravedad |
-| --- | --- | --- |
-| T-234 | Limpiar esos códigos al importar el listado y volver a importarlo | Alta |
-| T-235 | Decir por qué no se compara la dosis cuando la unidad no es la del uso, o quitarlo de la spec | Media |
-| T-236 | Mostrar entre las plagas autorizadas también las que cubre un uso más general | Baja |
-
-Ninguna está implementada.
+| Prueba | Resultado |
+| --- | --- |
+| Backend (pytest) | 1 162 en verde con T-235; con T-236 se repitieron los casos compartidos y la jerarquía (126 en verde) |
+| PWA (Vitest), lint y tipos | 428 en verde |
+| E2E (Playwright) | 6 en verde |
+| Evaluación SC-801 | 27 de 28: C07, pendiente de revisar |
+| CI y flujo de rendimiento | **No ejecutados**: los commits no se han subido hasta que el alumno revise C07 |
 
 ## Pendiente para cerrar y fusionar
 
-1. SC-806, que mide el alumno.
-2. Decidir sobre T-234 a T-236: la constitución no permite fusionar si `/speckit-converge` deja tareas pendientes.
-3. Decidir si la excepción de `GET /avisos` necesita una enmienda: la constitución fija los 300 ms sin excepciones.
+1. Revisar el resultado esperado de C07 en `evaluacion/tratamientos.yaml`.
+2. Subir los commits y comprobar que el CI y el flujo de rendimiento quedan en verde.
+3. Completar el motivo de la excepción de `GET /avisos` en Decisiones.
+4. Confirmar la unidad del tiempo de SC-806.
+5. Aprobar el punto de control de H15.
 
 Las demás limitaciones, incluida la del asistente (16 de 20, con un criterio de 18), están en [spec.md](spec.md), «Limitaciones conocidas».
