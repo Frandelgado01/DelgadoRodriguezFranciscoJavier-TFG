@@ -59,7 +59,7 @@ Salen de contrastar el plan con la 008 ya implementada. El alumno las aprobó ju
   fragmento está en la frase, sin contar mayúsculas, tildes ni espacios; se descarta la que no está, la de tipo desconocido, la fecha futura o
   mal formada, la cantidad que no figura en el fragmento («2» y «dos» valen para 2; «20», no) y el texto que no está en él; una unidad distinta
   de kg, l o ha es `otra`; la lista vacía es válida. (REQ-62, REQ-65; R62)
-- [ ] T-303 [US1] Implementar `borradores/comprobar.py`, función pura sin red. Pasan las pruebas de T-302. (REQ-62, REQ-65; R62)
+- [X] T-303 [US1] Implementar `borradores/comprobar.py`, función pura sin red. Pasan las pruebas de T-302. (REQ-62, REQ-65; R62)
 - [ ] T-304 [P] [US1] Escribir las pruebas (deben fallar) de `backend/tests/unit/test_extraer.py` con un cliente falso: la petición lleva solo la
   instrucción, la fecha del día y la frase; la frase va delimitada y no puede cerrar el delimitador; modelo, esfuerzo, `max_tokens` y esquema de
   R60 y R61; un error de la API, un final distinto de `end_turn` o una salida que no cumple el esquema dan `NoDisponible`. (REQ-61, REQ-62,
