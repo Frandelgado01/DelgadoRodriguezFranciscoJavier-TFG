@@ -21,6 +21,8 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
   principios de buenas prácticas fitosanitarias y el cumplimiento de las condiciones establecidas en la autorización de comercialización de
   productos fitosanitario y especificadas en la etiqueta». Está en el corpus de la 002 (BOE-A-2022-23049) y además explica la consecuencia
   práctica: es un requisito de la condicionalidad de las ayudas de la PAC.
+  En la eficacia, la implementación de H13 dejó solo el art. 16; T-233 añade el anexo III (2026-12-21). Texto comprobado en el corpus, Parte I:
+  «j. Valoración de la eficacia del tratamiento.». La Parte II, de los usos no agrarios, lo repite con la letra i y no se cita.
 - **Motivo**: es el único fragmento del corpus que obliga en general a respetar las condiciones de la autorización. El RD 1311/2012 solo lo
   dice para la aplicación aérea (art. 27.3: «autorizados para el cultivo y plaga de que se trate») y, para la dosis, que la cantidad se calcule
   «ajustada a la dosis de utilización» (art. 36, letra f), que trata de la preparación de la mezcla. Ninguno de los dos cubre el caso general.
@@ -91,6 +93,71 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
 - **Motivo**: una sola forma de calcular (R83) para el borrador, el detalle y la 006; nunca bloquea (REQ-80).
 - **Alternativas**: guardar y luego comprobar (descartado en la clarificación); comprobar en cada cambio de campo (más peticiones y avisos a
   medio escribir).
+- **Rendimiento medido (T-231, 2026-12-21): NO cumple el umbral de la constitución (p95 < 300 ms).** `rendimiento/avisos.js` con k6 2.4.0:
+  20 usuarios virtuales durante 2 minutos, 1 s de pausa entre peticiones (R12 de la 001 no la fija; se fijó antes de medir) y 50 explotaciones
+  con 30 parcelas y 1 000 tratamientos, en contenedores en el portátil del alumno (Intel i5-8250U, con otros programas abiertos), sin pasar por
+  Caddy y con un solo proceso de la API, como en la demo.
+
+  | Medida | Peticiones | Fallidas | Mediana | p95 | Máximo |
+  | --- | --- | --- | --- | --- | --- |
+  | 20 usuarios, 2 min (la del umbral) | 386 | 0 % | 5,13 s | **11,67 s** | 12,62 s |
+  | 1 usuario, 20 s (diagnóstico) | 17 | — | 192 ms | 358 ms | 389 ms |
+
+  Causa: `comprobar` lee todos los tratamientos de la explotación, con sus parcelas y productos, para buscar los de la misma parcela y el mismo
+  producto (REQ-85). Esa lectura es la mayor parte del tiempo (223 de 257 ms en una petición con el perfilador), casi todo en Python, y con un
+  solo proceso las peticiones simultáneas se esperan unas a otras. Una sola petición de `GET /api/avisos` tarda entre 15 y 18 s con esos 1 000
+  tratamientos, de los que 87 tienen avisos: vuelve a consultar el listado para cada tratamiento.
+- **Lecturas corregidas (T-231, 2026-12-21, aprobado por el alumno): mejora mucho, pero SIGUE SIN CUMPLIR el umbral.** `comprobar` lee solo los
+  tratamientos no anulados con alguna de las parcelas y de los productos del borrador, y compara el número de registro con la misma función
+  que las reglas. `GET /avisos` consulta una vez por petición el listado, su fecha y las citas, y busca los otros tratamientos por parcela.
+  Las reglas, los avisos, el contrato y el umbral no cambian: las respuestas son idénticas a las del código anterior en la demo y en una
+  muestra de la base de k6, y lo comprueba `tests/integration/test_avisos_lecturas.py`.
+
+  Tiempo por petición con un usuario, medido dentro de la API:
+
+  | Operación | Antes | Base / Python | Después | Base / Python | Consultas |
+  | --- | --- | --- | --- | --- | --- |
+  | `POST /avisos/comprobar` | 276 ms | 87 / 189 ms | 37 ms | 19 / 18 ms | 21 → 20 |
+  | `GET /avisos` | 22,3 s | 7,4 / 14,9 s | 0,53 s | 0,05 / 0,47 s | 3 098 → 11 |
+
+  k6 con el mismo escenario y la misma pausa de 1 s, **en el portátil del alumno y con otros programas abiertos**, por lo que las pasadas varían
+  mucho. Se dan todas:
+
+  | Código | Pasada | Peticiones | Mediana | p95 |
+  | --- | --- | --- | --- | --- |
+  | Anterior | primera | 386 | 5,13 s | 11,67 s |
+  | Anterior | repetida justo después de la última del nuevo | 323 | 5,71 s | 20,83 s |
+  | Nuevo | primera | 1 755 | 86 ms | **1,99 s** |
+  | Nuevo | con la API instrumentada para el diagnóstico | 2 011 | 95 ms | **0,68 s** |
+  | Nuevo | última | 1 472 | 551 ms | **1,75 s** |
+  | Nuevo | 1 usuario, 20 s (no es la del umbral) | — | 73 ms | 143 ms |
+
+  Ninguna petición falló. `GET /avisos` por HTTP, con 1 000 tratamientos y un usuario: de 15,0–18,4 s (3 peticiones) a una mediana de 0,37 s
+  (11 peticiones, entre 0,34 y 2,02 s); también por encima de 300 ms. Le quedan sobre todo las reglas (207 ms), leer los tratamientos (149 ms) y
+  preparar los del intervalo (101 ms).
+
+  Dónde está el tiempo que queda en `comprobar`: en esperar, no en calcular. En la pasada instrumentada, las 1 636 peticiones de hasta 300 ms
+  tardan 102 ms de media, y las 375 más lentas, 651 ms: 410 en las consultas, 77 esperando una conexión, 20 al confirmar y 144 en el resto. Se
+  concentran al arrancar, cuando los 20 usuarios piden a la vez, y en un tramo de 20 s. Cada petición hace 20 consultas, 11 de ellas de la sesión
+  y de la validación de la 001, y las atiende un solo proceso de Python. La explicación más probable es que se forma cola en ese proceso, que
+  comparte el procesador con la base, k6 y los demás programas; no se ha demostrado qué parte es del portátil.
+- **k6 en GitHub Actions (T-231, 2026-12-21): CUMPLE el umbral.** Criterio fijado por el alumno antes de medir: 3 ejecuciones del mismo commit, y
+  las 3 con un p95 menor de 300 ms y menos del 1 % de peticiones fallidas. Son todas las que se han hecho, sobre ee6034e
+  ([ejecución 50875688117](https://github.com/Frandelgado01/DelgadoRodriguezFranciscoJavier-TFG/actions/runs/50875688117), 3 intentos), con
+  20 usuarios durante 2 minutos, 1 s de pausa y un solo proceso de la API:
+
+  | Ejecución | Procesador | Peticiones | Fallidas | Mediana | p95 | Máximo |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | 1 | AMD EPYC 9V74 | 2 266 | 0 % | 35 ms | **186 ms** | 869 ms |
+  | 2 | Intel Xeon Platinum 8573C | 2 329 | 0 % | 24 ms | **43 ms** | 853 ms |
+  | 3 | Intel Xeon Platinum 8573C | 2 338 | 0 % | 22 ms | **32 ms** | 786 ms |
+
+  Servidor: `ubuntu-24.04` de GitHub, 4 CPU virtuales (2 núcleos) y 15 GiB de memoria. Diferencias con el portátil, además de la máquina: el
+  listado es ficticio, del mismo tamaño que el real, y los contenedores usan la red del servidor y no la de Compose. El resultado vale para ese
+  servidor; en el portátil del alumno el umbral sigue sin cumplirse.
+- **Excepción (decisión del alumno, 2026-12-21)**: `GET /avisos` se deja en 0,37 s, por encima de los 300 ms, y se revisará con T-67 de la 001. Con
+  20 usuarios no se ha medido: los 0,37 s son una mediana con un solo usuario. El 2026-12-22 el alumno decide no enmendar la constitución
+  hasta medir toda la API con T-67. Motivo del alumno: «De 0,37 a 0,30 segundos van 0,07, que no es prácticamente nada de tiempo; por tanto, sería una pérdida de tiempo que podríamos emplear en implementar algo más importante».
 
 ## R85. Revisión de las condiciones con la IA (retirada el 2026-12-16)
 
@@ -102,9 +169,127 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
 
 ## R86. Preguntar al asistente desde un aviso
 
-- **Decisión**: `POST /api/avisos/pregunta` con el tratamiento y el aviso. La API compone la pregunta («¿Por qué me avisa de … y qué puedo
-  hacer?») con los datos permitidos (REQ-88), recupera fragmentos del corpus como en la 002 y añade la **fila del uso** y el **fragmento del
-  RLG 7** como bloques citables más. La respuesta pasa por las mismas comprobaciones de la 002 (R25): sin cita, no se muestra. No se guarda.
+- **Decisión**: `POST /api/avisos/pregunta` con el tratamiento y el aviso. La API compone la pregunta (por qué sale el aviso) con los datos permitidos (REQ-88) y envía como bloques citables solo las
+  **fuentes del aviso**: la **fila del uso** y el **fragmento del RLG 7** (hasta el 2026-12-21, además, los 20 fragmentos de la búsqueda de la 002). La respuesta pasa por las mismas comprobaciones de la 002 (R25): sin cita, no se muestra. No se guarda.
+- **Detalle** (2026-12-20, al implementar):
+  - El aviso se identifica por su tipo, su parcela y el **número de registro** del producto: un tratamiento con dos productos puede tener dos
+    avisos del mismo tipo. Se vuelve a calcular en el servidor; si ya no existe, 404.
+  - Se añaden las fuentes del propio aviso: los usos y el RLG 7, o el art. 16 del RD 1311/2012 en los de la eficacia. Como mucho **10 filas** de
+    usos (hay productos con más de 500), y la pregunta dice cuándo no están todas.
+  - La plaga es la del listado. Si es «otra», se dice eso y no se envía lo que escribió el agricultor, porque un texto libre puede llevar
+    nombres (REQ-88, SC-804). Las observaciones tampoco se envían.
+- **Correcciones** (2026-12-21, tras la llamada real de T-230):
+  - Las filas de usos van **sin el condicionamiento**: el modelo lo usó para señalar otro posible incumplimiento (la época de aplicación), que
+    es la revisión de texto libre retirada con la historia 3. No se envía, en vez de pedir al modelo que lo ignore.
+  - La pregunta dice que el tratamiento ya está realizado y guardado y que no se puede modificar en el cuaderno, porque el modelo hablaba de
+    «corregirlo», y pide explicar solo ese aviso y qué se puede hacer ahora. En los avisos de la eficacia dice que lo único que se puede hacer
+    es anotarla (REQ-93). La instrucción de la 002 no cambia.
+  - El texto informativo final da la fecha de la normativa y, aparte, la del listado si está entre las fuentes; antes ponía la más reciente a
+    todas. Si la respuesta solo cita el listado, la parte de la normativa es la de todo el corpus, como en las respuestas sin citas. En las
+    consultas de la 002 el texto no cambia.
+- **Diagnóstico del escenario 4** (2026-12-21): en la prueba a mano, el aviso de dosis de AMPEXIO salió como «sin respaldo». Se repitió 3 veces
+  la misma pregunta con la API real, mirando la respuesta antes de validarla: las 3 fueron «parcial» y pasaron la validación, así que el fallo
+  es intermitente y **no se sabe** si fue una abstención del modelo o un descarte. La llamada fallida tuvo la misma entrada (17 594 tokens) y
+  1 535 tokens de salida, que no permiten distinguirlo. Las 3 respuestas son parciales porque los fragmentos no dicen qué hacer ahora.
+- **Cambios tras el diagnóstico** (2026-12-21, aprobados por el alumno aunque la causa del fallo **queda sin determinar**):
+  - La pregunta pide solo por qué sale el aviso y nombra sus fuentes. Lo que se puede hacer ya está en la tarjeta (REQ-87), y los fragmentos no
+    lo responden.
+  - `validar` recibe los **valores admitidos** del aviso (vacío en las consultas de la 002, que no cambian). Se quitan del texto sin cita antes
+    de buscar cantidades, casando el valor entero con su unidad: «11,5 kg/ha», «1,5 l» o «1,5 kg/ha/año» no casan con «1,5 kg/ha». Un número de
+    registro sin letras solo se admite detrás de «nº» o «número».
+  - Sin respuesta que mostrar («sin respaldo» o «fuera de ámbito»), el mensaje es propio de los avisos: el de la 002 decía que no estaba en la
+    normativa, y el aviso tiene su fuente a la vista. El estado del contrato no cambia.
+  - `validar` devuelve también el **motivo** cuando no hay respuesta, de una lista cerrada: `abstencion_sin_respaldo`,
+    `abstencion_fuera_de_ambito`, `sin_estado`, `cantidad_sin_cita`, `cita_no_valida` o `sin_citas`. En las preguntas desde un aviso sale en
+    `docker compose logs api`; no va en la respuesta de la API ni se registra en las consultas de la 002.
+- **Comprobación con 20 llamadas, primera ronda** (2026-12-21, versión f42ee50): **criterio no cumplido**. Se muestran 9 de 20, y 6 de ellas explican el aviso con
+  una cita que apoya el motivo (se pedían 18). Se usó el código del servicio, sin tocar el cupo ni la base. Tipos sin probar, porque no están en los datos de
+  demostración: `falta_eficacia`, `eficacia_vencida`, `producto_no_figura` y `producto_caducado`.
+
+  | N.º | Aviso | Estado | Explica el motivo con una cita que lo apoya | Motivo registrado y dato que descartó | Citas que no vienen al caso |
+  | --- | --- | --- | --- | --- | --- |
+  | 1 | Dosis | sin respaldo | — | `cantidad_sin_cita`: «RD 1049/2022» | — |
+  | 2 | Dosis | sin respaldo | — | `cantidad_sin_cita`: «RD 1049/2022» | — |
+  | 3 | Dosis | sin respaldo | — | `cantidad_sin_cita`: «RD 1049/2022» y «1107/2009» | — |
+  | 4 | Dosis | sin respaldo | — | `cantidad_sin_cita`: «RD 1049/2022» | — |
+  | 5 | Dosis | sin respaldo | — | `cantidad_sin_cita`: «RD 1049/2022» y «1107/2009» | — |
+  | 6 | Dosis | respondida | Sí | — | No |
+  | 7 | Dosis | sin respaldo | — | `cantidad_sin_cita`: «RD 1049/2022» | — |
+  | 8 | Dosis | sin respaldo | — | `cantidad_sin_cita`: «0,5 kg por hectárea» | — |
+  | 9 | Dosis | respondida | No: lo explica bien, pero no cita la dosis máxima | — | Estado «Vigente» |
+  | 10 | Dosis | respondida | Sí | — | No |
+  | 11 | Cultivo (AMPEXIO) | parcial | Sí | — | La dosis: señala además que supera la máxima |
+  | 12 | Cultivo (ACTLET F) | sin respaldo | — | `cantidad_sin_cita`: «dos cultivos» | Anexo III del RD 1311/2012 (no se mostró) |
+  | 13 | Cultivo (TRIUMPH) | sin respaldo | — | `cantidad_sin_cita`: «RD 1049/2022» | Estado «Cancelado» (no se mostró) |
+  | 14 | Plaga | respondida | Sí | — | La dosis mínima |
+  | 15 | Plaga | respondida | Sí | — | No |
+  | 16 | Intervalo | sin respaldo | — | `cantidad_sin_cita`: «RD 1049/2022» | — |
+  | 17 | Intervalo | respondida | Sí | — | No |
+  | 18 | Producto cancelado | parcial | No: «probablemente», y no cita el estado | — | No |
+  | 19 | Producto cancelado | parcial | No: cita el estado, pero dice que no sabe por qué sale | — | Anexo III del RD 1311/2012 |
+  | 20 | Faltan datos del listado | sin respaldo | — | `abstencion_sin_respaldo` | — |
+
+  - Ninguna respuesta mostrada inventa datos, habla de la época ni propone corregir el tratamiento, aunque la 18 y la 19 nombran la corrección al
+    enumerar lo que no han encontrado. Las 11 sin respuesta tienen su motivo registrado.
+  - 8 de los 10 descartes se deben al **número de la norma** escrito sin cita. La pregunta nombra ahora «RD 1049/2022, anexo I», así que el primer
+    cambio probablemente los ha aumentado: con la pregunta anterior se mostraron las 3 del diagnóstico. Es una muestra pequeña.
+  - Los otros dos son el mismo valor escrito de otra forma («kg por hectárea») y un recuento («dos cultivos»).
+  - La fuente del producto cancelado que se envía no lleva la fecha de cancelación, y la 18 y la 19 lo dicen.
+  - Varias respuestas terminan diciendo que no saben qué hacer con el tratamiento guardado, aunque ya no se les pregunta.
+  - No demuestra la causa del fallo de la prueba a mano: aquella pregunta era otra y no quedó registrado su motivo.
+- **Segunda ronda de cambios** (2026-12-21, aprobados por el alumno tras los fallos de la comprobación):
+  - La pregunta ya no nombra las normas, y entre los valores admitidos están los números de las que son fuente del aviso («1049/2022»); los de
+    otras normas y los de artículos siguen descartando.
+  - «kg por hectárea» vale como «kg/ha», con la misma cifra exacta. Un recuento («dos cultivos») sigue descartando.
+  - La fuente del producto que se envía lleva la fecha de cancelación o la de caducidad, la que cause el aviso; antes solo iba el estado, que
+    no demuestra el motivo.
+  - Se envían **solo las fuentes del aviso**, sin búsqueda en el corpus: las respuestas citaban fragmentos ajenos (anexo III). Lo que se reutiliza
+    de la 002 es la redacción con citas, la validación y el límite, y el corpus del que sale la norma. No hace falta el codificador, así que se puede
+    preguntar mientras se carga. El texto informativo nombra solo las normas enviadas.
+  - `faltan_datos_listado` y `producto_no_figura` no están entre los tipos que admite la petición (`TipoPreguntable`): 422 antes de reservar la
+    consulta. La PWA no muestra el botón en ellos.
+  - La pregunta pide citar la **línea que demuestra el aviso**, según su tipo. En los de la eficacia es la del plazo del art. 16.1, que habla del
+    registro del tratamiento y no nombra la eficacia: está en el anexo III, sección B (j), que no es fuente del aviso.
+- **Comprobación con 20 llamadas, segunda ronda** (2026-12-21, versión 29426d8): **criterio no cumplido**. Se muestran las 20, y 16 explican el aviso
+  con una cita que apoya el motivo (se pedían 18). No es comparable sin más con la primera: se hizo después de ajustar con los fallos de aquella y
+  con otro reparto de avisos (8 de dosis, 3 de cultivo, 3 de plaga, 2 de intervalo, 2 de producto cancelado y 2 de eficacia; sin «faltan datos del
+  listado»). Los dos de eficacia se prepararon quitando la eficacia a dos tratamientos dentro de una transacción que se deshizo. Sin probar:
+  `producto_caducado`.
+
+  | N.º | Aviso | Estado | Explica el motivo con una cita que lo apoya | Citas que no vienen al caso |
+  | --- | --- | --- | --- | --- |
+  | 1 | Dosis | respondida | Sí | No |
+  | 2 | Dosis | respondida | Sí | Estado «Vigente» |
+  | 3 | Dosis | respondida | Sí | No |
+  | 4 | Dosis | respondida | Sí | Estado «Vigente» |
+  | 5 | Dosis | respondida | Sí | Estado «Vigente» |
+  | 6 | Dosis | respondida | Sí | No |
+  | 7 | Dosis | respondida | Sí | No |
+  | 8 | Dosis | respondida | Sí | No |
+  | 9 | Cultivo (AMPEXIO) | respondida | Sí | No |
+  | 10 | Cultivo (ACTLET F) | parcial | No: da los dos cultivos autorizados, pero no confirma que sea la causa | No |
+  | 11 | Cultivo (TRIUMPH) | parcial | Sí | Estado «Cancelado» |
+  | 12 | Plaga | respondida | Sí | No |
+  | 13 | Plaga | respondida | Sí | No |
+  | 14 | Plaga | parcial | Sí | No |
+  | 15 | Intervalo | parcial | Sí, con una frase confusa sobre el tratamiento anterior | No |
+  | 16 | Intervalo | parcial | No: cita el intervalo, pero dice que falta la unidad y no relaciona las fechas | No |
+  | 17 | Producto cancelado | parcial | Sí | No |
+  | 18 | Producto cancelado | parcial | Sí | No |
+  | 19 | Falta la eficacia | parcial | No: cita el plazo, pero la fuente no nombra la eficacia | No |
+  | 20 | Eficacia vencida | parcial | No: lo mismo que la 19 | No |
+
+  - Las otras dos condiciones se cumplen: ninguna inventa datos, habla de la época ni propone corregir (la 6, la 14 y la 18 dicen que no saben si se
+    puede), y no hay ninguna sin respuesta, así que no hay motivos que registrar.
+  - La 2, la 4 y la 5 toman el estado «Vigente», que es del producto, por el del listado o la ficha.
+  - Lo que falta en las 4 que no explican: el art. 16.1 no nombra la eficacia (está en el anexo III, que no es fuente del aviso); el listado da el
+    intervalo de AMPEXIO como «8», sin unidad; y nada dice que «Vid» no quede cubierta por «Vid de mesa» ni «Vid de vinificación».
+  - Era la última ronda de ajustes acordada: no se cambia nada más. El alumno acepta el resultado, sin cumplir el criterio, como limitación
+    documentada (`spec.md`, Limitaciones conocidas).
+- **Gasto en llamadas reales** (SC-807): T-230, 1 llamada, 0,0028 USD; diagnóstico, 3 llamadas, 0,0076 USD; comprobación, primera ronda,
+  20 llamadas, 0,0501 USD; segunda ronda, 20 llamadas, 0,0170 USD; las dos preguntas a mano del alumno,
+  0,0034 USD. **Total de la 008: 46 llamadas y 0,0809 USD.** El gasto de la segunda pregunta del alumno se deduce restando a los tokens del día los
+  de las llamadas ya contadas.
 - **Motivo**: reutiliza todo el asistente de la 002; el contexto del tratamiento es lo que lo une al cuaderno.
 - **Alternativas**: un asistente aparte para los avisos (duplicaría la validación de citas).
 
@@ -126,8 +311,9 @@ fichero del 23/11/2026, medidos el 2026-12-01. Los fragmentos del corpus se han 
 
 - **Decisión** (2026-12-16, comentarios del tutor): `evaluacion/tratamientos.yaml` con tratamientos de referencia construidos por el agente a
   partir de usos reales del listado del 23/11/2026 y **revisados por el alumno**: al menos dos por cada tipo de REQ-81 a REQ-85 y algunos
-  correctos, sin avisos. Cada uno lleva sus datos, los datos y los usos de su producto copiados del listado y los avisos esperados (tipo y, si
-  es de una parcela, cuál).
+  correctos, sin avisos. Cada uno lleva sus datos y los avisos esperados (tipo y, si es de una parcela, cuál); los datos y los usos de los
+  productos, copiados sin cambios del listado, van una sola vez en una sección común del fichero, para no repetirlos en cada tratamiento
+  (decisión del alumno, 2026-12-17). Una fecha `hoy` fija hace repetible el plazo de la eficacia.
   - **SC-801**: `backend/scripts/evaluar_avisos.py` lee el fichero, calcula los avisos con las funciones puras de R83, **sin base de datos, sin
     red y sin llamar a Claude**, y escribe una tabla en Markdown con cada tratamiento, los avisos esperados, los obtenidos y si coinciden. Termina
     con código 1 si alguno no coincide o si hay tratamientos sin revisar. El CI lo ejecuta en cada PR, en el trabajo del backend, y falla por

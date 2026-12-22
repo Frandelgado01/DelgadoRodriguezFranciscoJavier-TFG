@@ -1,0 +1,104 @@
+# Prueba de rendimiento con k6 (T-231 de la 008; R12 de la 001 y constitución), aparte del CI para no retrasarlo.
+# Falla si no se cumplen los umbrales de rendimiento/avisos.js. La siembra es ficticia y no hacen falta secretos.
+name: Rendimiento
+
+on:
+  push:
+    branches: [008-avisos-normativos]
+    paths: ["backend/**", "rendimiento/**", ".github/workflows/rendimiento.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["backend/**", "rendimiento/**", ".github/workflows/rendimiento.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  k6:
+    name: k6 (avisos, p95 < 300 ms)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash # con pipefail: el código de salida de k6 llega aunque se copie al resumen
+        working-directory: backend
+    # La misma imagen que compose.yaml. Las credenciales son solo de este contenedor efímero.
+    services:
+      db:
+        image: pgvector/pgvector:0.8.7-pg18-trixie
+        env:
+          POSTGRES_DB: cuaderno_k6
+          POSTGRES_USER: cuaderno
+          POSTGRES_PASSWORD: cuaderno-ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cuaderno -d cuaderno_k6"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      URL_BASE_DATOS: postgresql+psycopg://cuaderno:cuaderno-ci@127.0.0.1:5432/cuaderno_k6
+      URL_PUBLICA: https://localhost
+      SMTP_HOST: 127.0.0.1
+      SMTP_PORT: "1025"
+      CORREO_REMITENTE: cuaderno@localhost
+      # Vacía: los avisos no usan el modelo de búsqueda.
+      CUADERNO_MODELO: ""
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          version: "0.13.6"
+          enable-cache: true
+      - name: Características del servidor
+        run: |
+          {
+            echo "### Servidor"
+            echo '```'
+            lscpu | grep -E "^(Model name|CPU\(s\)|Thread|Core)"
+            free -h | head -2
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Instalar dependencias desde uv.lock
+        run: uv sync --locked
+      - name: Base con el corpus, un listado ficticio y 50 explotaciones
+        run: |
+          uv run alembic upgrade head
+          uv run python scripts/cargar_corpus.py
+          uv run python ../rendimiento/listado_ficticio.py "$RUNNER_TEMP/listado.json"
+          uv run python scripts/importar_productos.py "$RUNNER_TEMP/listado.json" --fecha 2026-12-18
+          uv run python ../rendimiento/sembrar.py
+      - name: Imagen de la API, la misma que en la demo
+        run: docker build --quiet --tag cuaderno-api .
+      - name: Arrancar la API (un solo proceso)
+        run: |
+          docker run --detach --name api-k6 --network host \
+            --env URL_BASE_DATOS --env URL_PUBLICA --env SMTP_HOST --env SMTP_PORT --env CORREO_REMITENTE \
+            --env CUADERNO_MODELO cuaderno-api
+          curl --silent --fail --output /dev/null --retry 30 --retry-delay 1 --retry-all-errors \
+            http://127.0.0.1:8000/api/openapi.json
+      - name: k6 (20 usuarios, 2 minutos, pausa de 1 s)
+        id: k6
+        run: |
+          echo '### k6' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          codigo=0
+          docker run --rm --network host --env URL_API=http://127.0.0.1:8000/api \
+            --volume "$GITHUB_WORKSPACE/rendimiento:/k6:ro" grafana/k6:2.4.0 run --quiet /k6/avisos.js 2>&1 \
+            | tee -a "$GITHUB_STEP_SUMMARY" || codigo=$?
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          exit "$codigo"
+      # Solo si falla el umbral: otra carga igual, con la API instrumentada, para saber dónde está el tiempo. Su
+      # resultado no cuenta para el umbral y el trabajo sigue en rojo.
+      - name: Desglose del tiempo (diagnóstico)
+        if: failure() && steps.k6.conclusion == 'failure'
+        run: |
+          docker rm --force api-k6
+          uv run python ../rendimiento/desglose.py api "$RUNNER_TEMP/desglose.jsonl" &
+          curl --silent --fail --output /dev/null --retry 30 --retry-delay 1 --retry-all-errors \
+            http://127.0.0.1:8000/api/openapi.json
+          docker run --rm --network host --env URL_API=http://127.0.0.1:8000/api \
+            --volume "$GITHUB_WORKSPACE/rendimiento:/k6:ro" grafana/k6:2.4.0 run --quiet /k6/avisos.js || true
+          {
+            echo "### Desglose del tiempo (diagnóstico, no cuenta para el umbral)"
+            uv run python ../rendimiento/desglose.py informe "$RUNNER_TEMP/desglose.jsonl"
+          } | tee -a "$GITHUB_STEP_SUMMARY"

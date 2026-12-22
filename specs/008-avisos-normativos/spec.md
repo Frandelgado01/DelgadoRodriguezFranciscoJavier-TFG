@@ -23,6 +23,12 @@ y nunca bloquear**, reglas calculadas por el sistema y la IA para explicar y par
 cultivo, plaga y producto elegidos del listado del MAPA, y **una muestra de cada tipo de aviso**; lo demás pasa a próximos
 pasos.
 
+**Modificación tras la comprobación con 20 llamadas** (2026-12-21, aprobada por el alumno): REQ-88 limita las fuentes que se envían a las del
+aviso y excluye dos tipos cuya fuente no demuestra el motivo.
+
+**Modificación tras la llamada real de T-230** (2026-12-21, aprobada por el alumno): REQ-88 precisa qué se envía al asistente y qué
+se le pide al preguntar por un aviso.
+
 **Numeración**: requisitos REQ-80 a REQ-93 y criterios SC-801 a SC-807, para no confundirlos con los de la 001 (REQ-01 a
 REQ-23) ni con los de la 002 (REQ-30 a REQ-43). REQ-89, REQ-90 y SC-802 quedan retirados (2026-12-16) y sus números no se reutilizan.
 
@@ -82,7 +88,7 @@ aviso) y comprobar que cada uno muestra exactamente los avisos esperados.
 1. **Dado** un tratamiento con un producto autorizado para ese cultivo y esa plaga, a una dosis dentro del máximo y con la
    eficacia anotada, **cuando** se guarda, **entonces** no se muestra ningún aviso.
 2. **Dado** un tratamiento sin la eficacia, **cuando** se consulta, **entonces** se avisa de que falta y de la fecha en que
-   vence el plazo de un mes, citando el artículo 16 del RD 1311/2012.
+   vence el plazo de un mes, citando el artículo 16 del RD 1311/2012 y el anexo III, que pide la valoración de la eficacia.
 3. **Dado** un producto que el listado no autoriza para el cultivo elegido, **cuando** se guarda el tratamiento,
    **entonces** se avisa de que ese uso no figura entre los autorizados, mostrando los cultivos para los que sí lo está.
 4. **Dado** un producto autorizado para el cultivo pero no para la plaga elegida, **cuando** se guarda, **entonces** se avisa
@@ -128,12 +134,12 @@ desde un aviso y comprobar que la respuesta cita y no recibe datos personales.
    fecha.
 2. **Dado** un aviso basado en una norma, **cuando** abre su fuente, **entonces** ve el fragmento literal del artículo, la
    fecha de su última actualización y el enlace al texto oficial, igual que en una cita de la 002.
-3. **Dado** un aviso, **cuando** pulsa «Preguntar al asistente», **entonces** el asistente responde sobre ese aviso con el
+3. **Dado** un aviso que admite preguntas (REQ-88), **cuando** pulsa «Preguntar al asistente», **entonces** el asistente responde sobre ese aviso con el
    producto, el cultivo, la plaga, la fecha y la dosis del tratamiento, citando sus fuentes como en la 002.
 4. **Dado** esa pregunta, **cuando** se envía, **entonces** fuera del servidor solo salen esos datos del tratamiento y los
    fragmentos o usos citados: ni el nombre de la explotación, ni las parcelas, ni las personas, ni el correo.
-5. **Dado** que el asistente no encuentra respaldo para explicar el aviso, **cuando** responde, **entonces** dice que no lo
-   sabe y el aviso y su fuente se siguen viendo.
+5. **Dado** que el asistente no encuentra respaldo para explicar el aviso, **cuando** responde, **entonces** dice que no
+   ha podido explicarlo, remite a «Ver la fuente» y el aviso y su fuente se siguen viendo.
 6. **Dado** que no hay conexión o falla el asistente, **cuando** el agricultor pulsa «Preguntar al asistente», **entonces**
    se le explica en lenguaje llano y el aviso se sigue viendo.
 7. **Dado** cualquier aviso, antes de guardar o en el cuaderno, **cuando** se muestra, **entonces** indica que es informativo,
@@ -193,7 +199,8 @@ listas del listado oficial, en lugar de escribirlos.
   porque estaba autorizado cuando se aplicó.
 - **Tratamiento anterior a esta funcionalidad, sin cultivo ni plaga del listado**: se avisa de que faltan esos datos para
   comprobarlo, y no se calcula ningún otro aviso del listado.
-- **Producto con unidad distinta de la del uso** (cantidad en L y dosis máxima en kg/ha): no se compara y se dice por qué.
+- **Producto con unidad distinta de la del uso** (cantidad en L y dosis máxima en kg/ha): no se compara y se dice por qué, con un
+  aviso informativo de «faltan datos del listado» (REQ-84; T-235).
 - **Plaga escrita a mano («otra»)**: no se compara la plaga; el resto de comprobaciones sigue.
 - **Aviso resuelto**: si el agricultor completa la eficacia o la corrección cambia los datos, el aviso desaparece porque se
   recalcula; no hay que cerrarlo a mano, y tampoco se puede.
@@ -216,7 +223,8 @@ derivan de la constitución, de la usabilidad o de las decisiones del alumno del
   los datos que lo causan.
   Ningún aviso MUST impedir guardar, sincronizar ni corregir un tratamiento. *Fuente: RD 1311/2012, art. 16 (el registro
   refleja lo realizado); apoyo: decisión del alumno del 2026-12-01.*
-- **REQ-81**: El sistema MUST avisar de que falta la valoración de la eficacia y de la fecha en que vence el plazo de un mes,
+- **REQ-81**: El sistema MUST avisar, con sus dos fuentes (el art. 16.1, que da el plazo, y el anexo III, que nombra la eficacia),
+  de que falta la valoración de la eficacia y de la fecha en que vence el plazo de un mes,
   con el cómputo de REQ-07 de la 001, y avisar de que ha vencido si es el caso. Es la muestra de los avisos de «falta algo por
   registrar»; el correo y los demás avisos de REQ-08 siguen en próximos pasos. *Fuente: RD 1311/2012, art. 16 y anexo III,
   sección B (j); Código Civil, art. 5.1.*
@@ -231,7 +239,9 @@ derivan de la constitución, de la usabilidad o de las decisiones del alumno del
   la vid»); uno concreto no cubre el general. *Fuente: listado del MAPA (usos por cultivo y plaga, códigos jerárquicos).*
 - **REQ-84**: Cuando la dosis máxima del uso está en kg/ha o en l/ha y su unidad coincide con la de la cantidad, el sistema
   MUST avisar si la dosis por hectárea calculada (REQ-23 de la 001) supera la máxima. En cualquier otra unidad MUST NOT
-  compararla. *Fuente: listado del MAPA (dosis máxima); Reglamento de Ejecución (UE) 2023/564, anexo (dosis de aplicación).*
+  compararla. Si la dosis máxima está en kg/ha o en l/ha y la cantidad, en otra unidad (L frente a kg/ha), MUST decir con un
+  aviso informativo de «faltan datos del listado» (`faltan_datos_listado`, gravedad «falta») que la dosis no se ha comprobado y
+  por qué, con la fila del uso como fuente (T-235). *Fuente: listado del MAPA (dosis máxima); Reglamento de Ejecución (UE) 2023/564, anexo (dosis de aplicación).*
 - **REQ-85**: Cuando el intervalo entre aplicaciones del uso es un número de días o un intervalo de días («7-14 días», del que
   se toma el menor), el sistema MUST avisar si en alguna parcela del tratamiento hay otro tratamiento con el mismo producto a
   menos días. Es la muestra de los avisos que usan el historial;
@@ -246,9 +256,25 @@ derivan de la constitución, de la usabilidad o de las decisiones del alumno del
   la fila del uso autorizado tal como figura en el listado, con su fecha, o el fragmento literal de la norma del corpus con su
   fecha y su enlace (REQ-39 de la 002). Cada aviso MUST indicar además que es informativo, que no es asesoramiento vinculante y
   que, ante cualquier duda, prevalecen la etiqueta del producto y el listado oficial. *Fuente: constitución, principios IV y V.*
-- **REQ-88**: Desde cada aviso, el agricultor MUST poder preguntar al asistente de la 002 sobre ese aviso. La pregunta MUST
+- **REQ-88**: Desde un aviso, el agricultor MUST poder preguntar al asistente de la 002 sobre ese aviso, salvo en los de «faltan datos del
+  listado» y «producto que no figura»: su fuente no demuestra un incumplimiento (el RLG 7 o, si la unidad no permite comparar la dosis, la fila del uso), y el propio aviso ya lo explica. En esos dos la
+  aplicación MUST NOT ofrecerlo y el servidor MUST rechazarlo sin contar la consulta. La pregunta MUST
   llevar solo el producto, el cultivo, la plaga, la fecha, la dosis y el aviso, y la respuesta MUST cumplir REQ-31 a REQ-38 de
-  la 002. Es el único uso de la IA en esta funcionalidad. MUST NOT salir del servidor el nombre de la explotación, de las
+  la 002. Al asistente MUST enviarse solo las fuentes de ese aviso, sin buscar en el corpus. De los usos del listado que se envían como fuente MUST quitarse el condicionamiento: la IA no revisa las condiciones de
+  texto libre (historia 3, retirada), que se siguen viendo literales en la fuente del aviso (REQ-87). En los
+  avisos de producto cancelado o caducado, la fuente enviada MUST llevar la fecha del listado que los causa (REQ-82). La pregunta MUST decir que el tratamiento ya está realizado y
+  guardado y que no se puede modificar en el cuaderno (salvo anotar la eficacia, si el aviso es que falta; REQ-93), y pedir que se
+  explique solo por qué sale ese aviso, sin nombrar las normas, para que la respuesta no repita su número sin cita; MUST NOT preguntar qué hacer, que ya lo dice el propio aviso (REQ-87). La pregunta MUST pedir
+  que se cite la línea de la fuente que demuestra el aviso, según su tipo: la dosis máxima, el cultivo, la plaga, el intervalo, la fecha de cancelación
+  o de caducidad, o el plazo en los de la eficacia. Los valores del
+  tratamiento y del aviso que calcula el servidor (fecha, dosis con su unidad, número de registro y nombre del producto, y las fechas y cantidades del
+  mensaje del aviso) y el número de las normas que son fuente del aviso MUST NOT hacer que se descarte la respuesta por no llevar cita (REQ-32 de la 002); solo esos, exactos y con su unidad («kg/ha» también escrita «kg por hectárea»), y solo en
+  estas preguntas. Cualquier otra cantidad sin cita MUST seguir descartándola. Si no hay respuesta que mostrar, el mensaje MUST
+  decir que no se ha podido explicar el aviso y remitir a «Ver la fuente»; MUST NOT decir que no está en la normativa. En ese caso el servidor
+  MUST registrar solo el motivo (abstención del modelo o regla de validación que descartó la respuesta), nunca la pregunta ni la respuesta
+  (REQ-35 de la 002). El texto informativo de la respuesta (REQ-33 de la 002) MUST dar por separado
+  la fecha del listado y la de la normativa. Es el único uso de la IA en
+  esta funcionalidad. MUST NOT salir del servidor el nombre de la explotación, de las
   parcelas o de las personas, ni el correo. *Apoyo:
   constitución, principio VI (datos mínimos); modifica REQ-35 de la 002, que no permitía enviar datos del tratamiento.*
 
@@ -318,10 +344,37 @@ de REQ-92.
 - **SC-804**: en las preguntas al asistente desde un aviso, ninguna petición enviada fuera del servidor contiene el nombre de la
   explotación, de una parcela o de una persona, ni el correo.
 - **SC-805**: con conexión, los avisos se ven en menos de 2 segundos tras pulsar «Guardar».
-- **SC-806**: registrar eligiendo de las listas no lleva más tiempo que en la 001: comprobado en la demo con el escenario 1 de la
-  historia 1 de la 001.
+- **SC-806**: registrar eligiendo de las listas lleva menos de 2 minutos, el objetivo de SC-001 de la 001: comprobado en la demo con el
+  escenario 1 de la historia 1 de la 001. (Cambiado el 2026-12-21: antes pedía no tardar más que en la 001, y ese tiempo no se midió.)
 - **SC-807**: la evaluación y la demo de esta funcionalidad caben, junto con las de la 002, en el límite de gasto de la
   constitución.
+
+## Limitaciones conocidas
+
+Del asistente en las preguntas desde un aviso (REQ-88), aceptadas por el alumno el 2026-12-21. En la última comprobación, con 20 llamadas reales,
+16 respuestas explicaron el motivo con una cita que lo apoya; el criterio, 18, **no se cumplió** (detalle en `research.md`, R86). Las otras cuatro:
+
+| Aviso | Limitación | Causa |
+| --- | --- | --- |
+| Falta la eficacia | Cita el plazo, pero no lo une a la eficacia | La fuente del aviso era solo el art. 16.1 del RD 1311/2012, que no nombra la eficacia. Desde T-233 lleva también el anexo III, pero su efecto en el asistente no se ha medido |
+| Eficacia vencida | La misma | La misma |
+| Intervalo menor (una de dos) | Cita el intervalo, pero no lo relaciona con las fechas | El listado da el intervalo de ese producto como «8», sin unidad |
+| Cultivo no autorizado (una de tres) | Cita los cultivos autorizados, pero no confirma la causa | Ninguna fuente dice que «Vid» no quede cubierta por «Vid de mesa» ni «Vid de vinificación»: es la jerarquía de códigos (R82) |
+
+En los cuatro casos el asistente dice lo que no puede confirmar. Los avisos los calculan las reglas y no dependen de él: el aviso y su fuente se
+siguen viendo. El aviso de producto caducado no se ha probado con llamadas reales.
+
+De rendimiento, frente al umbral de la constitución (p95 < 300 ms; medidas en `research.md`, R84):
+
+- **`GET /avisos` lo supera**: 0,37 s de mediana, medido con 1.000 tratamientos y un solo usuario en el portátil del alumno. Con 20 usuarios no se
+  ha medido, y el pipeline tampoco lo comprueba. Es una excepción anotada por el alumno el 2026-12-21; se revisará junto con T-67 de la 001.
+- **`POST /avisos/comprobar` lo cumple en GitHub Actions, pero no en el portátil del alumno**: allí, con otros programas abiertos, el p95 fue de
+  0,68 a 1,99 s con 20 usuarios.
+
+De los datos del listado, sin corregir (T-234, pendiente de la decisión del alumno): tres plagas del listado del 18/12/2026, «Gramíneas anuales»,
+«Ciperáceas anuales» y «Ciperáceas plurianuales», traen un espacio al final del código (1 602 usos de 106 productos). Si se elige una de ellas, el
+tratamiento **no se registra**; y una plaga que contienen, como «Avenas locas», puede dar un aviso falso de plaga no autorizada. Mientras tanto se
+puede elegir «otra».
 
 ## Supuestos
 
@@ -337,7 +390,7 @@ de REQ-92.
 - **Base legal de respetar las condiciones de uso**: los avisos del listado citan la fila del uso. El artículo del corpus que
   obliga a respetar lo autorizado se identifica y contrasta en el plan; si no está en el corpus, se dice y no se inventa.
 - **Versión del listado y actualización**: los avisos se calculan con el listado del MAPA «Productos Autorizados para el Cuaderno
-  de Explotaciones Agrarias» del 23/11/2026, el que se usa en la demo. Se actualiza a mano: cuando el MAPA publica uno nuevo, quien
+  de Explotaciones Agrarias» del 23/11/2026, el de los tratamientos de referencia; la demo usa desde el 2026-12-18 el del 18/12/2026. Se actualiza a mano: cuando el MAPA publica uno nuevo, quien
   administra el servicio (en el TFG, el alumno) lo descarga y lo importa con el script de la 002 que amplía esta funcionalidad
   (`backend/scripts/importar_productos.py`, con la fecha del listado, que el fichero no trae). No hay descarga automática. La
   importación sustituye la anterior de una vez: si falla, se conserva la anterior. Los avisos no se guardan, así que los ya

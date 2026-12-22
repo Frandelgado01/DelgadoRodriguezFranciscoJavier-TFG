@@ -2592,6 +2592,156 @@
           "unidadDosis": "L/ha"
         }
       ]
+    },
+    {
+      "req": "REQ-83",
+      "regla": "jerarquia_cultivo",
+      "descripcion": "uso general cubre el concreto (Vid cubre Vid de vinificación)",
+      "entrada": {
+        "uso": "0101020700000000",
+        "tratamiento": "0101020702000000"
+      },
+      "esperado": true
+    },
+    {
+      "req": "REQ-83",
+      "regla": "jerarquia_cultivo",
+      "descripcion": "uso concreto no cubre el general",
+      "entrada": {
+        "uso": "0101020702000000",
+        "tratamiento": "0101020700000000"
+      },
+      "esperado": false
+    },
+    {
+      "req": "REQ-83",
+      "regla": "jerarquia_cultivo",
+      "descripcion": "uso no cubre a un hermano (Vid de mesa y Vid de vinificación)",
+      "entrada": {
+        "uso": "0101020701000000",
+        "tratamiento": "0101020702000000"
+      },
+      "esperado": false
+    },
+    {
+      "req": "REQ-83",
+      "regla": "jerarquia_cultivo",
+      "descripcion": "se cubre a sí mismo",
+      "entrada": {
+        "uso": "0101020702000000",
+        "tratamiento": "0101020702000000"
+      },
+      "esperado": true
+    },
+    {
+      "req": "REQ-83",
+      "regla": "jerarquia_cultivo",
+      "descripcion": "se compara por pares, no por cifras",
+      "entrada": {
+        "uso": "0101020700000000",
+        "tratamiento": "0101020070000000"
+      },
+      "esperado": false
+    },
+    {
+      "req": "REQ-83",
+      "regla": "jerarquia_cultivo",
+      "descripcion": "código mal formado no cubre nada",
+      "entrada": {
+        "uso": "01010207",
+        "tratamiento": "0101020702000000"
+      },
+      "esperado": false
+    },
+    {
+      "req": "REQ-83",
+      "regla": "jerarquia_cultivo",
+      "descripcion": "la raíz, todo a ceros, no cubre nada",
+      "entrada": {
+        "uso": "0000000000000000",
+        "tratamiento": "0101020700000000"
+      },
+      "esperado": false
+    },
+    {
+      "req": "REQ-83",
+      "regla": "jerarquia_plaga",
+      "descripcion": "uso general cubre el concreto (Gramíneas anuales cubre Vallico)",
+      "entrada": {
+        "uso": "1.2.1.1",
+        "tratamiento": "1.2.1.1.10"
+      },
+      "esperado": true
+    },
+    {
+      "req": "REQ-83",
+      "regla": "jerarquia_plaga",
+      "descripcion": "uso general cubre el concreto a varios niveles (Oídios cubre Oídio de la vid)",
+      "entrada": {
+        "uso": "8.30",
+        "tratamiento": "8.30.2.6"
+      },
+      "esperado": true
+    },
+    {
+      "req": "REQ-83",
+      "regla": "jerarquia_plaga",
+      "descripcion": "uso concreto no cubre el general",
+      "entrada": {
+        "uso": "1.2.1.1.10",
+        "tratamiento": "1.2.1.1"
+      },
+      "esperado": false
+    },
+    {
+      "req": "REQ-83",
+      "regla": "jerarquia_plaga",
+      "descripcion": "uso no cubre a un hermano",
+      "entrada": {
+        "uso": "1.2.1.1",
+        "tratamiento": "1.2.1.2"
+      },
+      "esperado": false
+    },
+    {
+      "req": "REQ-83",
+      "regla": "jerarquia_plaga",
+      "descripcion": "se cubre a sí mismo",
+      "entrada": {
+        "uso": "8.48.5.3",
+        "tratamiento": "8.48.5.3"
+      },
+      "esperado": true
+    },
+    {
+      "req": "REQ-83",
+      "regla": "jerarquia_plaga",
+      "descripcion": "se compara por segmentos: 8.3 no cubre 8.30",
+      "entrada": {
+        "uso": "8.3",
+        "tratamiento": "8.30"
+      },
+      "esperado": false
+    },
+    {
+      "req": "REQ-83",
+      "regla": "jerarquia_plaga",
+      "descripcion": "código mal formado no cubre nada",
+      "entrada": {
+        "uso": "8.30.",
+        "tratamiento": "8.30.2.6"
+      },
+      "esperado": false
+    },
+    {
+      "req": "REQ-83",
+      "regla": "jerarquia_plaga",
+      "descripcion": "código vacío no cubre nada",
+      "entrada": {
+        "uso": "",
+        "tratamiento": "8.30"
+      },
+      "esperado": false
     }
   ]
 }

@@ -9,7 +9,12 @@ from fastapi import APIRouter, Query, Response, status
 from cuaderno import modelos
 from cuaderno.api.comun import NO_ENCONTRADO, VALIDACION, ExplotacionActual, RelojAPI, SesionBD
 from cuaderno.esquemas.base import Mensaje
-from cuaderno.esquemas.tratamiento import PaginaTratamientos, Tratamiento, TratamientoNuevo
+from cuaderno.esquemas.tratamiento import (
+    CompletarEficacia,
+    PaginaTratamientos,
+    Tratamiento,
+    TratamientoNuevo,
+)
 from cuaderno.servicios import tratamientos
 from cuaderno.servicios.sesiones import buscar_en_explotacion
 
@@ -62,6 +67,28 @@ def registrar_tratamiento(
     tratamiento, nuevo = tratamientos.registrar(s, datos, explotacion.id, reloj.ahora())
     if not nuevo:
         respuesta.status_code = status.HTTP_200_OK
+    return tratamientos.a_esquema(s, tratamiento)
+
+
+@router.patch(
+    "/{id}",
+    summary="Completar la eficacia de un tratamiento guardado (REQ-93; R90 de la 008)",
+    description="Versión reducida del PATCH de la 001: solo la eficacia, y solo si el tratamiento "
+    "no la tiene. Idempotente por `idOperacion`.",
+    responses={
+        404: NO_ENCONTRADO,
+        409: {"model": Mensaje, "description": "La versión ha cambiado o ya tiene eficacia"},
+        422: VALIDACION,
+    },
+)
+def completar_eficacia(
+    id: uuid.UUID,
+    datos: CompletarEficacia,
+    s: SesionBD,
+    explotacion: ExplotacionActual,
+    reloj: RelojAPI,
+) -> Tratamiento:
+    tratamiento = tratamientos.completar_eficacia(s, id, datos, explotacion.id, reloj.ahora())
     return tratamientos.a_esquema(s, tratamiento)
 
 

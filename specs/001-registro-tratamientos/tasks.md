@@ -761,6 +761,11 @@ Pendientes del plan convertidos en tareas: Python 3.14 o 3.13 → T-01; `pip-aud
 de `ruff` → T-02 y T-03; columnas generadas aceptadas por PostgreSQL → T-47; confianza en la autoridad de Caddy
 en el móvil Android → T-69. El anexo VII y las diferencias con el SIEX quedan para la 007 (decisión del alumno).
 
+## Mantenimiento
+
+- [X] T-144 Subir Vite de 8.3.5 a 8.4.4 en `frontend/package.json` por el aviso crítico GHSA-p4f5-76q4-ffq7, que hace fallar
+  `npm audit` en el CI. Comprobar Vitest, el build y que vite-plugin-pwa sigue generando el *service worker* (principio VI)
+
 ## Notas
 
 - Las tareas de páginas y de la cola de la PWA (T-17 a T-19, T-28, T-29, T-41, T-42, T-52, T-61, T-62 y T-77)

@@ -3,6 +3,7 @@
 Importar este paquete registra todas las tablas en `SQLModel.metadata` (Alembic y las pruebas).
 """
 
+from cuaderno.modelos.catalogo import CultivoListado, PlagaListado
 from cuaderno.modelos.consumo import ConsumoConsulta
 from cuaderno.modelos.corpus import Fragmento, Norma
 from cuaderno.modelos.cuentas import (
@@ -27,6 +28,7 @@ from cuaderno.modelos.tratamiento import (
 __all__ = [
     "Cambio",
     "ConsumoConsulta",
+    "CultivoListado",
     "Equipo",
     "Explotacion",
     "Fragmento",
@@ -34,6 +36,7 @@ __all__ = [
     "Norma",
     "Parcela",
     "Persona",
+    "PlagaListado",
     "Producto",
     "ProductoAutorizado",
     "Sesion",

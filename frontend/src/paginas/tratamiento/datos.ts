@@ -1,8 +1,9 @@
-// Datos que usa el formulario de registro, leídos del dispositivo (T-41; REQ-06), y conversión entre los valores del
-// formulario (texto) y el cuerpo de POST /tratamientos.
+// Datos que usa el formulario de registro, leídos del dispositivo (T-41; REQ-06), con los catálogos del listado de la
+// 008 (T-210; REQ-91), y conversión entre los valores del formulario (texto) y el cuerpo de POST /tratamientos.
 import type { Esquemas } from "../../api/cliente";
 import { baseActual } from "../../db/base";
-import type { Maestro, OperacionCola } from "../../db/esquema";
+import type { CodigoListado, Maestro, OperacionCola, ProductoListado, UsoExplotacion } from "../../db/esquema";
+import { cubreCultivo, cubrePlaga, numeroComparable } from "../../dominio/codigos";
 import { fechaEnMadrid, hoyEnMadrid } from "../../dominio/fechas";
 import type { TratamientoNuevo } from "../../sync/cola";
 import { buscarCorregible } from "../../sync/pendientes";
@@ -19,11 +20,44 @@ export interface Catalogos {
   asesores: Persona[];
   equipos: Equipo[];
   productos: Producto[];
+  /** Catálogos del listado guardados en el dispositivo (REQ-91), por nombre. */
+  cultivosListado: CodigoListado[];
+  plagasListado: CodigoListado[];
+  /** Productos del listado por su número comparable (R87). */
+  productosListado: Map<string, ProductoListado>;
+  usos: UsoExplotacion[];
+  /** Último cultivo del listado usado en cada parcela, para proponerlo (historia 4, escenario 1). */
+  ultimoCultivo: Record<string, string>;
+}
+
+interface LineaGuardada {
+  parcelaId: string;
+  codigoCultivo?: string | null;
+}
+
+/** Del tratamiento más reciente de cada parcela que tenga cultivo del listado. */
+function ultimosCultivos(tratamientos: { fecha: string; registradoEn?: unknown; parcelas?: unknown }[]) {
+  const ultimo: Record<string, string> = {};
+  const orden = (t: { fecha: string; registradoEn?: unknown }) => `${t.fecha} ${String(t.registradoEn ?? "")}`;
+  for (const tratamiento of [...tratamientos].sort((a, b) => orden(a).localeCompare(orden(b)))) {
+    for (const linea of (tratamiento.parcelas ?? []) as LineaGuardada[]) {
+      if (linea.codigoCultivo) ultimo[linea.parcelaId] = linea.codigoCultivo;
+    }
+  }
+  return ultimo;
 }
 
 /** Elementos activos del dispositivo: los de baja no se ofrecen en tratamientos nuevos (REQ-17). */
 export async function leerCatalogos(): Promise<Catalogos> {
   const base = baseActual();
+  const porNombreListado = (a: CodigoListado, b: CodigoListado) => a.nombre.localeCompare(b.nombre, "es");
+  const [cultivosListado, plagasListado, productosListado, usos, tratamientos] = await Promise.all([
+    base.cultivosListado.toArray(),
+    base.plagasListado.toArray(),
+    base.productosListado.toArray(),
+    base.usosExplotacion.toArray(),
+    base.tratamientos.toArray(),
+  ]);
   const activos = <T>(almacen: "parcelas" | "personas" | "equipos" | "productos") =>
     base[almacen].where("estado").equals("activa").toArray() as Promise<unknown> as Promise<T[]>;
   const [parcelas, personas, equipos, productos] = await Promise.all([
@@ -39,6 +73,38 @@ export async function leerCatalogos(): Promise<Catalogos> {
     asesores: personas.filter((p) => p.tipo === "asesor").sort(porNombre),
     equipos: equipos.sort((a, b) => a.descripcion.localeCompare(b.descripcion, "es")),
     productos: productos.sort((a, b) => a.nombreComercial.localeCompare(b.nombreComercial, "es")),
+    cultivosListado: cultivosListado.sort(porNombreListado),
+    plagasListado: plagasListado.sort(porNombreListado),
+    productosListado: new Map(productosListado.map((p) => [numeroComparable(p.numeroRegistro), p])),
+    usos,
+    ultimoCultivo: ultimosCultivos(tratamientos),
+  };
+}
+
+/**
+ * Plagas del listado con las autorizadas primero: las que cubre, con la jerarquía de REQ-83, la de algún uso de un
+ * producto elegido en un cultivo que cubre el de alguna parcela (historia 4, escenario 2). Sin ninguna autorizada, todas
+ * van en el resto.
+ */
+export function plagasOrdenadas(
+  c: Catalogos,
+  productoIds: string[],
+  codigosCultivo: string[],
+): { autorizadas: CodigoListado[]; resto: CodigoListado[] } {
+  const numeros = new Set(
+    c.productos.filter((p) => productoIds.includes(p.id)).map((p) => numeroComparable(p.numeroRegistro)),
+  );
+  const plagasUsos = new Set(
+    c.usos
+      .filter((uso) => numeros.has(numeroComparable(uso.numeroRegistro)))
+      .filter((uso) => codigosCultivo.some((codigo) => cubreCultivo(uso.codigoCultivo, codigo)))
+      .map((uso) => uso.codigoPlaga),
+  );
+  // Una plaga está autorizada si la cubre la de algún uso: la general cubre las que contiene (REQ-83; T-236).
+  const autorizada = (p: CodigoListado) => [...plagasUsos].some((general) => cubrePlaga(general, p.codigo));
+  return {
+    autorizadas: c.plagasListado.filter(autorizada),
+    resto: c.plagasListado.filter((p) => !autorizada(p)),
   };
 }
 
@@ -55,6 +121,7 @@ export interface LineaParcela {
   cultivoEspecie: string;
   cultivoVariedad: string;
   productoSemilla: string;
+  codigoCultivo: string;
 }
 
 export interface LineaProducto {
@@ -68,6 +135,8 @@ export interface Valores {
   fecha: string;
   parcelas: LineaParcela[];
   problema: string;
+  /** Plaga del listado; vacío si es «otra» (REQ-91). */
+  codigoPlaga: string;
   aplicadorId: string;
   asesorId: string;
   productos: LineaProducto[];
@@ -84,6 +153,7 @@ export function parcelaVacia(): LineaParcela {
     cultivoEspecie: "",
     cultivoVariedad: "",
     productoSemilla: "",
+    codigoCultivo: "",
   };
 }
 
@@ -96,6 +166,7 @@ export function valoresVacios(): Valores {
     fecha: hoyEnMadrid(),
     parcelas: [parcelaVacia()],
     problema: "",
+    codigoPlaga: "",
     aplicadorId: "",
     asesorId: "",
     productos: [productoVacio()],
@@ -113,6 +184,7 @@ export function aValores(t: TratamientoNuevo): Valores {
     cultivoEspecie: linea.cultivoEspecie,
     cultivoVariedad: linea.cultivoVariedad,
     productoSemilla: linea.productoSemilla ?? "",
+    codigoCultivo: linea.codigoCultivo ?? "",
   }));
   const productos = t.productos.map((linea) => ({
     clave: crypto.randomUUID(),
@@ -124,6 +196,7 @@ export function aValores(t: TratamientoNuevo): Valores {
     fecha: t.fecha,
     parcelas: parcelas.length > 0 ? parcelas : [parcelaVacia()],
     problema: t.problema,
+    codigoPlaga: t.codigoPlaga ?? "",
     aplicadorId: t.aplicadorId,
     asesorId: t.asesorId ?? "",
     productos: productos.length > 0 ? productos : [productoVacio()],
@@ -152,6 +225,7 @@ export function aDatos(v: Valores, c: Catalogos) {
       cultivoEspecie: texto(linea.cultivoEspecie),
       cultivoVariedad: texto(linea.cultivoVariedad),
       productoSemilla: textoOpcional(linea.productoSemilla),
+      codigoCultivo: linea.codigoCultivo,
     })),
     productos: v.productos.map((linea) => ({
       productoId: disponible(c.productos, linea.productoId),
@@ -160,6 +234,7 @@ export function aDatos(v: Valores, c: Catalogos) {
     })),
     eficacia: v.eficacia || null,
     observaciones: textoOpcional(v.observaciones),
+    codigoPlaga: v.codigoPlaga || null,
   };
 }
 

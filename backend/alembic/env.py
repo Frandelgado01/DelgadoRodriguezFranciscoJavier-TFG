@@ -12,7 +12,8 @@ from cuaderno.config import leer_config
 config = context.config
 
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # En las pruebas corre en el mismo proceso: sin esto desactiva los registros de la aplicación.
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 # Las pruebas fijan la URL de su base de datos con set_main_option; si no, se usa URL_BASE_DATOS.
 if not config.get_main_option("sqlalchemy.url"):

@@ -5,6 +5,9 @@ compartidas con la PWA (al menos una parcela y un producto, superficies, cantida
 en dominio/validacion.py; en el esquema solo se documentan, para que el rechazo lleve su mensaje.
 
 Los campos de plazo del contrato (estado, vencimiento y marcas) llegan con REQ-07 y REQ-09 (T-47).
+
+El cultivo y la plaga del listado del MAPA son de la 008 (REQ-91): el servicio comprueba que estén
+en los catálogos.
 """
 
 import uuid
@@ -17,6 +20,9 @@ from cuaderno.config import ZONA_HORARIA
 from cuaderno.dominio import validacion
 from cuaderno.esquemas.base import DatoNoValido, Esquema
 from cuaderno.esquemas.maestro import Texto, en_blanco_a_nulo
+
+CODIGO_MAXIMO = 30
+"""Longitud máxima de un código de cultivo o de plaga del listado."""
 
 
 class ParcelaTratadaNueva(Esquema):
@@ -31,10 +37,18 @@ class ParcelaTratadaNueva(Esquema):
         Annotated[str, Field(max_length=validacion.PRODUCTO_SEMILLA_MAXIMO)] | None,
         BeforeValidator(en_blanco_a_nulo),
     ] = None
+    codigo_cultivo: str = Field(
+        min_length=1,
+        max_length=CODIGO_MAXIMO,
+        description="Código del catálogo de cultivos (REQ-91)",
+    )
 
 
 class ParcelaTratada(ParcelaTratadaNueva):
     numero_orden: int = Field(ge=1, description="Número de orden de la parcela (REQ-01 b)")
+    codigo_cultivo: str | None = Field(  # type: ignore[assignment]
+        description="Código del catálogo de cultivos; null en los anteriores a la 008 (REQ-91)"
+    )
 
 
 class ProductoAplicadoNuevo(Esquema):
@@ -59,6 +73,10 @@ class DatosTratamiento(Esquema):
 
     fecha: date = Field(description="≤ hoy (REQ-04)")
     problema: Texto = Field(min_length=1, max_length=validacion.PROBLEMA_MAXIMO)
+    codigo_plaga: Annotated[
+        Annotated[str, Field(max_length=CODIGO_MAXIMO)] | None,
+        BeforeValidator(en_blanco_a_nulo),
+    ] = Field(default=None, description="Código del catálogo de plagas; null si es «otra» (REQ-91)")
     aplicador_id: uuid.UUID
     asesor_id: uuid.UUID | None = None
     equipo_id: uuid.UUID
@@ -98,6 +116,16 @@ class Tratamiento(TratamientoNuevo):
     productos: list[ProductoAplicado]  # type: ignore[assignment]
     version: int = Field(ge=1)
     en_conflicto: bool
+
+
+class CompletarEficacia(Esquema):
+    """PATCH reducido de la 008: solo la eficacia, si el tratamiento no la tiene (REQ-93; R90)."""
+
+    model_config = Esquema.model_config | {"extra": "forbid"}
+
+    id_operacion: uuid.UUID = Field(description="Idempotencia (R4 de la 001)")
+    version_base: int = Field(ge=1)
+    eficacia: Literal["buena", "regular", "mala"]
 
 
 class PaginaTratamientos(Esquema):

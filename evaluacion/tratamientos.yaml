@@ -1,0 +1,1971 @@
+# Tratamientos de referencia de la evaluación de los avisos (REQ-92; T-223; research R88). BORRADOR del agente
+# (2026-12-17) a partir de usos reales del listado del MAPA del 23/11/2026; el alumno revisa cada tratamiento y pone
+# `revisada: true`. Hasta entonces, los avisos esperados NO están dados por buenos.
+#
+# - `productos`: copiados sin cambios de backend/tests/datos/productos/muestra_listado.json (10 productos copiados del
+#   listado del 23/11/2026, T-128), con todos sus usos y, de DATOSPRODUCTO, solo los campos que usan las reglas.
+# - `hoy`: fecha fija con la que se calcula el plazo de la eficacia, para que el resultado no cambie con el día.
+# - Cada tratamiento: `fecha`, `eficacia` (null si no se ha anotado), `plaga` (código del listado), `parcelas` (id,
+#   código de cultivo del listado y superficie tratada en ha), `productos` (número de registro tal como se anotó,
+#   nombre, cantidad y unidad, «kg» o «L»), `otros` (otros tratamientos de la explotación, para el intervalo) y
+#   `esperados` (tipo de aviso y, si es de una parcela, cuál). Los esperados salen de REQ-81 a REQ-85, no del código.
+fecha_listado: '2026-11-23'
+hoy: '2026-12-17'
+tratamientos:
+- id: C01
+  caso: 'AMPEXIO en vid de vinificación contra el mildiu a la dosis máxima (0,5 kg/ha): el uso para «Vid» cubre la vid de
+    vinificación y la dosis igual a la máxima no la supera.'
+  revisada: true
+  fecha: '2026-06-10'
+  eficacia: buena
+  plaga: 8.48.5.3
+  parcelas:
+  - id: P1
+    cultivo: '0101020702000000'
+    superficie: 2
+  productos:
+  - numero_registro: ES-00288
+    nombre: AMPEXIO
+    cantidad: 1
+    unidad: kg
+  otros: []
+  esperados: []
+- id: C02
+  caso: 'AMPEXIO con otro tratamiento del mismo producto en la parcela justo a 8 días, que es el intervalo del uso («8»):
+    no es menor.'
+  revisada: true
+  fecha: '2026-06-18'
+  eficacia: buena
+  plaga: 8.48.5.3
+  parcelas:
+  - id: P1
+    cultivo: '0101020702000000'
+    superficie: 2
+  productos:
+  - numero_registro: ES-00288
+    nombre: AMPEXIO
+    cantidad: 1
+    unidad: kg
+  otros:
+  - fecha: '2026-06-10'
+    parcelas:
+    - P1
+    productos:
+    - ES-00288
+  esperados: []
+- id: C03
+  caso: 'HIDRÓXIDO 50WP VALLÉS en olivo contra el repilo: su dosis está en «%», que no se compara (REQ-84), y el tratamiento
+    anterior está a 30 días, más que el intervalo de 18.'
+  revisada: true
+  fecha: '2026-11-05'
+  eficacia: buena
+  plaga: 8.83.1.4
+  parcelas:
+  - id: P1
+    cultivo: '0101020200000000'
+    superficie: 5
+  productos:
+  - numero_registro: '21874'
+    nombre: HIDRÓXIDO 50WP VALLÉS
+    cantidad: 10
+    unidad: kg
+  otros:
+  - fecha: '2026-10-06'
+    parcelas:
+    - P1
+    productos:
+    - '21874'
+  esperados: []
+- id: C04
+  caso: 'TRIUMPH el día antes de su cancelación (01/06/2026) en manzano para reducir el russeting: aún no estaba cancelado
+    y su dosis en g/Hl no se compara.'
+  revisada: true
+  fecha: '2026-05-31'
+  eficacia: buena
+  plaga: '12.29'
+  parcelas:
+  - id: P1
+    cultivo: '0101020501000000'
+    superficie: 1.5
+  productos:
+  - numero_registro: '24826'
+    nombre: TRIUMPH
+    cantidad: 0.2
+    unidad: kg
+  otros: []
+  esperados: []
+- id: C05
+  caso: 'ACTLET F en vid de vinificación contra el mildiu (2 kg/ha) con otro tratamiento a 3 días: su intervalo es «-», que
+    no es un número de días, así que no se compara (REQ-85).'
+  revisada: true
+  fecha: '2026-05-20'
+  eficacia: buena
+  plaga: 8.48.5.3
+  parcelas:
+  - id: P1
+    cultivo: '0101020702000000'
+    superficie: 3
+  productos:
+  - numero_registro: ES-01124
+    nombre: ACTLET F
+    cantidad: 6
+    unidad: kg
+  otros:
+  - fecha: '2026-05-17'
+    parcelas:
+    - P1
+    productos:
+    - ES-01124
+  esperados: []
+- id: C06
+  caso: 'BRITEX TI el mismo día de su fecha de caducidad en el listado (31/12/2024): no es anterior al tratamiento.'
+  revisada: true
+  fecha: '2024-12-31'
+  eficacia: buena
+  plaga: '8.4'
+  parcelas:
+  - id: P1
+    cultivo: '0201010000000000'
+    superficie: 1
+  productos:
+  - numero_registro: ES-00617
+    nombre: BRITEX TI
+    cantidad: 1
+    unidad: L
+  otros: []
+  esperados: []
+- id: C07
+  caso: 'AMPEXIO anotado en litros cuando la dosis del uso está en kg/ha: unidades distintas, no se compara, aunque el número
+    sea mayor, y se avisa de por qué (REQ-84, T-235).'
+  revisada: true
+  fecha: '2026-06-12'
+  eficacia: buena
+  plaga: 8.48.5.3
+  parcelas:
+  - id: P1
+    cultivo: '0101020702000000'
+    superficie: 2
+  productos:
+  - numero_registro: ES-00288
+    nombre: AMPEXIO
+    cantidad: 5
+    unidad: L
+  otros: []
+  esperados:
+  - tipo: faltan_datos_listado
+- id: C08
+  caso: 'HIDRO 40 WG en tomate contra la mancha bacteriana del tomate, Xanthomonas vesicatoria (9.11.7): en tomate está
+    autorizado contra «Bacteriosis» (9), que es general y contiene ese código, así que lo cubre (REQ-83). El código 9.11.7
+    sale del catálogo de plagas del listado del 18/12/2026; los productos y usos de este fichero siguen siendo los del
+    23/11/2026. Dosis de 2 kg/ha, por debajo de la máxima (2,5).'
+  revisada: true
+  fecha: '2026-07-10'
+  eficacia: buena
+  plaga: 9.11.7
+  parcelas:
+  - id: P1
+    cultivo: '0103010301000000'
+    superficie: 2
+  productos:
+  - numero_registro: '25269'
+    nombre: HIDRO 40 WG
+    cantidad: 4
+    unidad: kg
+  otros: []
+  esperados: []
+- id: E01
+  caso: Sin la eficacia, a más de dos semanas de que venza el plazo de un mes (01/01/2027).
+  revisada: true
+  fecha: '2026-12-01'
+  eficacia: null
+  plaga: 8.83.1.4
+  parcelas:
+  - id: P1
+    cultivo: '0101020200000000'
+    superficie: 5
+  productos:
+  - numero_registro: '21874'
+    nombre: HIDRÓXIDO 50WP VALLÉS
+    cantidad: 10
+    unidad: kg
+  otros: []
+  esperados:
+  - tipo: falta_eficacia
+- id: E02
+  caso: 'Sin la eficacia, el último día del plazo (vence hoy, 17/12/2026): todavía no ha vencido.'
+  revisada: true
+  fecha: '2026-11-17'
+  eficacia: null
+  plaga: 8.83.1.4
+  parcelas:
+  - id: P1
+    cultivo: '0101020200000000'
+    superficie: 5
+  productos:
+  - numero_registro: '21874'
+    nombre: HIDRÓXIDO 50WP VALLÉS
+    cantidad: 10
+    unidad: kg
+  otros: []
+  esperados:
+  - tipo: falta_eficacia
+- id: E03
+  caso: Sin la eficacia, un día después de vencer el plazo (venció el 16/12/2026).
+  revisada: true
+  fecha: '2026-11-16'
+  eficacia: null
+  plaga: 8.83.1.4
+  parcelas:
+  - id: P1
+    cultivo: '0101020200000000'
+    superficie: 5
+  productos:
+  - numero_registro: '21874'
+    nombre: HIDRÓXIDO 50WP VALLÉS
+    cantidad: 10
+    unidad: kg
+  otros: []
+  esperados:
+  - tipo: eficacia_vencida
+- id: E04
+  caso: 'Sin la eficacia, tratamiento del 31/10/2026: el plazo vence el 30/11/2026 (noviembre no tiene día 31) y ya ha vencido.'
+  revisada: true
+  fecha: '2026-10-31'
+  eficacia: null
+  plaga: 8.83.1.4
+  parcelas:
+  - id: P1
+    cultivo: '0101020200000000'
+    superficie: 5
+  productos:
+  - numero_registro: '21874'
+    nombre: HIDRÓXIDO 50WP VALLÉS
+    cantidad: 10
+    unidad: kg
+  otros: []
+  esperados:
+  - tipo: eficacia_vencida
+- id: N01
+  caso: 'Número de registro mal escrito («ES-0288», con un cero menos que el de AMPEXIO): no figura en el listado. Ese formato,
+    con cuatro cifras, no existe en el listado.'
+  revisada: true
+  fecha: '2026-06-10'
+  eficacia: buena
+  plaga: 8.48.5.3
+  parcelas:
+  - id: P1
+    cultivo: '0101020702000000'
+    superficie: 2
+  productos:
+  - numero_registro: ES-0288
+    nombre: AMPEXIO
+    cantidad: 1
+    unidad: kg
+  otros: []
+  esperados:
+  - tipo: producto_no_figura
+- id: N02
+  caso: 'Número de registro mal escrito («ES-1124», sin el cero de ACTLET F): no figura en el listado.'
+  revisada: true
+  fecha: '2026-05-20'
+  eficacia: buena
+  plaga: 8.48.5.3
+  parcelas:
+  - id: P1
+    cultivo: '0101020702000000'
+    superficie: 3
+  productos:
+  - numero_registro: ES-1124
+    nombre: ACTLET F
+    cantidad: 6
+    unidad: kg
+  otros: []
+  esperados:
+  - tipo: producto_no_figura
+- id: K01
+  caso: TRIUMPH dos semanas después de su fecha de cancelación en el listado (01/06/2026).
+  revisada: true
+  fecha: '2026-06-15'
+  eficacia: buena
+  plaga: '12.29'
+  parcelas:
+  - id: P1
+    cultivo: '0101020501000000'
+    superficie: 1.5
+  productos:
+  - numero_registro: '24826'
+    nombre: TRIUMPH
+    cantidad: 0.2
+    unidad: kg
+  otros: []
+  esperados:
+  - tipo: producto_cancelado
+- id: K02
+  caso: 'TRIUMPH el mismo día de su cancelación: ya figura como cancelado en la fecha del tratamiento.'
+  revisada: true
+  fecha: '2026-06-01'
+  eficacia: buena
+  plaga: '12.29'
+  parcelas:
+  - id: P1
+    cultivo: '0101020501000000'
+    superficie: 1.5
+  productos:
+  - numero_registro: '24826'
+    nombre: TRIUMPH
+    cantidad: 0.2
+    unidad: kg
+  otros: []
+  esperados:
+  - tipo: producto_cancelado
+- id: D01
+  caso: 'BRITEX TI figura como «Vigente» pero con fecha de caducidad 31/12/2024, anterior al tratamiento: se avisa sin afirmar
+    que esté caducado (puede estar en renovación).'
+  revisada: true
+  fecha: '2026-11-02'
+  eficacia: buena
+  plaga: '8.4'
+  parcelas:
+  - id: P1
+    cultivo: '0201010000000000'
+    superficie: 1
+  productos:
+  - numero_registro: ES-00617
+    nombre: BRITEX TI
+    cantidad: 1
+    unidad: L
+  otros: []
+  esperados:
+  - tipo: producto_caducado
+- id: D02
+  caso: BRITEX TI el día siguiente a su fecha de caducidad en el listado.
+  revisada: true
+  fecha: '2025-01-01'
+  eficacia: buena
+  plaga: '8.4'
+  parcelas:
+  - id: P1
+    cultivo: '0201010000000000'
+    superficie: 1
+  productos:
+  - numero_registro: ES-00617
+    nombre: BRITEX TI
+    cantidad: 1
+    unidad: L
+  otros: []
+  esperados:
+  - tipo: producto_caducado
+- id: U01
+  caso: 'ACTLET F en «Vid» (el cultivo general): el listado solo lo autoriza en vid de mesa y vid de vinificación, y un uso
+    concreto no cubre el general.'
+  revisada: true
+  fecha: '2026-05-20'
+  eficacia: buena
+  plaga: 8.48.5.3
+  parcelas:
+  - id: P1
+    cultivo: '0101020700000000'
+    superficie: 3
+  productos:
+  - numero_registro: ES-01124
+    nombre: ACTLET F
+    cantidad: 6
+    unidad: kg
+  otros: []
+  esperados:
+  - tipo: cultivo_no_autorizado
+    parcela: P1
+- id: U02
+  caso: 'AMPEXIO en dos parcelas, una de vid de vinificación y otra de olivo: solo la de olivo no está autorizada.'
+  revisada: true
+  fecha: '2026-06-10'
+  eficacia: buena
+  plaga: 8.48.5.3
+  parcelas:
+  - id: P1
+    cultivo: '0101020702000000'
+    superficie: 2
+  - id: P2
+    cultivo: '0101020200000000'
+    superficie: 3
+  productos:
+  - numero_registro: ES-00288
+    nombre: AMPEXIO
+    cantidad: 2.5
+    unidad: kg
+  otros: []
+  esperados:
+  - tipo: cultivo_no_autorizado
+    parcela: P2
+- id: U03
+  caso: POTTOK figura en el listado como «Vigente» pero sin ningún uso autorizado.
+  revisada: true
+  fecha: '2026-11-05'
+  eficacia: buena
+  plaga: 8.83.1.4
+  parcelas:
+  - id: P1
+    cultivo: '0101020200000000'
+    superficie: 5
+  productos:
+  - numero_registro: ES-01715
+    nombre: POTTOK
+    cantidad: 5
+    unidad: kg
+  otros: []
+  esperados:
+  - tipo: cultivo_no_autorizado
+    parcela: P1
+- id: P01
+  caso: 'AMPEXIO en vid contra la polilla del racimo: en vid solo está autorizado contra el mildiu.'
+  revisada: true
+  fecha: '2026-06-10'
+  eficacia: buena
+  plaga: 6.2.4.22.14
+  parcelas:
+  - id: P1
+    cultivo: '0101020702000000'
+    superficie: 2
+  productos:
+  - numero_registro: ES-00288
+    nombre: AMPEXIO
+    cantidad: 1
+    unidad: kg
+  otros: []
+  esperados:
+  - tipo: plaga_no_autorizada
+    parcela: P1
+- id: P02
+  caso: 'HIDRÓXIDO 50WP VALLÉS en olivo contra royas: está autorizado contra royas en otros cultivos (coníferas, frondosas…),
+    pero en olivo solo contra el repilo y la tuberculosis.'
+  revisada: true
+  fecha: '2026-11-05'
+  eficacia: buena
+  plaga: '8.62'
+  parcelas:
+  - id: P1
+    cultivo: '0101020200000000'
+    superficie: 5
+  productos:
+  - numero_registro: '21874'
+    nombre: HIDRÓXIDO 50WP VALLÉS
+    cantidad: 10
+    unidad: kg
+  otros: []
+  esperados:
+  - tipo: plaga_no_autorizada
+    parcela: P1
+- id: S01
+  caso: 'AMPEXIO a 0,75 kg/ha (1,5 kg en 2 ha) en vid de vinificación: la máxima del uso es 0,5 kg/ha.'
+  revisada: true
+  fecha: '2026-06-10'
+  eficacia: buena
+  plaga: 8.48.5.3
+  parcelas:
+  - id: P1
+    cultivo: '0101020702000000'
+    superficie: 2
+  productos:
+  - numero_registro: ES-00288
+    nombre: AMPEXIO
+    cantidad: 1.5
+    unidad: kg
+  otros: []
+  esperados:
+  - tipo: dosis_superior
+- id: S02
+  caso: 'HIDRO 40 WG a 3 kg/ha (12 kg en 4 ha) en olivo contra el repilo: la máxima del uso es 2,5 kg/ha.'
+  revisada: true
+  fecha: '2026-11-05'
+  eficacia: buena
+  plaga: 8.83.1.4
+  parcelas:
+  - id: P1
+    cultivo: '0101020200000000'
+    superficie: 4
+  productos:
+  - numero_registro: '25269'
+    nombre: HIDRO 40 WG
+    cantidad: 12
+    unidad: kg
+  otros: []
+  esperados:
+  - tipo: dosis_superior
+- id: I01
+  caso: 'AMPEXIO en la misma parcela 5 días después de otro tratamiento con AMPEXIO: el intervalo del uso es de 8 días.'
+  revisada: true
+  fecha: '2026-06-15'
+  eficacia: buena
+  plaga: 8.48.5.3
+  parcelas:
+  - id: P1
+    cultivo: '0101020702000000'
+    superficie: 2
+  productos:
+  - numero_registro: ES-00288
+    nombre: AMPEXIO
+    cantidad: 1
+    unidad: kg
+  otros:
+  - fecha: '2026-06-10'
+    parcelas:
+    - P1
+    productos:
+    - ES-00288
+  esperados:
+  - tipo: intervalo_menor
+    parcela: P1
+- id: I02
+  caso: 'HIDRÓXIDO 50WP VALLÉS en olivo con otro tratamiento del mismo producto 10 días después, registrado antes que este:
+    el intervalo es de 18 días y cuenta también hacia delante.'
+  revisada: true
+  fecha: '2026-10-01'
+  eficacia: buena
+  plaga: 8.83.1.4
+  parcelas:
+  - id: P1
+    cultivo: '0101020200000000'
+    superficie: 5
+  productos:
+  - numero_registro: '21874'
+    nombre: HIDRÓXIDO 50WP VALLÉS
+    cantidad: 10
+    unidad: kg
+  otros:
+  - fecha: '2026-10-11'
+    parcelas:
+    - P1
+    productos:
+    - '21874'
+  esperados:
+  - tipo: intervalo_menor
+    parcela: P1
+- id: I03
+  caso: 'HIDRO 40 WG en tomate contra el mildiu con otro tratamiento del mismo producto 5 días antes: el intervalo del uso
+    es «7-14» días y se toma el menor (7), así que 5 es menor (REQ-85). Dosis de 2 kg/ha, por debajo de la máxima (2,5).'
+  revisada: true
+  fecha: '2026-07-10'
+  eficacia: buena
+  plaga: 8.48.4.5
+  parcelas:
+  - id: P1
+    cultivo: '0103010301000000'
+    superficie: 2
+  productos:
+  - numero_registro: '25269'
+    nombre: HIDRO 40 WG
+    cantidad: 4
+    unidad: kg
+  otros:
+  - fecha: '2026-07-05'
+    parcelas:
+    - P1
+    productos:
+    - '25269'
+  esperados:
+  - tipo: intervalo_menor
+    parcela: P1
+productos:
+- DATOSPRODUCTO:
+    Num_Registro: ES-00288
+    Nombre: AMPEXIO
+    Estado: Vigente
+    Fecha_Caducidad: 2027/06/30
+    Fecha_Cancelacion: ''
+  USOS:
+  - CodigoCultivo: '0101020700000000'
+    Cultivo: Vid
+    CodigoAgente: 8.48.5.3
+    Agente: Mildiu de la vid, Plasmopara viticola
+    Dosis_Min: 0.5
+    Dosis_Max: 0.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: '21'
+    Volumen Caldo: 150-1000 l/ha
+    Aplicaciones: 1-3
+    IntervaloAplicaciones: '8'
+    Bbch: ''
+    CondicionamientoEspecifico: "Aplicar en pulverización durante el BBCH 13 - 85 (3 hojas desplegadas- ablandamiento de las\
+      \ bayas)\rmarzo-agosto\r"
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+- DATOSPRODUCTO:
+    Num_Registro: ES-01124
+    Nombre: ACTLET F
+    Estado: Vigente
+    Fecha_Caducidad: 2028/05/31
+    Fecha_Cancelacion: ''
+  USOS:
+  - CodigoCultivo: '0101020701000000'
+    Cultivo: Vid de mesa
+    CodigoAgente: 8.48.5.3
+    Agente: Mildiu de la vid, Plasmopara viticola
+    Dosis_Min: 2.0
+    Dosis_Max: 2.0
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: '-'
+    Volumen Caldo: 100-1000 l/ha
+    Aplicaciones: '1'
+    IntervaloAplicaciones: '-'
+    Bbch: ''
+    CondicionamientoEspecifico: Eficaz frente a Plasmopara vitícola. Tratamiento permitido solo hasta la floración, BBCH 18-69.
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020702000000'
+    Cultivo: Vid de vinificación
+    CodigoAgente: 8.48.5.3
+    Agente: Mildiu de la vid, Plasmopara viticola
+    Dosis_Min: 2.0
+    Dosis_Max: 2.0
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: '28 '
+    Volumen Caldo: 100-1000 l/ha
+    Aplicaciones: '1'
+    IntervaloAplicaciones: '-'
+    Bbch: ''
+    CondicionamientoEspecifico: Eficaz frente a Plasmopara vitícola. BBCH 18-85.
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+- DATOSPRODUCTO:
+    Num_Registro: '21874'
+    Nombre: HIDRÓXIDO 50WP VALLÉS
+    Estado: Vigente
+    Fecha_Caducidad: 2027/06/30
+    Fecha_Cancelacion: ''
+  USOS:
+  - CodigoCultivo: '0101010100000000'
+    Cultivo: Coníferas
+    CodigoAgente: '8.62'
+    Agente: Royas, Pucciniaceae
+    Dosis_Min: 0.15
+    Dosis_Max: 0.5
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2\r\r"
+    Aplicaciones: 1-3
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "Exclusivamente para uso ornamental. Aire libre e invernadero. Aplicar en todos los estadíos.\
+      \ \r\rAire libre: \rDosis máxima por tratamiento uso profesional: 1,5-2 kg/ha. \rDosis máxima por tratamiento uso no\
+      \ profesional: 0,15-0,2 g/m2. \r\rInvernadero (solo uso profesional):\rDosis máxima por tratamiento para aplicaciones\
+      \ con lanza/pistola: 1,5-1,6 kg/ha (0,15-0,4 %).\rDosis máxima por tratamiento para aplicaciones con carretilla: 1,5-2\
+      \ kg/ha. \r"
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101010200000000'
+    Cultivo: Frondosas
+    CodigoAgente: '8.62'
+    Agente: Royas, Pucciniaceae
+    Dosis_Min: 0.15
+    Dosis_Max: 0.5
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2\r\r"
+    Aplicaciones: 1-3
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "Exclusivamente para uso ornamental. Aire libre e invernadero. Aplicar en todos los estadíos.\
+      \ \r\rAire libre: \rDosis máxima por tratamiento uso profesional: 1,5-2 kg/ha. \rDosis máxima por tratamiento uso no\
+      \ profesional: 0,15-0,2 g/m2. \r\rInvernadero (solo uso profesional):\rDosis máxima por tratamiento para aplicaciones\
+      \ con lanza/pistola: 1,5-1,6 kg/ha (0,15-0,4 %).\rDosis máxima por tratamiento para aplicaciones con carretilla: 1,5-2\
+      \ kg/ha. \r"
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101010400000000'
+    Cultivo: Arbustos y pequeños árboles ornamentales
+    CodigoAgente: '8.62'
+    Agente: Royas, Pucciniaceae
+    Dosis_Min: 0.15
+    Dosis_Max: 0.5
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2\r\r"
+    Aplicaciones: 1-3
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "(aire libre e invernadero): Aplicar en todos los estadíos. \r\rAire libre: \rDosis máxima\
+      \ por tratamiento uso profesional: 1,5-2 kg/ha. \rDosis máxima por tratamiento uso no profesional: 0,15-0,2 g/m2. \r\
+      \rInvernadero (solo uso profesional):\rDosis máxima por tratamiento para aplicaciones con lanza/pistola: 1,5-1,6 kg/ha\
+      \ (0,15-0,4 %). \rDosis máxima por tratamiento para aplicaciones con carretilla: 1,5-2 kg/ha. \r"
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020200000000'
+    Cultivo: Olivo
+    CodigoAgente: 8.83.1.4
+    Agente: Repilo del olivo, Venturia oleaginea
+    Dosis_Min: 0.15
+    Dosis_Max: 0.333
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: '14'
+    Volumen Caldo: "Uso profesional: 600-1.000 l/ha\rUso no profesional: 6-10 l/100 m2\r"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: '18'
+    Bbch: ''
+    CondicionamientoEspecifico: "Aplicar desde principio del desarrollo de las hojas (BBCH 10) hasta que aumenta la coloración\
+      \ específica de los frutos (BBCH 85). \r\r\n1-3 aplicaciones en primavera y 1-3 aplicaciones en otoño.\r\rDosis máxima\
+      \ por campaña: 8 kg/ha/año. \r\rDosis máxima por tratamiento uso profesional: 1,5-2 kg/ha. \rDosis máxima por tratamiento\
+      \ uso no profesional: 0,15-0,2 g/m2 (Intervalo entre aplicaciones: 13 días). "
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020200000000'
+    Cultivo: Olivo
+    CodigoAgente: 9.9.2
+    Agente: Tuberculosis del olivo, Pseudomonas savastanoi pv. savastanoi
+    Dosis_Min: 0.15
+    Dosis_Max: 0.333
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: '14'
+    Volumen Caldo: "Uso profesional: 600-1.000 l/ha\rUso no profesional: 6-10 l/100 m2\r"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: '18'
+    Bbch: ''
+    CondicionamientoEspecifico: "Aplicar desde principio del desarrollo de las hojas (BBCH 10) hasta que aumenta la coloración\
+      \ específica de los frutos (BBCH 85). \r\r\n1-3 aplicaciones en primavera y 1-3 aplicaciones en otoño.\r\rDosis máxima\
+      \ por campaña: 8 kg/ha/año. \r\rDosis máxima por tratamiento uso profesional: 1,5-2 kg/ha. \rDosis máxima por tratamiento\
+      \ uso no profesional: 0,15-0,2 g/m2 (Intervalo entre aplicaciones: 13 días). "
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020307000000'
+    Cultivo: Palmera datilera
+    CodigoAgente: 8.33.1.1
+    Agente: Falso tizón, falsa roya de las palmeras, Graphiola phoenicis
+    Dosis_Min: 0.15
+    Dosis_Max: 0.5
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2\r\r"
+    Aplicaciones: 1-3
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "Exclusivamente para uso ornamental (no apto para consumo humano). Aire libre e invernadero.\
+      \ Aplicar en todos los estadíos. \r\rAire libre: \rDosis máxima por tratamiento uso profesional: 1,5-2 kg/ha. \rDosis\
+      \ máxima por tratamiento uso no profesional: 0,15-0,2 g/m2. \r\rInvernadero (solo uso profesional):\rDosis máxima por\
+      \ tratamiento para aplicaciones con lanza/pistola: 1,5-1,6 kg/ha (0,15-0,4 %).\rDosis máxima por tratamiento para aplicaciones\
+      \ con carretilla: 1,5-2 kg/ha. \r"
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020400000000'
+    Cultivo: Frutales de hueso
+    CodigoAgente: 8.71.2
+    Agente: Monilia, Monilinia spp.
+    Dosis_Min: 0.15
+    Dosis_Max: 0.5
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2\r"
+    Aplicaciones: 1-4
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "(incluye albaricoquero, cerezo, melocotonero, nectarino y ciruelo): Realizar 1-2 aplicaciones\
+      \ a la caída de hojas (desde el 50 % de las hojas, descoloreadas o caídas (BBCH 95)) y 1-2 aplicaciones en prefloración\
+      \ (hasta prefloración (BBCH 53 \"Apertura de la yema: escamas, separadas; sectores de las yemas,verde claro, visibles\"\
+      )).\r\rDosis máxima por tratamiento uso profesional: 1,5-2 kg/ha. \rDosis máxima por tratamiento uso no profesional:\
+      \ 0,15-0,2 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020400000000'
+    Cultivo: Frutales de hueso
+    CodigoAgente: 8.74.1
+    Agente: Abolladura, lepra, Taphrina spp.
+    Dosis_Min: 0.15
+    Dosis_Max: 0.5
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2\r"
+    Aplicaciones: 1-4
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "(incluye albaricoquero, cerezo, melocotonero, nectarino y ciruelo): Realizar 1-2 aplicaciones\
+      \ a la caída de hojas (desde el 50 % de las hojas, descoloreadas o caídas (BBCH 95)) y 1-2 aplicaciones en prefloración\
+      \ (hasta prefloración (BBCH 53 \"Apertura de la yema: escamas, separadas; sectores de las yemas,verde claro, visibles\"\
+      )).\r\rDosis máxima por tratamiento uso profesional: 1,5-2 kg/ha. \rDosis máxima por tratamiento uso no profesional:\
+      \ 0,15-0,2 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020400000000'
+    Cultivo: Frutales de hueso
+    CodigoAgente: '9'
+    Agente: Bacteriosis
+    Dosis_Min: 0.15
+    Dosis_Max: 0.5
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2\r"
+    Aplicaciones: 1-4
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "(incluye albaricoquero, cerezo, melocotonero, nectarino y ciruelo): Realizar 1-2 aplicaciones\
+      \ a la caída de hojas (desde el 50 % de las hojas, descoloreadas o caídas (BBCH 95)) y 1-2 aplicaciones en prefloración\
+      \ (hasta prefloración (BBCH 53 \"Apertura de la yema: escamas, separadas; sectores de las yemas,verde claro, visibles\"\
+      )).\r\rDosis máxima por tratamiento uso profesional: 1,5-2 kg/ha. \rDosis máxima por tratamiento uso no profesional:\
+      \ 0,15-0,2 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020400000000'
+    Cultivo: Frutales de hueso
+    CodigoAgente: 8.25.1.1
+    Agente: Cribado, perdigonado, Wilsonomyces carpophilus
+    Dosis_Min: 0.15
+    Dosis_Max: 0.5
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2\r"
+    Aplicaciones: 1-4
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "(incluye albaricoquero, cerezo, melocotonero, nectarino y ciruelo): Realizar 1-2 aplicaciones\
+      \ a la caída de hojas (desde el 50 % de las hojas, descoloreadas o caídas (BBCH 95)) y 1-2 aplicaciones en prefloración\
+      \ (hasta prefloración (BBCH 53 \"Apertura de la yema: escamas, separadas; sectores de las yemas,verde claro, visibles\"\
+      )).\r\rDosis máxima por tratamiento uso profesional: 1,5-2 kg/ha. \rDosis máxima por tratamiento uso no profesional:\
+      \ 0,15-0,2 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020500000000'
+    Cultivo: Frutales de pepita
+    CodigoAgente: '9'
+    Agente: Bacteriosis
+    Dosis_Min: 0.15
+    Dosis_Max: 0.4
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 500-1.000 l/ha\rUso no profesional: 5-10 l/100 m2"
+    Aplicaciones: 1-4
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "(incluye manzano, peral, membrillero y níspero): Realizar 1-2 aplicaciones a la caída de\
+      \ las hojas (desde los brotes han completado su desarrollo; yema terminal, desarrollada; follaje, completamente verde\
+      \ todavía (BBCH 91)) y 1-2 aplicaciones en prefloración (hasta BBCH 53 \"Apertura de las yemas: las puntas verdes de\
+      \ las hojas, que aún encierran las flores, visibles\").\r\rDosis máxima por tratamiento uso profesional: 1,5-2 kg/ha.\
+      \ \rDosis máxima por tratamiento uso no profesional: 0,15-0,2 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020500000000'
+    Cultivo: Frutales de pepita
+    CodigoAgente: 8.71.2
+    Agente: Monilia, Monilinia spp.
+    Dosis_Min: 0.15
+    Dosis_Max: 0.4
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 500-1.000 l/ha\rUso no profesional: 5-10 l/100 m2"
+    Aplicaciones: 1-4
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "(incluye manzano, peral, membrillero y níspero): Realizar 1-2 aplicaciones a la caída de\
+      \ las hojas (desde los brotes han completado su desarrollo; yema terminal, desarrollada; follaje, completamente verde\
+      \ todavía (BBCH 91)) y 1-2 aplicaciones en prefloración (hasta BBCH 53 \"Apertura de las yemas: las puntas verdes de\
+      \ las hojas, que aún encierran las flores, visibles\").\r\rDosis máxima por tratamiento uso profesional: 1,5-2 kg/ha.\
+      \ \rDosis máxima por tratamiento uso no profesional: 0,15-0,2 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020500000000'
+    Cultivo: Frutales de pepita
+    CodigoAgente: 8.83.1.3
+    Agente: Moteado o roña del manzano, Venturia inaequalis
+    Dosis_Min: 0.15
+    Dosis_Max: 0.4
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 500-1.000 l/ha\rUso no profesional: 5-10 l/100 m2"
+    Aplicaciones: 1-4
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "(incluye manzano, peral, membrillero y níspero): Realizar 1-2 aplicaciones a la caída de\
+      \ las hojas (desde los brotes han completado su desarrollo; yema terminal, desarrollada; follaje, completamente verde\
+      \ todavía (BBCH 91)) y 1-2 aplicaciones en prefloración (hasta BBCH 53 \"Apertura de las yemas: las puntas verdes de\
+      \ las hojas, que aún encierran las flores, visibles\").\r\rDosis máxima por tratamiento uso profesional: 1,5-2 kg/ha.\
+      \ \rDosis máxima por tratamiento uso no profesional: 0,15-0,2 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020500000000'
+    Cultivo: Frutales de pepita
+    CodigoAgente: 8.83.1.5
+    Agente: Moteado o roña del peral, Venturia pyrina
+    Dosis_Min: 0.15
+    Dosis_Max: 0.4
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 500-1.000 l/ha\rUso no profesional: 5-10 l/100 m2"
+    Aplicaciones: 1-4
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "(incluye manzano, peral, membrillero y níspero): Realizar 1-2 aplicaciones a la caída de\
+      \ las hojas (desde los brotes han completado su desarrollo; yema terminal, desarrollada; follaje, completamente verde\
+      \ todavía (BBCH 91)) y 1-2 aplicaciones en prefloración (hasta BBCH 53 \"Apertura de las yemas: las puntas verdes de\
+      \ las hojas, que aún encierran las flores, visibles\").\r\rDosis máxima por tratamiento uso profesional: 1,5-2 kg/ha.\
+      \ \rDosis máxima por tratamiento uso no profesional: 0,15-0,2 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0103010301000000'
+    Cultivo: Tomate
+    CodigoAgente: 8.48.4.5
+    Agente: Mildiu de la patata y el tomate, Phytophthora infestans
+    Dosis_Min: 0.15
+    Dosis_Max: 0.5
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: '10'
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "(aire libre e invernadero): Aplicar desde 5ª hoja verdadera desplegada (BBCH 15) hasta madurez\
+      \ completa (BBCH 89). \r\rDosis máxima por campaña: 8 kg/ha/año. \r\rAire libre: \rDosis máxima por tratamiento uso\
+      \ profesional: 1,5-2 kg/ha. \rDosis máxima por tratamiento uso no profesional: 0,15-0,2 g/m2.\r\rInvernadero (solo uso\
+      \ profesional): \rP.S.: 3 días. \rDosis máxima por tratamiento para aplicaciones con lanza/pistola: 1,5-1,6 kg/ha (0,15-0,4\
+      \ %).\rDosis máxima por tratamiento para aplicaciones con carretilla: 1,5-2 kg/ha. "
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0103010301000000'
+    Cultivo: Tomate
+    CodigoAgente: '9'
+    Agente: Bacteriosis
+    Dosis_Min: 0.15
+    Dosis_Max: 0.5
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: '10'
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "(aire libre e invernadero): Aplicar desde 5ª hoja verdadera desplegada (BBCH 15) hasta madurez\
+      \ completa (BBCH 89). \r\rDosis máxima por campaña: 8 kg/ha/año. \r\rAire libre: \rDosis máxima por tratamiento uso\
+      \ profesional: 1,5-2 kg/ha. \rDosis máxima por tratamiento uso no profesional: 0,15-0,2 g/m2.\r\rInvernadero (solo uso\
+      \ profesional): \rP.S.: 3 días. \rDosis máxima por tratamiento para aplicaciones con lanza/pistola: 1,5-1,6 kg/ha (0,15-0,4\
+      \ %).\rDosis máxima por tratamiento para aplicaciones con carretilla: 1,5-2 kg/ha. "
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0103010301000000'
+    Cultivo: Tomate
+    CodigoAgente: 8.31.1.4
+    Agente: Antracnosis, Colletotrichum gloeosporioides
+    Dosis_Min: 0.15
+    Dosis_Max: 0.5
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: '10'
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "(aire libre e invernadero): Aplicar desde 5ª hoja verdadera desplegada (BBCH 15) hasta madurez\
+      \ completa (BBCH 89). \r\rDosis máxima por campaña: 8 kg/ha/año. \r\rAire libre: \rDosis máxima por tratamiento uso\
+      \ profesional: 1,5-2 kg/ha. \rDosis máxima por tratamiento uso no profesional: 0,15-0,2 g/m2.\r\rInvernadero (solo uso\
+      \ profesional): \rP.S.: 3 días. \rDosis máxima por tratamiento para aplicaciones con lanza/pistola: 1,5-1,6 kg/ha (0,15-0,4\
+      \ %).\rDosis máxima por tratamiento para aplicaciones con carretilla: 1,5-2 kg/ha. "
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0103010301000000'
+    Cultivo: Tomate
+    CodigoAgente: 8.59.1.11
+    Agente: Alternaria de las solanáceas, Alternaria solani
+    Dosis_Min: 0.15
+    Dosis_Max: 0.5
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: '10'
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "(aire libre e invernadero): Aplicar desde 5ª hoja verdadera desplegada (BBCH 15) hasta madurez\
+      \ completa (BBCH 89). \r\rDosis máxima por campaña: 8 kg/ha/año. \r\rAire libre: \rDosis máxima por tratamiento uso\
+      \ profesional: 1,5-2 kg/ha. \rDosis máxima por tratamiento uso no profesional: 0,15-0,2 g/m2.\r\rInvernadero (solo uso\
+      \ profesional): \rP.S.: 3 días. \rDosis máxima por tratamiento para aplicaciones con lanza/pistola: 1,5-1,6 kg/ha (0,15-0,4\
+      \ %).\rDosis máxima por tratamiento para aplicaciones con carretilla: 1,5-2 kg/ha. "
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0103010302000000'
+    Cultivo: Pimiento
+    CodigoAgente: 8.48.4.2
+    Agente: Mildiu del pimiento, Phytophthora capsici
+    Dosis_Min: 0.15
+    Dosis_Max: 0.5
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: '14'
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2\r"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "(Excepto tipo guindilla; aire libre e invernadero): Aplicar desde 5ª hoja verdadera desplegada\
+      \ (BBCH 15) hasta madurez completa (BBCH 89).\r\rDosis máxima por campaña: 8 kg/ha/año. \r\rAire libre: \rDosis máxima\
+      \ por tratamiento uso profesional: 1,5-2 kg/ha. \rDosis máxima por tratamiento uso no profesional: 0,15-0,2 g/m2. \r\
+      \rInvernadero (solo uso profesional): \rDosis máxima por tratamiento para aplicaciones con lanza/pistola: 1,5-1,6 kg/ha\
+      \ (0,15-0,4 %). \rDosis máxima por tratamiento para aplicaciones con carretilla: 1,5-2 kg/ha. \r"
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0103010303000000'
+    Cultivo: Berenjena
+    CodigoAgente: 8.59.1.11
+    Agente: Alternaria de las solanáceas, Alternaria solani
+    Dosis_Min: 0.15
+    Dosis_Max: 0.5
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: '10'
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2\r"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "(aire libre e invernadero): Aplicar desde 5ª hoja verdadera desplegada (BBCH 15) hasta madurez\
+      \ completa (BBCH 89). \r\rDosis máxima por campaña: 8 kg/ha/año. \r\rAire libre: \rDosis máxima por tratamiento uso\
+      \ profesional: 1,5-2 kg/ha. \rDosis máxima por tratamiento uso no profesional: 0,15-0,2 g/m2.\r\rInvernadero (solo uso\
+      \ profesional): \rP.S.: 3 días. \rDosis máxima por tratamiento para aplicaciones con lanza/pistola: 1,5-1,6 kg/ha (0,15-0,4\
+      \ %). \rDosis máxima por tratamiento para aplicaciones con carretilla: 1,5-2 kg/ha. "
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0103010303000000'
+    Cultivo: Berenjena
+    CodigoAgente: 8.31.1.4
+    Agente: Antracnosis, Colletotrichum gloeosporioides
+    Dosis_Min: 0.15
+    Dosis_Max: 0.5
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: '10'
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2\r"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "(aire libre e invernadero): Aplicar desde 5ª hoja verdadera desplegada (BBCH 15) hasta madurez\
+      \ completa (BBCH 89). \r\rDosis máxima por campaña: 8 kg/ha/año. \r\rAire libre: \rDosis máxima por tratamiento uso\
+      \ profesional: 1,5-2 kg/ha. \rDosis máxima por tratamiento uso no profesional: 0,15-0,2 g/m2.\r\rInvernadero (solo uso\
+      \ profesional): \rP.S.: 3 días. \rDosis máxima por tratamiento para aplicaciones con lanza/pistola: 1,5-1,6 kg/ha (0,15-0,4\
+      \ %). \rDosis máxima por tratamiento para aplicaciones con carretilla: 1,5-2 kg/ha. "
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0103010303000000'
+    Cultivo: Berenjena
+    CodigoAgente: '9'
+    Agente: Bacteriosis
+    Dosis_Min: 0.15
+    Dosis_Max: 0.5
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: '10'
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2\r"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "(aire libre e invernadero): Aplicar desde 5ª hoja verdadera desplegada (BBCH 15) hasta madurez\
+      \ completa (BBCH 89). \r\rDosis máxima por campaña: 8 kg/ha/año. \r\rAire libre: \rDosis máxima por tratamiento uso\
+      \ profesional: 1,5-2 kg/ha. \rDosis máxima por tratamiento uso no profesional: 0,15-0,2 g/m2.\r\rInvernadero (solo uso\
+      \ profesional): \rP.S.: 3 días. \rDosis máxima por tratamiento para aplicaciones con lanza/pistola: 1,5-1,6 kg/ha (0,15-0,4\
+      \ %). \rDosis máxima por tratamiento para aplicaciones con carretilla: 1,5-2 kg/ha. "
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0103010303000000'
+    Cultivo: Berenjena
+    CodigoAgente: 8.48.4.5
+    Agente: Mildiu de la patata y el tomate, Phytophthora infestans
+    Dosis_Min: 0.15
+    Dosis_Max: 0.5
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: '10'
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2\r"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "(aire libre e invernadero): Aplicar desde 5ª hoja verdadera desplegada (BBCH 15) hasta madurez\
+      \ completa (BBCH 89). \r\rDosis máxima por campaña: 8 kg/ha/año. \r\rAire libre: \rDosis máxima por tratamiento uso\
+      \ profesional: 1,5-2 kg/ha. \rDosis máxima por tratamiento uso no profesional: 0,15-0,2 g/m2.\r\rInvernadero (solo uso\
+      \ profesional): \rP.S.: 3 días. \rDosis máxima por tratamiento para aplicaciones con lanza/pistola: 1,5-1,6 kg/ha (0,15-0,4\
+      \ %). \rDosis máxima por tratamiento para aplicaciones con carretilla: 1,5-2 kg/ha. "
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0103050000000000'
+    Cultivo: Ornamentales herbáceas
+    CodigoAgente: '8.62'
+    Agente: Royas, Pucciniaceae
+    Dosis_Min: 0.15
+    Dosis_Max: 0.5
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2\r\r"
+    Aplicaciones: 1-3
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "(aire libre e invernadero): Aplicar en todos los estadíos. \r\rAire libre: \rDosis máxima\
+      \ por tratamiento uso profesional: 1,5-2 kg/ha. \rDosis máxima por tratamiento uso no profesional: 0,15-0,2 g/m2. \r\
+      \rInvernadero (solo uso profesional):\rDosis máxima por tratamiento para aplicaciones con lanza/pistola: 1,5-1,6 kg/ha\
+      \ (0,15-0,4 %).\rDosis máxima por tratamiento para aplicaciones con carretilla: 1,5-2 kg/ha. \r"
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101010301000000'
+    Cultivo: Palmáceas
+    CodigoAgente: 8.33.1.1
+    Agente: Falso tizón, falsa roya de las palmeras, Graphiola phoenicis
+    Dosis_Min: 0.15
+    Dosis_Max: 0.5
+    Unidad Medida dosis: '%'
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2\r\r"
+    Aplicaciones: 1-3
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "(aire libre e invernadero): Aplicar en todos los estadíos. \r\rAire libre: \rDosis máxima\
+      \ por tratamiento uso profesional: 1,5-2 kg/ha. \rDosis máxima por tratamiento uso no profesional: 0,15-0,2 g/m2. \r\
+      \rInvernadero (solo uso profesional):\rDosis máxima por tratamiento para aplicaciones con lanza/pistola: 1,5-1,6 kg/ha\
+      \ (0,15-0,4 %). \rDosis máxima por tratamiento para aplicaciones con carretilla: 1,5-2 kg/ha. \r"
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+- DATOSPRODUCTO:
+    Num_Registro: '25269'
+    Nombre: HIDRO 40 WG
+    Estado: Vigente
+    Fecha_Caducidad: 2027/06/30
+    Fecha_Cancelacion: ''
+  USOS:
+  - CodigoCultivo: '0101010100000000'
+    Cultivo: Coníferas
+    CodigoAgente: '8.62'
+    Agente: Royas, Pucciniaceae
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-3
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "Exclusivamente para usos ornamentales.\r(Aire libre e invernadero): Aplicar el producto en\
+      \ cualquier estadío de desarrollo de la planta.\r\rDosis máxima aire libre: 10 kg/ha y año.\rDosis máxima invernadero\
+      \ (solo uso profesional, aplicación con lanza o pistola): 2,1 kg/ha.\rDosis máxima invernadero (solo uso profesional,\
+      \ aplicación con carretilla): 2,5 kg/ha.\rDosis uso no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101010100000000'
+    Cultivo: Coníferas
+    CodigoAgente: 8.44.10
+    Agente: Septoriosis, Septoria spp.
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-3
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "Exclusivamente para usos ornamentales.\r(Aire libre e invernadero): Aplicar el producto en\
+      \ cualquier estadío de desarrollo de la planta.\r\rDosis máxima aire libre: 10 kg/ha y año.\rDosis máxima invernadero\
+      \ (solo uso profesional, aplicación con lanza o pistola): 2,1 kg/ha.\rDosis máxima invernadero (solo uso profesional,\
+      \ aplicación con carretilla): 2,5 kg/ha.\rDosis uso no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101010200000000'
+    Cultivo: Frondosas
+    CodigoAgente: '8.62'
+    Agente: Royas, Pucciniaceae
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-3
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "Exclusivamente para usos ornamentales.\r(Aire libre e invernadero): Aplicar el producto en\
+      \ cualquier estadío de desarrollo de la planta.\r\rDosis máxima aire libre: 10 kg/ha y año.\rDosis máxima invernadero\
+      \ (solo uso profesional, aplicación con lanza o pistola): 2,1 kg/ha.\rDosis máxima invernadero (solo uso profesional,\
+      \ aplicación con carretilla): 2,5 kg/ha.\rDosis uso no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101010200000000'
+    Cultivo: Frondosas
+    CodigoAgente: 8.44.10
+    Agente: Septoriosis, Septoria spp.
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-3
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "Exclusivamente para usos ornamentales.\r(Aire libre e invernadero): Aplicar el producto en\
+      \ cualquier estadío de desarrollo de la planta.\r\rDosis máxima aire libre: 10 kg/ha y año.\rDosis máxima invernadero\
+      \ (solo uso profesional, aplicación con lanza o pistola): 2,1 kg/ha.\rDosis máxima invernadero (solo uso profesional,\
+      \ aplicación con carretilla): 2,5 kg/ha.\rDosis uso no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101010400000000'
+    Cultivo: Arbustos y pequeños árboles ornamentales
+    CodigoAgente: '8.62'
+    Agente: Royas, Pucciniaceae
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-3
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "(Aire libre e invernadero): Aplicar el producto en cualquier estadío de desarrollo de la\
+      \ planta.\r\rDosis máxima aire libre: 10 kg/ha y año.\rDosis máxima invernadero (solo uso profesional, aplicación con\
+      \ lanza o pistola): 2,1 kg/ha.\rDosis máxima invernadero (solo uso profesional, aplicación con carretilla): 2,5 kg/ha.\r\
+      Dosis uso no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101010400000000'
+    Cultivo: Arbustos y pequeños árboles ornamentales
+    CodigoAgente: 8.44.10
+    Agente: Septoriosis, Septoria spp.
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-3
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "(Aire libre e invernadero): Aplicar el producto en cualquier estadío de desarrollo de la\
+      \ planta.\r\rDosis máxima aire libre: 10 kg/ha y año.\rDosis máxima invernadero (solo uso profesional, aplicación con\
+      \ lanza o pistola): 2,1 kg/ha.\rDosis máxima invernadero (solo uso profesional, aplicación con carretilla): 2,5 kg/ha.\r\
+      Dosis uso no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020200000000'
+    Cultivo: Olivo
+    CodigoAgente: 9.9.2
+    Agente: Tuberculosis del olivo, Pseudomonas savastanoi pv. savastanoi
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: '14'
+    Volumen Caldo: "Uso profesional: 600-1.000 l/ha\rUso no profesional: 6-10 l/100 m2"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "Realizar 1-3 aplicaciones en primavera y 1-3 aplicaciones en otoño, desde BBCH 10 (comienzo\
+      \ del desarrollo de las hojas) hasta BBCH 85 (aumenta la coloración específica de los frutos).\r\rDosis máxima: 10 kg/ha\
+      \ y año.\rDosis uso no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020200000000'
+    Cultivo: Olivo
+    CodigoAgente: 8.83.1.4
+    Agente: Repilo del olivo, Venturia oleaginea
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: '14'
+    Volumen Caldo: "Uso profesional: 600-1.000 l/ha\rUso no profesional: 6-10 l/100 m2"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "Realizar 1-3 aplicaciones en primavera y 1-3 aplicaciones en otoño, desde BBCH 10 (comienzo\
+      \ del desarrollo de las hojas) hasta BBCH 85 (aumenta la coloración específica de los frutos).\r\rDosis máxima: 10 kg/ha\
+      \ y año.\rDosis uso no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020307000000'
+    Cultivo: Palmera datilera
+    CodigoAgente: 8.33.1.1
+    Agente: Falso tizón, falsa roya de las palmeras, Graphiola phoenicis
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-3
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "Exclusivamente para uso ornamental (no apto para consumo humano).\r(Aire libre e invernadero):\
+      \ Aplicar el producto en cualquier estadío de desarrollo de la planta.\r\rDosis máxima aire libre: 10 kg/ha y año.\r\
+      Dosis máxima invernadero (solo uso profesional, aplicación con lanza o pistola): 2,1 kg/ha.\rDosis máxima invernadero\
+      \ (solo uso profesional, aplicación con carretilla): 2,5 kg/ha.\rDosis uso no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020307000000'
+    Cultivo: Palmera datilera
+    CodigoAgente: 8.44.10
+    Agente: Septoriosis, Septoria spp.
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-3
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "Exclusivamente para uso ornamental (no apto para consumo humano).\r(Aire libre e invernadero):\
+      \ Aplicar el producto en cualquier estadío de desarrollo de la planta.\r\rDosis máxima aire libre: 10 kg/ha y año.\r\
+      Dosis máxima invernadero (solo uso profesional, aplicación con lanza o pistola): 2,1 kg/ha.\rDosis máxima invernadero\
+      \ (solo uso profesional, aplicación con carretilla): 2,5 kg/ha.\rDosis uso no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020400000000'
+    Cultivo: Frutales de hueso
+    CodigoAgente: '9'
+    Agente: Bacteriosis
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-4
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "(Solo albaricoquero, cerezo, melocotonero, nectarino y ciruelo): Realizar 1-2 aplicaciones\
+      \ a la caída de las hojas (50-100 %) y 1-2 aplicaciones en prefloración.\rDosis uso no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020400000000'
+    Cultivo: Frutales de hueso
+    CodigoAgente: 8.74.1
+    Agente: Abolladura, lepra, Taphrina spp.
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-4
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "(Solo albaricoquero, cerezo, melocotonero, nectarino y ciruelo): Realizar 1-2 aplicaciones\
+      \ a la caída de las hojas (50-100 %) y 1-2 aplicaciones en prefloración.\rDosis uso no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020400000000'
+    Cultivo: Frutales de hueso
+    CodigoAgente: 8.71.2
+    Agente: Monilia, Monilinia spp.
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-4
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "(Solo albaricoquero, cerezo, melocotonero, nectarino y ciruelo): Realizar 1-2 aplicaciones\
+      \ a la caída de las hojas (50-100 %) y 1-2 aplicaciones en prefloración.\rDosis uso no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020400000000'
+    Cultivo: Frutales de hueso
+    CodigoAgente: 8.25.1.1
+    Agente: Cribado, perdigonado, Wilsonomyces carpophilus
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-4
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "(Solo albaricoquero, cerezo, melocotonero, nectarino y ciruelo): Realizar 1-2 aplicaciones\
+      \ a la caída de las hojas (50-100 %) y 1-2 aplicaciones en prefloración.\rDosis uso no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020500000000'
+    Cultivo: Frutales de pepita
+    CodigoAgente: 8.83.1.3
+    Agente: Moteado o roña del manzano, Venturia inaequalis
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 500-1.000 l/ha\rUso no profesional: 5-10 l/100 m2"
+    Aplicaciones: 1-4
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "(Solo manzano, peral, membrillero y níspero): Realizar 1-2 aplicaciones a la caída de las\
+      \ hojas (50-100 %) y 1-2 aplicaciones en prefloración.\rDosis uso no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020500000000'
+    Cultivo: Frutales de pepita
+    CodigoAgente: 8.83.1.5
+    Agente: Moteado o roña del peral, Venturia pyrina
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 500-1.000 l/ha\rUso no profesional: 5-10 l/100 m2"
+    Aplicaciones: 1-4
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "(Solo manzano, peral, membrillero y níspero): Realizar 1-2 aplicaciones a la caída de las\
+      \ hojas (50-100 %) y 1-2 aplicaciones en prefloración.\rDosis uso no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020500000000'
+    Cultivo: Frutales de pepita
+    CodigoAgente: 8.71.2
+    Agente: Monilia, Monilinia spp.
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 500-1.000 l/ha\rUso no profesional: 5-10 l/100 m2"
+    Aplicaciones: 1-4
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "(Solo manzano, peral, membrillero y níspero): Realizar 1-2 aplicaciones a la caída de las\
+      \ hojas (50-100 %) y 1-2 aplicaciones en prefloración.\rDosis uso no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101020500000000'
+    Cultivo: Frutales de pepita
+    CodigoAgente: '9'
+    Agente: Bacteriosis
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 500-1.000 l/ha\rUso no profesional: 5-10 l/100 m2"
+    Aplicaciones: 1-4
+    IntervaloAplicaciones: '7'
+    Bbch: ''
+    CondicionamientoEspecifico: "(Solo manzano, peral, membrillero y níspero): Realizar 1-2 aplicaciones a la caída de las\
+      \ hojas (50-100 %) y 1-2 aplicaciones en prefloración.\rDosis uso no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0103010301000000'
+    Cultivo: Tomate
+    CodigoAgente: '9'
+    Agente: Bacteriosis
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: 10 (AIRE LIBRE) 3 (INVERNADERO)
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "(Aire libre e invernadero): Realizar la aplicación desde BBCH 15 (la 5ª hoja del tallo principal\
+      \ está desplegada) hasta BBCH 89 (madurez completa).\r\rDosis máxima aire libre: 10 kg/ha y año.\rDosis máxima invernadero\
+      \ (solo uso profesional, aplicación con lanza/pistola): 2,1 kg/ha.\rDosis máxima invernadero (solo uso profesional,\
+      \ aplicación con carretilla): 2,5 kg/ha.\r\rIntervalo entre aplicaciones uso no profesional: 13-14 días.\rDosis uso\
+      \ no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0103010301000000'
+    Cultivo: Tomate
+    CodigoAgente: 8.59.1.11
+    Agente: Alternaria de las solanáceas, Alternaria solani
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: 10 (AIRE LIBRE) 3 (INVERNADERO)
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "(Aire libre e invernadero): Realizar la aplicación desde BBCH 15 (la 5ª hoja del tallo principal\
+      \ está desplegada) hasta BBCH 89 (madurez completa).\r\rDosis máxima aire libre: 10 kg/ha y año.\rDosis máxima invernadero\
+      \ (solo uso profesional, aplicación con lanza/pistola): 2,1 kg/ha.\rDosis máxima invernadero (solo uso profesional,\
+      \ aplicación con carretilla): 2,5 kg/ha.\r\rIntervalo entre aplicaciones uso no profesional: 13-14 días.\rDosis uso\
+      \ no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0103010301000000'
+    Cultivo: Tomate
+    CodigoAgente: 8.48.4.5
+    Agente: Mildiu de la patata y el tomate, Phytophthora infestans
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: 10 (AIRE LIBRE) 3 (INVERNADERO)
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "(Aire libre e invernadero): Realizar la aplicación desde BBCH 15 (la 5ª hoja del tallo principal\
+      \ está desplegada) hasta BBCH 89 (madurez completa).\r\rDosis máxima aire libre: 10 kg/ha y año.\rDosis máxima invernadero\
+      \ (solo uso profesional, aplicación con lanza/pistola): 2,1 kg/ha.\rDosis máxima invernadero (solo uso profesional,\
+      \ aplicación con carretilla): 2,5 kg/ha.\r\rIntervalo entre aplicaciones uso no profesional: 13-14 días.\rDosis uso\
+      \ no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0103010301000000'
+    Cultivo: Tomate
+    CodigoAgente: 8.31.1.3
+    Agente: Antracnosis del tomate, Colletotrichum coccodes
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: 10 (AIRE LIBRE) 3 (INVERNADERO)
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "(Aire libre e invernadero): Realizar la aplicación desde BBCH 15 (la 5ª hoja del tallo principal\
+      \ está desplegada) hasta BBCH 89 (madurez completa).\r\rDosis máxima aire libre: 10 kg/ha y año.\rDosis máxima invernadero\
+      \ (solo uso profesional, aplicación con lanza/pistola): 2,1 kg/ha.\rDosis máxima invernadero (solo uso profesional,\
+      \ aplicación con carretilla): 2,5 kg/ha.\r\rIntervalo entre aplicaciones uso no profesional: 13-14 días.\rDosis uso\
+      \ no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0103010302000000'
+    Cultivo: Pimiento
+    CodigoAgente: 8.48.4.2
+    Agente: Mildiu del pimiento, Phytophthora capsici
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: '14'
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "(Excepto tipo guindilla; Aire libre e invernadero): Realizar la aplicación desde BBCH 15\
+      \ (la 5ª hoja del tallo principal está desplegada) hasta BBCH 89 (madurez completa).\r\rDosis máxima aire libre: 10\
+      \ kg/ha y año.\rDosis máxima invernadero (solo uso profesional, aplicación con lanza/pistola): 2,1 kg/ha.\rDosis máxima\
+      \ invernadero (solo uso profesional, aplicación con carretilla): 2,5 kg/ha.\r\rIntervalo entre aplicaciones uso no profesional:\
+      \ 13-14 días.\rDosis uso no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0103010303000000'
+    Cultivo: Berenjena
+    CodigoAgente: 8.48.4.5
+    Agente: Mildiu de la patata y el tomate, Phytophthora infestans
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: 10 (AIRE LIBRE) 3 (INVERNADERO)
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "(Aire libre e invernadero): Realizar la aplicación desde BBCH 15 (la 5ª hoja del tallo principal\
+      \ está desplegada) hasta BBCH 89 (madurez completa).\r\rDosis máxima aire libre: 10 kg/ha y año.\rDosis máxima invernadero\
+      \ (solo uso profesional, aplicación con lanza/pistola): 2,1 kg/ha.\rDosis máxima invernadero (solo uso profesional,\
+      \ aplicación con carretilla): 2,5 kg/ha.\r\rIntervalo entre aplicaciones uso no profesional: 13-14 días.\rDosis uso\
+      \ no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0103010303000000'
+    Cultivo: Berenjena
+    CodigoAgente: 8.59.1.11
+    Agente: Alternaria de las solanáceas, Alternaria solani
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: 10 (AIRE LIBRE) 3 (INVERNADERO)
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "(Aire libre e invernadero): Realizar la aplicación desde BBCH 15 (la 5ª hoja del tallo principal\
+      \ está desplegada) hasta BBCH 89 (madurez completa).\r\rDosis máxima aire libre: 10 kg/ha y año.\rDosis máxima invernadero\
+      \ (solo uso profesional, aplicación con lanza/pistola): 2,1 kg/ha.\rDosis máxima invernadero (solo uso profesional,\
+      \ aplicación con carretilla): 2,5 kg/ha.\r\rIntervalo entre aplicaciones uso no profesional: 13-14 días.\rDosis uso\
+      \ no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0103010303000000'
+    Cultivo: Berenjena
+    CodigoAgente: '9'
+    Agente: Bacteriosis
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: 10 (AIRE LIBRE) 3 (INVERNADERO)
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "(Aire libre e invernadero): Realizar la aplicación desde BBCH 15 (la 5ª hoja del tallo principal\
+      \ está desplegada) hasta BBCH 89 (madurez completa).\r\rDosis máxima aire libre: 10 kg/ha y año.\rDosis máxima invernadero\
+      \ (solo uso profesional, aplicación con lanza/pistola): 2,1 kg/ha.\rDosis máxima invernadero (solo uso profesional,\
+      \ aplicación con carretilla): 2,5 kg/ha.\r\rIntervalo entre aplicaciones uso no profesional: 13-14 días.\rDosis uso\
+      \ no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0103010303000000'
+    Cultivo: Berenjena
+    CodigoAgente: 8.31.1.3
+    Agente: Antracnosis del tomate, Colletotrichum coccodes
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: 10 (AIRE LIBRE) 3 (INVERNADERO)
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-5
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "(Aire libre e invernadero): Realizar la aplicación desde BBCH 15 (la 5ª hoja del tallo principal\
+      \ está desplegada) hasta BBCH 89 (madurez completa).\r\rDosis máxima aire libre: 10 kg/ha y año.\rDosis máxima invernadero\
+      \ (solo uso profesional, aplicación con lanza/pistola): 2,1 kg/ha.\rDosis máxima invernadero (solo uso profesional,\
+      \ aplicación con carretilla): 2,5 kg/ha.\r\rIntervalo entre aplicaciones uso no profesional: 13-14 días.\rDosis uso\
+      \ no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101010301000000'
+    Cultivo: Palmáceas
+    CodigoAgente: 8.44.10
+    Agente: Septoriosis, Septoria spp.
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-3
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "(Aire libre e invernadero): Aplicar el producto en cualquier estadío de desarrollo de la\
+      \ planta.\r\rDosis máxima aire libre: 10 kg/ha y año.\rDosis máxima invernadero (solo uso profesional, aplicación con\
+      \ lanza o pistola): 2,1 kg/ha.\rDosis máxima invernadero (solo uso profesional, aplicación con carretilla): 2,5 kg/ha.\r\
+      Dosis uso no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+  - CodigoCultivo: '0101010301000000'
+    Cultivo: Palmáceas
+    CodigoAgente: 8.33.1.1
+    Agente: Falso tizón, falsa roya de las palmeras, Graphiola phoenicis
+    Dosis_Min: 2.0
+    Dosis_Max: 2.5
+    Unidad Medida dosis: Kg/ha
+    Plazo Seguridad: NP
+    Volumen Caldo: "Uso profesional: 400-1.000 l/ha\rUso no profesional: 4-10 l/100 m2"
+    Aplicaciones: 1-3
+    IntervaloAplicaciones: 7-14
+    Bbch: ''
+    CondicionamientoEspecifico: "(Aire libre e invernadero): Aplicar el producto en cualquier estadío de desarrollo de la\
+      \ planta.\r\rDosis máxima aire libre: 10 kg/ha y año.\rDosis máxima invernadero (solo uso profesional, aplicación con\
+      \ lanza o pistola): 2,1 kg/ha.\rDosis máxima invernadero (solo uso profesional, aplicación con carretilla): 2,5 kg/ha.\r\
+      Dosis uso no profesional: 0,2-0,25 g/m2."
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+- DATOSPRODUCTO:
+    Num_Registro: '24826'
+    Nombre: TRIUMPH
+    Estado: Cancelado
+    Fecha_Caducidad: ''
+    Fecha_Cancelacion: 2026/06/01
+  USOS:
+  - CodigoCultivo: '0101020501000000'
+    Cultivo: Manzano
+    CodigoAgente: '12.29'
+    Agente: Reducir russeting
+    Dosis_Min: 10.0
+    Dosis_Max: 10.0
+    Unidad Medida dosis: g/Hl
+    Plazo Seguridad: NA
+    Volumen Caldo: 500-1500 l/ha (Normalmente 1000 l/ha)
+    Aplicaciones: Máx. 4
+    IntervaloAplicaciones: 7-10
+    Bbch: ''
+    CondicionamientoEspecifico: Dosis máxima por aplicación 0.15 kg/Ha.
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: ''
+- DATOSPRODUCTO:
+    Num_Registro: ES-00617
+    Nombre: BRITEX TI
+    Estado: Vigente
+    Fecha_Caducidad: 2024/12/31
+    Fecha_Cancelacion: ''
+  USOS:
+  - CodigoCultivo: '0201010000000000'
+    Cultivo: Frutos cítricos
+    CodigoAgente: '8.4'
+    Agente: Enfermedades post-cosecha (hongos)
+    Dosis_Min: 1.0
+    Dosis_Max: 1.0
+    Unidad Medida dosis: l/Tm
+    Plazo Seguridad: NO PROCEDE
+    Volumen Caldo: ''
+    Aplicaciones: '1'
+    IntervaloAplicaciones: ''
+    Bbch: ''
+    CondicionamientoEspecifico: Aplicar en almacén en post-cosecha (BBCH 85).
+    TipoUsuario: ''
+    Ambito: ''
+    SistemaCultivo: ''
+    MetodoAplicacion: ''
+    Volumen_Min: 0.0
+    VolumenMax: 0.0
+    Unidades Volumen: l/Tm
+- DATOSPRODUCTO:
+    Num_Registro: ES-01715
+    Nombre: POTTOK
+    Estado: Vigente
+    Fecha_Caducidad: 2029/10/06
+    Fecha_Cancelacion: ''
+  USOS: []
