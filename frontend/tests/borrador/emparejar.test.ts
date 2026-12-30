@@ -451,3 +451,26 @@ describe("REQ-65: fecha futura o no reconocida (corrección de T-309, 2026-12-30
     expect(marcas.fecha).toEqual(sinEmparejar("el día de San Isidro"));
   });
 });
+
+describe("REQ-65: una cantidad descartada no desaparece sin avisar (corrección de la unidad y los envases)", () => {
+  it("un producto con la unidad «otra» y sin cantidad deja la cantidad vacía y marcada", () => {
+    const fragmento = "2 garrafas de 5 litros de Karate";
+    const { valores, marcas } = emparejar(
+      [m("producto", fragmento, { texto: "Karate", unidad: "otra" })],
+      catalogos(),
+    );
+    expect(valores.productos[0]).toEqual(expect.objectContaining({ productoId: "karate", cantidad: "" }));
+    expect(marcas["productos.0.cantidad"]).toEqual(sinEmparejar(fragmento));
+  });
+
+  it("una superficie con la unidad «otra» y sin cantidad, vacía y marcada", () => {
+    const { valores, marcas } = emparejar([parcela3, m("superficie", "unas hectáreas", { unidad: "otra" })], catalogos());
+    expect(valores.parcelas[0]?.superficieTratada).toBe("");
+    expect(marcas["parcelas.0.superficieTratada"]).toEqual(sinEmparejar("unas hectáreas"));
+  });
+
+  it("un producto sin cantidad ni unidad sigue sin marca en la cantidad", () => {
+    const { marcas } = emparejar([decis], catalogos());
+    expect(marcas["productos.0.cantidad"]).toBeUndefined();
+  });
+});

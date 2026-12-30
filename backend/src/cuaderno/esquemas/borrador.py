@@ -38,7 +38,11 @@ class Mencion(Esquema):
         "es una fecha futura o no reconocida (REQ-65)",
     )
     cantidad: float | None = Field(None, gt=0, description="Cantidad de producto o superficie")
-    unidad: Literal["kg", "l", "ha", "otra"] | None = None
+    unidad: Literal["kg", "l", "ha", "otra"] | None = Field(
+        None,
+        description="Unidad que figura en el fragmento; «otra» si no es kg, l ni ha o no figura. "
+        "Con «otra» y sin cantidad, la cantidad de la frase no se ha podido leer (REQ-65)",
+    )
 
 
 class Extraccion(Esquema):

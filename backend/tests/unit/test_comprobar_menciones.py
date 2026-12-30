@@ -172,7 +172,7 @@ def test_req62_la_cantidad_que_no_figura_en_su_fragmento_se_descarta(
     frase = f"eché {fragmento}"
     datos = {"tipo": "producto", "fragmento": fragmento, "texto": "Decis"}
     resultado = comprobar(frase, [{**datos, "cantidad": cantidad, "unidad": "l"}], HOY)
-    assert resultado.menciones == (Mencion("producto", fragmento, "Decis"),)
+    assert resultado.menciones == (Mencion("producto", fragmento, "Decis", unidad="otra"),)
     assert resultado.descartadas == {"cantidad": 1}
 
 
@@ -181,7 +181,9 @@ def test_req62_la_cantidad_no_positiva_o_que_no_es_un_numero_se_descarta(cantida
     """REQ-62: la cantidad es un número mayor que cero (contrato)."""
     datos = {"tipo": "producto", "fragmento": "2 litros de Decis", "texto": "Decis"}
     resultado = comprobar(FRASE, [{**datos, "cantidad": cantidad, "unidad": "l"}], HOY)
-    assert resultado.menciones == (Mencion("producto", "2 litros de Decis", "Decis"),)
+    assert resultado.menciones == (
+        Mencion("producto", "2 litros de Decis", "Decis", unidad="otra"),
+    )
     assert resultado.descartadas == {"cantidad": 1}
 
 
@@ -212,8 +214,8 @@ def test_req65_una_unidad_de_producto_distinta_de_kg_o_l_es_otra(unidad: object)
 
 @pytest.mark.parametrize("unidad", ["kg", "l"])
 def test_req65_kg_y_l_se_conservan_en_el_producto(unidad: str) -> None:
-    datos = {"tipo": "producto", "fragmento": "2 de Decis", "texto": "Decis"}
-    [m] = menciones("eché 2 de Decis", {**datos, "cantidad": 2, "unidad": unidad})
+    datos = {"tipo": "producto", "fragmento": f"2 {unidad} de Decis", "texto": "Decis"}
+    [m] = menciones(f"eché 2 {unidad} de Decis", {**datos, "cantidad": 2, "unidad": unidad})
     assert m.unidad == unidad
 
 
@@ -229,14 +231,15 @@ def test_req65_la_superficie_en_ha_se_conserva_y_en_otra_unidad_es_otra() -> Non
     assert (fanegas.cantidad, fanegas.unidad) == (Decimal(3), "otra")
 
 
-def test_req62_la_superficie_sin_cantidad_de_su_fragmento_se_descarta() -> None:
-    """REQ-62: en la superficie el valor es la cantidad; sin ella no queda nada."""
+def test_req65_la_superficie_sin_cantidad_de_su_fragmento_queda_con_la_unidad_otra() -> None:
+    """REQ-62, REQ-65 (corrección de la unidad y los envases): la cantidad se quita, pero la
+    mención no desaparece: queda con su fragmento, sin cantidad y con la unidad «otra»."""
     resultado = comprobar(
         "traté 1,5 ha",
         [{"tipo": "superficie", "fragmento": "1,5 ha", "cantidad": 15, "unidad": "ha"}],
         HOY,
     )
-    assert resultado.menciones == ()
+    assert resultado.menciones == (Mencion("superficie", "1,5 ha", unidad="otra"),)
     assert resultado.descartadas == {"cantidad": 1}
 
 
@@ -292,7 +295,7 @@ def test_req62_y_medio_vale_su_numero_mas_medio(fragmento: str) -> None:
 def test_req62_y_medio_no_vale_ninguna_de_sus_partes(fragmento: str, cantidad: float) -> None:
     """REQ-62 (R62): en «dos litros y medio», ni el 2 ni el 0,5 son la cantidad."""
     [m] = _producto(fragmento, cantidad)
-    assert (m.cantidad, m.unidad) == (None, None)
+    assert (m.cantidad, m.unidad) == (None, "otra")
 
 
 @pytest.mark.parametrize(
@@ -327,7 +330,7 @@ def test_req62_un_numero_en_letra_se_lee_entero(fragmento: str, cantidad: float)
 def test_req62_las_partes_de_un_numero_no_valen(fragmento: str, cantidad: float) -> None:
     """REQ-62 (R62): cada número de la frase da un solo valor, no sus partes."""
     [m] = _producto(fragmento, cantidad)
-    assert (m.cantidad, m.unidad) == (None, None)
+    assert (m.cantidad, m.unidad) == (None, "otra")
 
 
 @pytest.mark.parametrize(
@@ -347,7 +350,7 @@ def test_req62_un_numero_en_letra_que_no_se_lee_entero_deja_la_cantidad_vacia(
     """REQ-62 (R62): si un número en letra no se sabe leer entero, la cantidad queda vacía, nunca
     aproximada (ni la de una de sus partes)."""
     [m] = _producto(fragmento, cantidad)
-    assert (m.cantidad, m.unidad) == (None, None)
+    assert (m.cantidad, m.unidad) == (None, "otra")
 
 
 @pytest.mark.parametrize(
@@ -425,4 +428,104 @@ def test_req62_ni_las_partes_ni_las_cantidades_con_cuarto_valen(
 ) -> None:
     """REQ-62 (R62): «1.000» no vale 1, y una cantidad con «cuarto» no se lee: queda vacía."""
     [m] = _producto(fragmento, cantidad)
-    assert (m.cantidad, m.unidad) == (None, None)
+    assert (m.cantidad, m.unidad) == (None, "otra")
+
+
+# Corrección de la unidad y los envases (2026-12-30; REQ-62, REQ-65): la encontró el alumno.
+
+
+@pytest.mark.parametrize(
+    ("tipo", "fragmento", "dicha", "esperada"),
+    [
+        ("producto", "5 kg de Decis", "kg", "kg"),
+        ("producto", "5 kilo de Decis", "kg", "kg"),
+        ("producto", "5 kilos de Decis", "kg", "kg"),
+        ("producto", "5 kilogramo de Decis", "kg", "kg"),
+        ("producto", "5 kilogramos de Decis", "kg", "kg"),
+        ("producto", "5 l de Decis", "l", "l"),
+        ("producto", "5 litro de Decis", "l", "l"),
+        ("producto", "5 litros de Decis", "l", "l"),
+        ("producto", "5 l de Decis", "kg", "otra"),
+        ("producto", "5 kg de Decis", "l", "otra"),
+        ("producto", "2,5 de Decis", "l", "otra"),
+        ("producto", "2,5 de Decis", "kg", "otra"),
+        ("superficie", "5 ha", "ha", "ha"),
+        ("superficie", "5 hectárea", "ha", "ha"),
+        ("superficie", "5 hectáreas", "ha", "ha"),
+        ("superficie", "5 fanegas", "ha", "otra"),
+        ("superficie", "5 de la Hoya", "ha", "otra"),
+    ],
+)
+def test_req65_la_unidad_tiene_que_estar_en_el_fragmento(
+    tipo: str, fragmento: str, dicha: str, esperada: str
+) -> None:
+    """REQ-62, REQ-65: «5 l» nunca da kilos y «2,5 de Decis» no da litros; sin la unidad en el
+    fragmento, la unidad pasa a «otra» y la PWA deja la cantidad vacía y marcada."""
+    datos = {"tipo": tipo, "fragmento": fragmento, "cantidad": 5 if "5 " in fragmento else 2.5}
+    if tipo == "producto":
+        datos["texto"] = "Decis"
+    [m] = menciones(f"eché {fragmento}", {**datos, "unidad": dicha})
+    assert m.unidad == esperada
+
+
+@pytest.mark.parametrize("cantidad", [2, 5, 10])
+def test_req62_con_mas_de_un_numero_en_el_producto_la_cantidad_queda_vacia(cantidad: int) -> None:
+    """REQ-62 (decisión del alumno): «2 garrafas de 5 litros de Karate» no da 2, ni 5, ni 10;
+    no se elige ninguno ni se multiplica."""
+    fragmento = "2 garrafas de 5 litros de Karate"
+    datos = {"tipo": "producto", "fragmento": fragmento, "texto": "Karate"}
+    resultado = comprobar(
+        f"ayer eché {fragmento}", [{**datos, "cantidad": cantidad, "unidad": "l"}], HOY
+    )
+    assert resultado.menciones == (Mencion("producto", fragmento, "Karate", unidad="otra"),)
+    assert resultado.descartadas == {"cantidad": 1}
+
+
+@pytest.mark.parametrize(
+    "fragmento",
+    [
+        "2 garrafas de 2 litros de Karate",
+        "una garrafa de 5 litros de Karate",
+        "2 o 3 litros de Karate",
+    ],
+)
+def test_req62_cada_numero_cuenta_aunque_se_repita_su_valor(fragmento: str) -> None:
+    """REQ-62: dos números con el mismo valor siguen siendo dos números."""
+    datos = {"tipo": "producto", "fragmento": fragmento, "texto": "Karate", "cantidad": 2}
+    [m] = menciones(f"eché {fragmento}", {**datos, "unidad": "l"})
+    assert (m.cantidad, m.unidad) == (None, "otra")
+
+
+def test_req62_los_numeros_del_nombre_del_producto_no_cuentan() -> None:
+    """REQ-62: «2 litros de Karate 10 CS» sigue dando 2 litros; el 10 es del nombre."""
+    fragmento = "2 litros de Karate 10 CS"
+    datos = {"tipo": "producto", "fragmento": fragmento, "texto": "Karate 10 CS", "unidad": "l"}
+    [m] = menciones(f"eché {fragmento}", {**datos, "cantidad": 2})
+    assert (m.cantidad, m.unidad) == (Decimal(2), "l")
+    [m] = menciones(f"eché {fragmento}", {**datos, "cantidad": 10})
+    assert (m.cantidad, m.unidad) == (None, "otra")
+
+
+@pytest.mark.parametrize("cantidad", [None, "", "2", 0])
+def test_req65_la_superficie_sin_cantidad_valida_queda_con_la_unidad_otra(cantidad: object) -> None:
+    """REQ-65: la cantidad descartada de una superficie no desaparece sin avisar."""
+    datos = {"tipo": "superficie", "fragmento": "unas hectáreas", "unidad": "ha"}
+    resultado = comprobar("traté unas hectáreas", [{**datos, "cantidad": cantidad}], HOY)
+    assert resultado.menciones == (Mencion("superficie", "unas hectáreas", unidad="otra"),)
+    assert resultado.descartadas == {"cantidad": 1}
+
+
+def test_req62_un_producto_con_cantidad_nula_es_como_si_no_la_dijera() -> None:
+    """REQ-62: «cantidad: null» en un producto vale como no dicha: sin unidad y sin descartar."""
+    datos = {"tipo": "producto", "fragmento": "Decis", "texto": "Decis", "cantidad": None}
+    resultado = comprobar("eché Decis", [datos], HOY)
+    assert resultado.menciones == (Mencion("producto", "Decis", "Decis"),)
+    assert resultado.descartadas == {}
+
+
+def test_req62_con_el_fragmento_fuera_de_la_frase_se_descarta_entera() -> None:
+    """REQ-62: si el fragmento no está en la frase, la mención se descarta entera, como antes."""
+    datos = {"tipo": "producto", "fragmento": "2 garrafas de 5 litros de Karate", "texto": "Karate"}
+    resultado = comprobar("eché Karate", [{**datos, "cantidad": 10, "unidad": "l"}], HOY)
+    assert resultado.menciones == ()
+    assert resultado.descartadas == {"fragmento": 1}

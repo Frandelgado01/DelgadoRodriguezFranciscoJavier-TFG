@@ -7,7 +7,7 @@
 #   del 18/12/2026 importado en la demo (008): los usos de los tres productos en los cultivos de las parcelas y las
 #   plagas del catálogo que cubren, con la jerarquía de REQ-83. `cultivo` es el último cultivo del listado usado en la
 #   parcela (`ultimoCultivo`). La parcela P9 está de baja.
-# - `frases`: 21 frases de referencia, cada una con su fecha del día (`hoy`) y el borrador esperado (`esperado`), que
+# - `frases`: 22 frases de referencia, cada una con su fecha del día (`hoy`) y el borrador esperado (`esperado`), que
 #   sale de REQ-63 a REQ-65 y de R63, no del código:
 #   - `fecha`: ISO o null (vacía); `parcelas` y `productos`: una línea por elemento, con su id del cuaderno o null
 #     (vacío); `superficie` en ha y `cantidad` con `unidad` («kg» o «L») o null; `plaga`: `codigo` del listado o null y
@@ -17,7 +17,8 @@
 # - `ajuste`: 5 frases distintas de las de referencia para la prueba previa (T-314). NO se cuentan en los resultados.
 # - Casos (tasks.md, T-310): completa, sin coincidencia, ambigua, sin fecha, fecha relativa, varias fechas, unidad no
 #   válida, mezcla, varias parcelas, sin tratamiento e instrucciones; y cantidades en letra («dos litros y medio»).
-#   F21, con una fecha futura, se añadió tras H16 (corrección de T-303 y T-309, 2026-12-30).
+#   F21, con una fecha futura, se añadió tras H16 (corrección de T-303 y T-309, 2026-12-30), y F22, con dos garrafas
+#   de 5 litros, con la corrección de la unidad y los envases (2026-12-30): ni se elige un número ni se multiplica.
 # - Con el catálogo real, «pulgón» coincide con 18 plagas autorizadas para DECIS EVO en cebada («Áfidos, pulgones» y
 #   los «Pulgón …» que cuelgan de ella) y «chinches» con KARATE ZEON en cebada, con 3: se elige la que contiene a todas
 #   las demás (6.2.2.3.3 y 6.2.2.1; corrección de T-309, 2026-12-30). «áfidos», «lema», «polilla del racimo», «mildiu»
@@ -360,6 +361,18 @@ frases:
     plaga: {codigo: null, problema: ''}
     equipo: null
     marcados: [fecha]
+- id: F22
+  caso: envases con más de un número; la cantidad queda vacía y marcada, sin multiplicar (decisión del alumno)
+  revisada: false
+  hoy: '2026-05-12'
+  frase: 'ayer eché 2 garrafas de 5 litros de Karate en la parcela 3'
+  esperado:
+    fecha: '2026-05-11'
+    parcelas: [{parcela: P3, superficie: null}]
+    productos: [{producto: KARATE_ZEON, cantidad: null, unidad: null}]
+    plaga: {codigo: null, problema: ''}
+    equipo: null
+    marcados: [productos.0.cantidad]
 ajuste:
 - id: A01
   hoy: '2026-06-03'

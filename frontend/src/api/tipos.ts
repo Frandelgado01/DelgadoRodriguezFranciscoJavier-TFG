@@ -995,7 +995,10 @@ export interface components {
              * @description Cantidad de producto o superficie
              */
             cantidad?: number | null;
-            /** Unidad */
+            /**
+             * Unidad
+             * @description Unidad que figura en el fragmento; «otra» si no es kg, l ni ha o no figura. Con «otra» y sin cantidad, la cantidad de la frase no se ha podido leer (REQ-65)
+             */
             unidad?: ("kg" | "l" | "ha" | "otra") | null;
         };
         /**

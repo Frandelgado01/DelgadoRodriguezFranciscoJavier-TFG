@@ -12,10 +12,11 @@ frase (SC-602):
 - su `fecha` es una fecha ISO que no es posterior a la del día (REQ-65). Si no lo es, o falta, se
   quita y la mención queda con su fragmento y sin fecha (corrección de T-303, 2026-12-30).
 
-Una cantidad que no se apoya en el fragmento se quita, con su unidad, pero la mención sigue si le
-queda su valor (el producto sin cantidad). Una unidad que no es la del tipo (kg o l en el producto,
-ha en la superficie) pasa a `otra` (REQ-65). De lo descartado se devuelve solo cuánto por regla,
-nunca su texto (R66).
+Una cantidad que no se apoya en el fragmento (o, en un producto, con más de un número sin contar
+los de su nombre) se quita, pero la mención sigue, sin cantidad y con la unidad `otra`, para que la
+PWA deje el campo vacío y marcado. La unidad tiene que figurar en el fragmento («5 l» nunca da kg);
+la que no figura o no es la del tipo (kg o l en el producto, ha en la superficie) pasa a `otra`
+(REQ-65). De lo descartado se devuelve solo cuánto por regla, nunca su texto (R66).
 """
 
 import re
@@ -67,6 +68,12 @@ _MILES = re.compile(r"\d+(?:\.\d{3})+(?:,\d+)?")
 _UNO_Y_MEDIO = frozenset({"litro", "kilo"})
 # Una cantidad con «cuarto» o «cuartos» no se lee (R62).
 _CUARTOS = frozenset({"cuarto", "cuartos"})
+# Palabras con las que la unidad figura en el fragmento (R62; corrección de la unidad y envases).
+_EN_EL_FRAGMENTO = {
+    "kg": frozenset({"kg", "kilo", "kilos", "kilogramo", "kilogramos"}),
+    "l": frozenset({"l", "litro", "litros"}),
+    "ha": frozenset({"ha", "hectarea", "hectareas"}),
+}
 
 
 @dataclass(frozen=True)
@@ -158,14 +165,21 @@ def _cifra(pieza: str) -> Decimal | None:
 
 
 def numeros(fragmento: str) -> set[Decimal]:
-    """Números del fragmento, cada uno con un solo valor: en cifra («2», «2,5», «1.000»), en letra
+    """Los valores de los números del fragmento que se saben leer (ver `_lecturas`)."""
+    return {valor for valor in _lecturas(fragmento) if valor is not None}
+
+
+def _lecturas(fragmento: str) -> list[Decimal | None]:
+    """Un elemento por cada número del fragmento, con su valor o None si no se sabe leer.
+
+    Números, cada uno con un solo valor: en cifra («2», «2,5», «1.000»), en letra
     («dos», «treinta y cinco», «medio») o con «y medio» («dos litros y medio», «2 y medio» y «litro
     y medio»: 2,5 y 1,5). Un número no da el valor de sus partes, el que no se sabe leer entero no
     da ninguno, y con «cuarto» o «cuartos» el fragmento no da ninguno (R62)."""
     piezas = _PIEZA.findall(normalizar(fragmento))
     if _CUARTOS.intersection(piezas):
-        return set()
-    valores: set[Decimal] = set()
+        return [None]
+    valores: list[Decimal | None] = []
     i = 0
     while i < len(piezas):
         pieza = piezas[i]
@@ -181,15 +195,14 @@ def numeros(fragmento: str) -> set[Decimal]:
             entero = _en_letra(piezas[i:fin])
             valor = None if entero is None else Decimal(entero)
         elif pieza in _UNO_Y_MEDIO and piezas[i + 1 : i + 3] == ["y", "medio"]:
-            valores.add(Decimal("1.5"))
+            valores.append(Decimal("1.5"))
             i += 3
             continue
         else:
             i += 1
             continue
         medio = _y_medio(piezas, fin) if pieza not in ("medio", "media") else 0
-        if valor is not None:
-            valores.add((valor + _MEDIO if medio else valor).normalize())
+        valores.append(None if valor is None else (valor + _MEDIO if medio else valor).normalize())
         i = fin + medio
     return valores
 
@@ -227,16 +240,33 @@ def _fecha(valor: object, hoy: date) -> date | None:
     return fecha
 
 
-def _cantidad(valor: object, fragmento: str) -> Decimal | None:
+def _cantidad(valor: object, fragmento: str, nombre: str | None) -> Decimal | None:
+    """La cantidad, si es uno de los números del fragmento. Con `nombre` (el del producto tal como
+    se dice), sus números no cuentan y tiene que quedar uno solo: «2 garrafas de 5 litros» no da
+    2, ni 5, ni 10 (R62, decisión del alumno)."""
     if isinstance(valor, bool) or not isinstance(valor, int | float):
         return None
     try:
         cantidad = Decimal(str(valor))
     except InvalidOperation:
         return None
-    if cantidad <= 0 or cantidad.normalize() not in numeros(fragmento):
+    texto = normalizar(fragmento)
+    if nombre is not None:
+        texto = texto.replace(normalizar(nombre), " ", 1)
+    lecturas = _lecturas(texto)
+    if nombre is not None and len(lecturas) != 1:
+        return None
+    if cantidad <= 0 or cantidad.normalize() not in lecturas:
         return None
     return cantidad.normalize()
+
+
+def _unidad(dicha: object, tipo: str, fragmento: str) -> str:
+    """La unidad del modelo si es la del tipo y figura en el fragmento; si no, «otra» (R62)."""
+    if not isinstance(dicha, str) or dicha not in UNIDADES[tipo]:
+        return "otra"
+    piezas = set(_PIEZA.findall(normalizar(fragmento)))
+    return dicha if piezas & _EN_EL_FRAGMENTO[dicha] else "otra"
 
 
 def _una(datos: object, frase: str, hoy: date) -> tuple[Mencion | None, Regla | None]:
@@ -265,14 +295,14 @@ def _una(datos: object, frase: str, hoy: date) -> tuple[Mencion | None, Regla | 
     mencion = Mencion(tipo, fragmento, texto)
     if tipo not in UNIDADES:
         return mencion, None
-    if "cantidad" not in datos and tipo == "producto":
+    if datos.get("cantidad") is None and tipo == "producto":
         return mencion, None
-    cantidad = _cantidad(datos.get("cantidad"), fragmento)
+    cantidad = _cantidad(datos.get("cantidad"), fragmento, texto if tipo == "producto" else None)
     if cantidad is None:
-        # La superficie se queda sin valor; el producto sigue, sin cantidad ni unidad.
-        return (None if tipo == "superficie" else mencion), "cantidad"
-    unidad = datos.get("unidad")
-    unidad = unidad if unidad in UNIDADES[tipo] else "otra"
+        # No desaparece sin avisar: sin cantidad y con la unidad «otra», la PWA deja el campo
+        # vacío y marcado (REQ-65).
+        return Mencion(tipo, fragmento, texto, unidad="otra"), "cantidad"
+    unidad = _unidad(datos.get("unidad"), tipo, fragmento)
     return Mencion(tipo, fragmento, texto, cantidad=cantidad, unidad=unidad), None
 
 

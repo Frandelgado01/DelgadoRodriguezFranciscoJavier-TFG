@@ -3239,7 +3239,8 @@
                 "type": "null"
               }
             ],
-            "title": "Unidad"
+            "title": "Unidad",
+            "description": "Unidad que figura en el fragmento; «otra» si no es kg, l ni ha o no figura. Con «otra» y sin cantidad, la cantidad de la frase no se ha podido leer (REQ-65)"
           }
         },
         "type": "object",

@@ -168,7 +168,7 @@ def test_req62_las_menciones_que_no_se_apoyan_en_la_frase_no_se_devuelven(
     menciones = entorno.preparar().json()["menciones"]
     assert menciones == [
         {"tipo": "fecha", "fragmento": "ayer"},
-        {"tipo": "producto", "fragmento": "2 litros de Decis", "texto": "Decis"},
+        {"tipo": "producto", "fragmento": "2 litros de Decis", "texto": "Decis", "unidad": "otra"},
         {"tipo": "parcela", "fragmento": "parcela 3", "texto": "3"},
     ]
 

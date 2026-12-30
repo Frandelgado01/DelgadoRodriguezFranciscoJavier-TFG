@@ -61,6 +61,22 @@ decimal («1.5» vale 1,5). «litro y medio» y «kilo y medio», sin número de
 lee: «tres cuartos de litro», «un cuarto de litro» o «dos litros y cuarto» no dan ningún valor y la cantidad queda vacía. La propuso
 Claude en la app de escritorio al revisar H16 y la aprobó el alumno.
 
+**Corrección de la unidad y los envases (T-303 y T-309, 2026-12-30)**: la encontró el alumno al revisar las frases.
+
+- **Unidad en el fragmento**: `kg` vale si el fragmento tiene «kg», «kilo», «kilos», «kilogramo» o «kilogramos»; `l`, con «l»,
+  «litro» o «litros»; `ha`, con «ha», «hectárea» o «hectáreas» (palabras completas, normalizadas). Si no, la unidad pasa a `otra` y
+  la cantidad se conserva, como con «2 garrafas»: la PWA deja el campo vacío y marcado.
+- **Un solo número**: en un producto, se quita del fragmento su `texto` (el nombre tal como se dice) y, si queda más de un número
+  (cada uno cuenta una vez, aunque se repita su valor o no se sepa leer), la cantidad se descarta. «2 garrafas de 5 litros de
+  Karate» no da 2, ni 5, ni 10; en «2 litros de Karate 10 CS», con el texto «Karate 10 CS», queda solo el 2. La cantidad tiene que
+  estar entre los números del fragmento sin el nombre.
+- **Nada desaparece sin avisar**: una cantidad descartada de un producto o de una superficie (no está en el fragmento, no se lee,
+  hay más de un número, no es un número mayor que cero o falta en una superficie) deja la mención con su fragmento, sin `cantidad` y
+  con la unidad `otra`, y cuenta en la regla `cantidad`. Si el fragmento no está en la frase, la mención se descarta entera. Una
+  cantidad nula en un producto vale como no dicha.
+- **Motivo del alumno**: quien dice «dos garrafas de 5 litros» puede haber dejado una a la mitad, así que multiplicar daría 10 litros
+  sin ser cierto.
+
 **Corrección de T-303 y T-309 (2026-12-30), fecha futura o no reconocida (REQ-65)**: la API no descarta la mención de tipo fecha
 cuya fecha es futura, mal formada o falta: si su fragmento está en la frase, la conserva con el fragmento y sin el campo `fecha`, y
 cuenta el valor descartado en la regla `fecha`. Así la PWA puede dejar la fecha vacía y marcada con ese fragmento (R63). Si el
@@ -93,7 +109,9 @@ cuaderno para la 006. Reglas, sin búsquedas aproximadas (Supuestos):
 - **Fecha**: la de la mención; sin mención de fecha, vacía (precisión 3), y con varias fechas, vacía y marcada. Una mención de
   fecha sin el campo `fecha` (futura o no reconocida, R62) deja la fecha vacía y marcada con su fragmento, aunque haya otra fecha
   válida (corrección de T-309, 2026-12-30).
-- **Cantidad**: solo con unidad `kg` o `l` (REQ-65). **Superficie**: solo en `ha` y si hay una sola parcela emparejada.
+- **Cantidad**: solo con unidad `kg` o `l` (REQ-65). **Superficie**: solo en `ha` y si hay una sola parcela emparejada. Una mención
+  con la unidad `otra`, tenga o no cantidad, deja el campo vacío y marcado con su fragmento (corrección de la unidad y los envases,
+  2026-12-30).
 
 **Motivo**: datos mínimos (REQ-61): las listas no salen del móvil. Mismo resultado siempre, probado con Vitest. Funciona con lo dado de
 alta sin conexión.

@@ -136,9 +136,10 @@ function productos(menciones: Mencion[], c: Catalogos, marcas: Marcas): LineaPro
       const linea = productoVacio();
       linea.productoId = productoDe(c, entendido(m));
       marcas[`productos.${i}.productoId`] = linea.productoId ? DE_LA_FRASE : sinEmparejar(entendido(m));
-      if (m.cantidad == null) return linea;
-      // Cantidad solo en kg o l; `l` del contrato es `L` en el formulario (REQ-65).
-      if (m.unidad === "kg" || m.unidad === "l") {
+      if (m.cantidad == null && m.unidad == null) return linea;
+      // Cantidad solo en kg o l; `l` del contrato es `L` en el formulario. Con la unidad «otra», haya o no cantidad
+      // (la API la ha descartado), vacía y marcada (REQ-65).
+      if (m.cantidad != null && (m.unidad === "kg" || m.unidad === "l")) {
         linea.cantidad = conComa(m.cantidad);
         linea.unidadMedida = m.unidad === "l" ? "L" : "kg";
         marcas[`productos.${i}.cantidad`] = DE_LA_FRASE;

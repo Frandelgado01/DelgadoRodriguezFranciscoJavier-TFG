@@ -63,6 +63,8 @@ Salen de contrastar el plan con la 008 ya implementada. El alumno las aprobó ju
   Corregida el 2026-12-30: fragmento sin cortar palabras ni números y un solo valor por número («dos litros y medio» → 2,5).
   Corregida otra vez el 2026-12-30, tras H16: la mención de fecha futura o no reconocida se conserva sin `fecha` (REQ-65).
   Segunda corrección de los números, tras H16: «1.000» vale 1000, «litro y medio» vale 1,5 y «cuarto» no se lee (REQ-62).
+  Corrección de la unidad y los envases: la unidad en el fragmento, un solo número por producto y la cantidad descartada conservada
+  con la unidad `otra` (REQ-62, REQ-65).
 - [X] T-304 [P] [US1] Escribir las pruebas (deben fallar) de `backend/tests/unit/test_extraer.py` con un cliente falso: la petición lleva solo la
   instrucción, la fecha del día y la frase; la frase va delimitada y no puede cerrar el delimitador; modelo, esfuerzo, `max_tokens` y esquema de
   R60 y R61; un error de la API, un final distinto de `end_turn` o una salida que no cumple el esquema dan `NoDisponible`. (REQ-61, REQ-62,
@@ -88,10 +90,11 @@ Salen de contrastar el plan con la 008 ya implementada. El alumno las aprobó ju
   REQ-65; R63)
   Corregida el 2026-12-30: entre varias plagas autorizadas que coinciden, la que contiene a todas las demás («pulgón» → 6.2.2.3.3).
   Corregida otra vez el 2026-12-30: una mención de fecha sin `fecha` deja la fecha vacía y marcada con su fragmento (REQ-65).
+  Y otra: una mención con la unidad `otra`, aunque no tenga cantidad, deja la cantidad vacía y marcada (REQ-65).
 - [X] T-310 [P] [US1] Proponer `evaluacion/frases.yaml`: 20 frases de referencia con su fecha del día, su cuaderno de prueba y el borrador esperado,
   todas con `revisada: false`; y, aparte, 5 frases de ajuste que no se cuentan en los resultados. Casos: completa, sin coincidencia, ambigua, sin
   fecha, fecha relativa, varias fechas, unidad no válida, mezcla, varias parcelas, sin tratamiento e instrucciones. (REQ-69; R68)
-  Tras H16 (2026-12-30) se añade F21, con una fecha futura (REQ-65).
+  Tras H16 (2026-12-30) se añade F21, con una fecha futura (REQ-65), y F22, con dos garrafas de 5 litros (REQ-62, REQ-65).
 
 **Punto de control H16**: pruebas en verde y frases propuestas. El alumno empieza a revisarlas (T-315). Aprobado por el alumno el 2026-12-30, con tres correcciones antes de H17 (plaga general, fecha futura marcada y
 números: miles, «litro y medio» y «cuarto»).

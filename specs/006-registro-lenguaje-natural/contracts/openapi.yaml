@@ -72,7 +72,7 @@ components:
         texto: { type: string, description: Parcela, plaga, producto o equipo tal como se dice }
         fecha: { type: string, format: date, description: 'Solo en el tipo fecha; nunca posterior a hoy. Una mención de fecha sin ella es una fecha futura o no reconocida (REQ-65)' }
         cantidad: { type: number, exclusiveMinimum: 0, description: Cantidad de producto o superficie }
-        unidad: { type: string, enum: [kg, l, ha, otra] }
+        unidad: { type: string, enum: [kg, l, ha, otra], description: 'Unidad que figura en el fragmento; «otra» si no es kg, l ni ha o no figura. Con «otra» y sin cantidad, la cantidad de la frase no se ha podido leer (REQ-65)' }
     LimiteAlcanzado:
       type: object
       required: [mensaje, disponibleEn]

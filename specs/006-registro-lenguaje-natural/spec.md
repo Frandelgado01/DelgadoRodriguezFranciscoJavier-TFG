@@ -139,7 +139,11 @@ formulario normal sigue disponible.
   quedar vacía, nunca aproximada (corrección de T-303, 2026-12-30). Un punto seguido de exactamente tres cifras MUST leerse
   como separador de miles («1.000» vale 1000 y no 1; «1.5» sigue valiendo 1,5); «litro y medio» y «kilo y medio», sin «un»
   delante, MUST valer 1,5; y una cantidad con «cuarto» o «cuartos» MUST NOT leerse y queda vacía (segunda corrección de T-303,
-  2026-12-30). *Apoyo: constitución, principio IV (nunca se inventan
+  2026-12-30). La unidad también MUST estar en el fragmento: kg con «kg», «kilo», «kilos», «kilogramo» o «kilogramos»; l con «l»,
+  «litro» o «litros»; ha con «ha», «hectárea» o «hectáreas»; si no está, la unidad pasa a «otra» («5 l» nunca da kilos y «2,5 de
+  Decis» no da litros). Si el fragmento de un producto tiene más de un número, sin contar los del nombre del producto tal como se
+  dice, la cantidad MUST quedar vacía y marcada, sin elegir ninguno ni multiplicar: «2 garrafas de 5 litros de Karate» no da 2,
+  ni 5, ni 10; «2 litros de Karate 10 CS» sigue dando 2 litros (corrección de la unidad y los envases, 2026-12-30). *Apoyo: constitución, principio IV (nunca se inventan
   datos).*
 - **REQ-63**: El sistema MUST emparejar cada mención con el cuaderno del agricultor mediante reglas deterministas: parcela por
   número de orden o nombre; producto por nombre comercial o número de registro entre los dados de alta; equipo por nombre; plaga
@@ -156,7 +160,9 @@ formulario normal sigue disponible.
   vacía si la frase no la dice (casos límite; precisión 3, 2026-12-22). Nada MUST guardarse hasta que el
   agricultor pulse «Guardar», y al guardar MUST aplicarse lo mismo que a un tratamiento escrito a mano: REQ-02 y REQ-04 de la 001 y
   los avisos de la 008 (REQ-80). *Fuente: constitución, principio IV («el agricultor lo confirma antes de guardar»).*
-- **REQ-65**: La cantidad MUST rellenarse solo si su unidad es kg o l; en otra unidad, el campo MUST quedar vacío y marcado. Una
+- **REQ-65**: La cantidad MUST rellenarse solo si su unidad es kg o l; en otra unidad, el campo MUST quedar vacío y marcado.
+  Una cantidad descartada de un producto o de una superficie MUST NOT desaparecer sin avisar: el campo queda vacío y marcado con
+  el fragmento (corrección de la unidad y los envases, 2026-12-30). Una
   fecha relativa MUST calcularse con la fecha del día enviada; una fecha futura o no reconocida MUST quedar vacía y marcada con
   el fragmento de la frase que la dice, también si la frase dice además otra fecha válida (corrección de T-303 y T-309,
   2026-12-30). *Fuente:
