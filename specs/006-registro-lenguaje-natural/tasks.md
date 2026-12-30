@@ -107,7 +107,7 @@ números: miles, «litro y medio» y «cuarto»).
 
 **Prueba independiente**: escenarios 1 a 11 de la guía.
 
-- [ ] T-311 [US1] [US2] Escribir las pruebas (deben fallar) de `frontend/tests/paginas/registro-frase.test.tsx` y
+- [X] T-311 [US1] [US2] Escribir las pruebas (deben fallar) de `frontend/tests/paginas/registro-frase.test.tsx` y
   `frontend/tests/paginas/tratamiento.test.tsx`: «Registrar con una frase» junto al registro normal; campo de 500 caracteres con el aviso de datos
   personales y de servicio externo; formulario con las marcas «De la frase» y «Has escrito: …»; al cambiar un campo desaparece su marca; los no
   mencionados quedan como en el formulario normal, salvo la fecha; nada en Dexie hasta «Guardar»; al guardar, las validaciones de la 001 y los
