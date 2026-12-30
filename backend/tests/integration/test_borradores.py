@@ -149,7 +149,8 @@ def test_req62_las_menciones_que_no_se_apoyan_en_la_frase_no_se_devuelven(
     entorno: Entorno,
 ) -> None:
     """REQ-62 (R62): el fragmento que no está en la frase, el tipo desconocido, la fecha futura
-    y la cantidad que no figura en su fragmento se quitan."""
+    y la cantidad que no figura en su fragmento se quitan. De la fecha futura queda su fragmento,
+    sin fecha (REQ-65; corrección de T-303)."""
     entorno.claude.respuesta = _con(
         [
             {"tipo": "parcela", "fragmento": "parcela 5", "texto": "5"},
@@ -166,6 +167,7 @@ def test_req62_las_menciones_que_no_se_apoyan_en_la_frase_no_se_devuelven(
     )
     menciones = entorno.preparar().json()["menciones"]
     assert menciones == [
+        {"tipo": "fecha", "fragmento": "ayer"},
         {"tipo": "producto", "fragmento": "2 litros de Decis", "texto": "Decis"},
         {"tipo": "parcela", "fragmento": "parcela 3", "texto": "3"},
     ]

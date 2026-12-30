@@ -427,3 +427,27 @@ describe("REQ-63: plaga general entre varias autorizadas (corrección de T-309, 
     expect(marcas.codigoPlaga).toEqual(sinEmparejar(texto));
   });
 });
+
+describe("REQ-65: fecha futura o no reconocida (corrección de T-309, 2026-12-30)", () => {
+  it("una mención de fecha sin fecha deja la fecha vacía y marcada con su fragmento", () => {
+    const { valores, marcas } = emparejar([m("fecha", "mañana"), parcela3], catalogos());
+    expect(valores.fecha).toBe("");
+    expect(marcas.fecha).toEqual(sinEmparejar("mañana"));
+    expect(valores.parcelas[0]?.parcelaId).toBe("p3");
+  });
+
+  it("con una fecha válida y otra no válida, también vacía y marcada", () => {
+    const { valores, marcas } = emparejar(
+      [m("fecha", "ayer", { fecha: "2026-12-21" }), m("fecha", "mañana")],
+      catalogos(),
+    );
+    expect(valores.fecha).toBe("");
+    expect(marcas.fecha).toEqual(sinEmparejar("ayer, mañana"));
+  });
+
+  it("con fecha null, igual que sin el campo", () => {
+    const { valores, marcas } = emparejar([m("fecha", "el día de San Isidro", { fecha: null })], catalogos());
+    expect(valores.fecha).toBe("");
+    expect(marcas.fecha).toEqual(sinEmparejar("el día de San Isidro"));
+  });
+});

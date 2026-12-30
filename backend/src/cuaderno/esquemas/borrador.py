@@ -32,7 +32,11 @@ class Mencion(Esquema):
     texto: str | None = Field(
         None, description="Parcela, plaga, producto o equipo tal como se dice"
     )
-    fecha: date | None = Field(None, description="Solo en el tipo fecha; nunca posterior a hoy")
+    fecha: date | None = Field(
+        None,
+        description="Solo en el tipo fecha; nunca posterior a hoy. Una mención de fecha sin ella "
+        "es una fecha futura o no reconocida (REQ-65)",
+    )
     cantidad: float | None = Field(None, gt=0, description="Cantidad de producto o superficie")
     unidad: Literal["kg", "l", "ha", "otra"] | None = None
 

@@ -42,7 +42,7 @@ devolver la lista vacía si la frase no describe un tratamiento.
 ## R62. Comprobación de los fragmentos en la API
 
 **Decisión**: la API descarta toda mención cuyo `fragmento`, normalizado (minúsculas, sin tildes, espacios simples), no esté en la frase
-normalizada; también las fechas futuras o mal formadas y los tipos desconocidos (REQ-62, REQ-65). Es una función pura
+normalizada; también los tipos desconocidos (REQ-62, REQ-65). Es una función pura
 (`borradores/comprobar.py`) probada sin red.
 
 **Precisión 2 (2026-12-22)**: comprobar que el fragmento esté en la frase no basta, porque «2 litros» podría volver con cantidad 20.
@@ -54,6 +54,12 @@ Decis» no está en «2,5 litros de Decis». Cada número del fragmento da un so
 999 («treinta y cinco», «ciento veinte», «veintitrés») y con «y medio» detrás del número o de la palabra que lo sigue («dos litros y
 medio», «2 y medio»: 2,5, y no 2 ni 0,5). Un número en letra que no se sabe leer entero («dos mil», «dos y tres») no da ningún valor,
 y la cantidad queda vacía, nunca aproximada. El fallo se encontró al revisar el código con Claude en la app de escritorio.
+
+**Corrección de T-303 y T-309 (2026-12-30), fecha futura o no reconocida (REQ-65)**: la API no descarta la mención de tipo fecha
+cuya fecha es futura, mal formada o falta: si su fragmento está en la frase, la conserva con el fragmento y sin el campo `fecha`, y
+cuenta el valor descartado en la regla `fecha`. Así la PWA puede dejar la fecha vacía y marcada con ese fragmento (R63). Si el
+fragmento no está en la frase, se descarta como cualquier otra mención. La propuso Claude en la app de escritorio al revisar H16 y la
+aprobó el alumno.
 
 **Motivo**: es la garantía de SC-602 que no depende del modelo: un valor sin apoyo literal en la frase no llega al formulario.
 
@@ -78,7 +84,9 @@ cuaderno para la 006. Reglas, sin búsquedas aproximadas (Supuestos):
   marcado para que el agricultor la elija. La corrección la propuso Claude en la app de escritorio al revisar H16 y la aprobó el
   alumno. No es una búsqueda aproximada. Motivo: los nombres del
   listado son largos («Mildiu de la vid, Plasmopara viticola»), y con el nombre igual «mildiu» o «pulgón» no coincidirían nunca.
-- **Fecha**: la de la mención; sin mención de fecha, vacía (precisión 3), y con varias fechas, vacía y marcada.
+- **Fecha**: la de la mención; sin mención de fecha, vacía (precisión 3), y con varias fechas, vacía y marcada. Una mención de
+  fecha sin el campo `fecha` (futura o no reconocida, R62) deja la fecha vacía y marcada con su fragmento, aunque haya otra fecha
+  válida (corrección de T-309, 2026-12-30).
 - **Cantidad**: solo con unidad `kg` o `l` (REQ-65). **Superficie**: solo en `ha` y si hay una sola parcela emparejada.
 
 **Motivo**: datos mínimos (REQ-61): las listas no salen del móvil. Mismo resultado siempre, probado con Vitest. Funciona con lo dado de

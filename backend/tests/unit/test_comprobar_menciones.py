@@ -103,21 +103,39 @@ def test_req65_la_fecha_de_hoy_se_conserva() -> None:
     assert m.fecha == HOY
 
 
-def test_req65_descarta_la_fecha_futura() -> None:
-    """REQ-65: una fecha posterior a la del día se descarta."""
+def test_req65_la_fecha_futura_se_quita_y_la_mencion_queda_con_su_fragmento() -> None:
+    """REQ-65 (corrección de T-303, 2026-12-30): una fecha posterior a la del día se quita, pero la
+    mención se conserva con su fragmento y sin fecha, para que la PWA la deje vacía y marcada."""
     resultado = comprobar(
         "mañana trataré", [{"tipo": "fecha", "fragmento": "mañana", "fecha": "2026-12-23"}], HOY
     )
-    assert resultado.menciones == ()
+    assert resultado.menciones == (Mencion("fecha", "mañana"),)
     assert resultado.descartadas == {"fecha": 1}
 
 
 @pytest.mark.parametrize("fecha", ["2026-13-01", "ayer", "21/12/2026", "", None, 20261221])
-def test_req65_descarta_la_fecha_mal_formada_o_sin_fecha(fecha: object) -> None:
-    """REQ-65: una fecha no reconocida queda fuera."""
+def test_req65_la_fecha_mal_formada_o_sin_fecha_queda_con_su_fragmento(fecha: object) -> None:
+    """REQ-65 (corrección de T-303): la fecha no reconocida se quita; la mención sigue sin ella."""
     resultado = comprobar(FRASE, [{"tipo": "fecha", "fragmento": "ayer", "fecha": fecha}], HOY)
-    assert resultado.menciones == ()
+    assert resultado.menciones == (Mencion("fecha", "ayer"),)
     assert resultado.descartadas == {"fecha": 1}
+
+
+def test_req65_la_mencion_de_fecha_sin_fecha_falta_en_el_campo() -> None:
+    """REQ-65: sin el campo fecha, también se conserva el fragmento."""
+    resultado = comprobar(
+        "el día de San Isidro", [{"tipo": "fecha", "fragmento": "San Isidro"}], HOY
+    )
+    assert resultado.menciones == (Mencion("fecha", "San Isidro"),)
+
+
+def test_req62_la_fecha_futura_cuyo_fragmento_no_esta_en_la_frase_se_descarta() -> None:
+    """REQ-62: la mención de fecha cuyo fragmento no está en la frase se descarta entera."""
+    resultado = comprobar(
+        FRASE, [{"tipo": "fecha", "fragmento": "mañana", "fecha": "2026-12-23"}], HOY
+    )
+    assert resultado.menciones == ()
+    assert resultado.descartadas == {"fragmento": 1}
 
 
 @pytest.mark.parametrize(
@@ -241,7 +259,7 @@ def test_req62_las_descartadas_se_cuentan_por_regla_sin_su_texto() -> None:
         ],
         HOY,
     )
-    assert [m.texto for m in resultado.menciones] == ["3"]
+    assert resultado.menciones == (Mencion("fecha", "ayer"), Mencion("parcela", "parcela 3", "3"))
     assert resultado.descartadas == {"fragmento": 2, "tipo": 1, "fecha": 1}
     assert all(isinstance(v, int) for v in resultado.descartadas.values())
 

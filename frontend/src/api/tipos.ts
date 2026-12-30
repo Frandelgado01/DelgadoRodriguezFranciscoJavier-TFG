@@ -987,7 +987,7 @@ export interface components {
             texto?: string | null;
             /**
              * Fecha
-             * @description Solo en el tipo fecha; nunca posterior a hoy
+             * @description Solo en el tipo fecha; nunca posterior a hoy. Una mención de fecha sin ella es una fecha futura o no reconocida (REQ-65)
              */
             fecha?: string | null;
             /**

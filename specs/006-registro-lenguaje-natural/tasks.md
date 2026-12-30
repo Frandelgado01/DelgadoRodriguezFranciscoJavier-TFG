@@ -61,6 +61,7 @@ Salen de contrastar el plan con la 008 ya implementada. El alumno las aprobó ju
   de kg, l o ha es `otra`; la lista vacía es válida. (REQ-62, REQ-65; R62)
 - [X] T-303 [US1] Implementar `borradores/comprobar.py`, función pura sin red. Pasan las pruebas de T-302. (REQ-62, REQ-65; R62)
   Corregida el 2026-12-30: fragmento sin cortar palabras ni números y un solo valor por número («dos litros y medio» → 2,5).
+  Corregida otra vez el 2026-12-30, tras H16: la mención de fecha futura o no reconocida se conserva sin `fecha` (REQ-65).
 - [X] T-304 [P] [US1] Escribir las pruebas (deben fallar) de `backend/tests/unit/test_extraer.py` con un cliente falso: la petición lleva solo la
   instrucción, la fecha del día y la frase; la frase va delimitada y no puede cerrar el delimitador; modelo, esfuerzo, `max_tokens` y esquema de
   R60 y R61; un error de la API, un final distinto de `end_turn` o una salida que no cumple el esquema dan `NoDisponible`. (REQ-61, REQ-62,
@@ -85,9 +86,11 @@ Salen de contrastar el plan con la 008 ya implementada. El alumno las aprobó ju
   devuelve los valores y las marcas. Reutiliza `plagasOrdenadas` y la propuesta de cultivo del formulario. Pasan las pruebas de T-308. (REQ-63,
   REQ-65; R63)
   Corregida el 2026-12-30: entre varias plagas autorizadas que coinciden, la que contiene a todas las demás («pulgón» → 6.2.2.3.3).
+  Corregida otra vez el 2026-12-30: una mención de fecha sin `fecha` deja la fecha vacía y marcada con su fragmento (REQ-65).
 - [X] T-310 [P] [US1] Proponer `evaluacion/frases.yaml`: 20 frases de referencia con su fecha del día, su cuaderno de prueba y el borrador esperado,
   todas con `revisada: false`; y, aparte, 5 frases de ajuste que no se cuentan en los resultados. Casos: completa, sin coincidencia, ambigua, sin
   fecha, fecha relativa, varias fechas, unidad no válida, mezcla, varias parcelas, sin tratamiento e instrucciones. (REQ-69; R68)
+  Tras H16 (2026-12-30) se añade F21, con una fecha futura (REQ-65).
 
 **Punto de control H16**: pruebas en verde y frases propuestas. El alumno empieza a revisarlas (T-315). Aprobado por el alumno el 2026-12-30, con tres correcciones antes de H17 (plaga general, fecha futura marcada y
 números: miles, «litro y medio» y «cuarto»).

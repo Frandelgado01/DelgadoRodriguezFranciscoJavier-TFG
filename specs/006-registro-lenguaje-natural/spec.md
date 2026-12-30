@@ -154,7 +154,9 @@ formulario normal sigue disponible.
   agricultor pulse «Guardar», y al guardar MUST aplicarse lo mismo que a un tratamiento escrito a mano: REQ-02 y REQ-04 de la 001 y
   los avisos de la 008 (REQ-80). *Fuente: constitución, principio IV («el agricultor lo confirma antes de guardar»).*
 - **REQ-65**: La cantidad MUST rellenarse solo si su unidad es kg o l; en otra unidad, el campo MUST quedar vacío y marcado. Una
-  fecha relativa MUST calcularse con la fecha del día enviada; una fecha futura o no reconocida MUST quedar vacía y marcada. *Fuente:
+  fecha relativa MUST calcularse con la fecha del día enviada; una fecha futura o no reconocida MUST quedar vacía y marcada con
+  el fragmento de la frase que la dice, también si la frase dice además otra fecha válida (corrección de T-303 y T-309,
+  2026-12-30). *Fuente:
   RD 1311/2012, anexo III, parte I, sección B (a, i); REQ-04 de la 001.*
 - **REQ-66**: Cada borrador preparado MUST contar para el límite diario de 20 usos de la IA por cuenta de REQ-36 de la 002, con el
   mismo mensaje al llegar al límite. Un intento rechazado por falta de conexión, por el límite o porque el modelo se está cargando

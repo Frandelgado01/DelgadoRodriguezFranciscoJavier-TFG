@@ -70,7 +70,7 @@ components:
         tipo: { type: string, enum: [fecha, parcela, plaga, producto, superficie, equipo] }
         fragmento: { type: string, description: Texto literal de la frase del que sale la mención (R62) }
         texto: { type: string, description: Parcela, plaga, producto o equipo tal como se dice }
-        fecha: { type: string, format: date, description: Solo en el tipo fecha; nunca posterior a hoy }
+        fecha: { type: string, format: date, description: 'Solo en el tipo fecha; nunca posterior a hoy. Una mención de fecha sin ella es una fecha futura o no reconocida (REQ-65)' }
         cantidad: { type: number, exclusiveMinimum: 0, description: Cantidad de producto o superficie }
         unidad: { type: string, enum: [kg, l, ha, otra] }
     LimiteAlcanzado:

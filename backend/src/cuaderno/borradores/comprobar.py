@@ -9,7 +9,8 @@ frase (SC-602):
 - su `texto` está en su fragmento, y su `cantidad` figura en él en cifra o en letra («2» y «dos»
   valen para 2; «20», no): precisión 2. Cada número da un solo valor, no sus partes: «dos litros y
   medio» vale 2,5, y no 2 ni 0,5; un número en letra que no se sabe leer entero no da ninguno;
-- su `fecha` es una fecha ISO que no es posterior a la del día (REQ-65).
+- su `fecha` es una fecha ISO que no es posterior a la del día (REQ-65). Si no lo es, o falta, se
+  quita y la mención queda con su fragmento y sin fecha (corrección de T-303, 2026-12-30).
 
 Una cantidad que no se apoya en el fragmento se quita, con su unidad, pero la mención sigue si le
 queda su valor (el producto sin cantidad). Una unidad que no es la del tipo (kg o l en el producto,
@@ -233,7 +234,8 @@ def _una(datos: object, frase: str, hoy: date) -> tuple[Mencion | None, Regla | 
     if tipo == "fecha":
         fecha = _fecha(datos.get("fecha"), hoy)
         if fecha is None:
-            return None, "fecha"
+            # Se quita la fecha y queda el fragmento, para que la PWA la deje vacía y marcada.
+            return Mencion("fecha", fragmento), "fecha"
         return Mencion("fecha", fragmento, fecha=fecha), None
     texto = None
     if tipo in CON_TEXTO:

@@ -11,7 +11,7 @@ en la petición o en la pantalla y no se guardan (REQ-61, REQ-64). El único dat
 | Entidad | Dónde vive | Campos | Reglas |
 | --- | --- | --- | --- |
 | Frase | Petición a la API | `frase` (1 a 500 caracteres) | No se guarda ni va a los registros (R66) |
-| Mención | Respuesta de la API | `tipo`, `fragmento`, `texto`, `fecha`, `cantidad`, `unidad` (contrato) | El fragmento está en la frase; el texto y la cantidad, en el fragmento; la fecha no es futura (R62) |
+| Mención | Respuesta de la API | `tipo`, `fragmento`, `texto`, `fecha`, `cantidad`, `unidad` (contrato) | El fragmento está en la frase; el texto y la cantidad, en el fragmento; la fecha no es futura: si lo es o no se reconoce, la mención de fecha llega sin `fecha` (R62) |
 | Borrador | Memoria de la PWA, como `mensaje.ts`; no en el historial del navegador (R64) | Los campos del formulario de la 001, cada uno con su marca: `de-la-frase`, `sin-emparejar` (con el texto entendido) o ninguna | Se convierte en tratamiento solo al pulsar «Guardar» (R64) |
 | Frase de referencia | `evaluacion/frases.yaml` (versionado) | `frase`, fecha del día, `cuaderno` de prueba, `esperado` (campo → valor o vacío), `revisada` | La revisa el alumno antes de medir; las 5 frases de ajuste van aparte y no cuentan (R68) |
 

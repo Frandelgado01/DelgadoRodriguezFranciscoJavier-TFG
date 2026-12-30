@@ -88,12 +88,20 @@ function productoDe(c: Catalogos, texto: string): string {
   return unico(productos, (p) => enPalabrasCompletas(texto, p.nombreComercial))?.id ?? "";
 }
 
+/**
+ * La fecha de la mención. Sin mención, vacía (precisión 3). Con varias fechas, o con una mención sin `fecha` (futura o
+ * no reconocida, R62), vacía y marcada con los fragmentos (REQ-65; corrección de T-309).
+ */
 function fecha(menciones: Mencion[], marcas: Marcas): string {
-  const fechas = menciones.filter((m) => m.tipo === "fecha" && m.fecha);
+  const fechas = menciones.filter((m) => m.tipo === "fecha");
   const valores = distintos(fechas.map((m) => m.fecha ?? ""));
-  if (valores.length === 1) marcas.fecha = DE_LA_FRASE;
-  if (valores.length > 1) marcas.fecha = sinEmparejar(fechas.map((m) => m.fragmento).join(", "));
-  return valores.length === 1 ? (valores[0] ?? "") : "";
+  const [valor] = valores;
+  if (valores.length === 1 && valor) {
+    marcas.fecha = DE_LA_FRASE;
+    return valor;
+  }
+  if (fechas.length > 0) marcas.fecha = sinEmparejar(fechas.map((m) => m.fragmento).join(", "));
+  return "";
 }
 
 function parcelas(menciones: Mencion[], c: Catalogos, marcas: Marcas): LineaParcela[] {
