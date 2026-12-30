@@ -55,6 +55,12 @@ Decis» no está en «2,5 litros de Decis». Cada número del fragmento da un so
 medio», «2 y medio»: 2,5, y no 2 ni 0,5). Un número en letra que no se sabe leer entero («dos mil», «dos y tres») no da ningún valor,
 y la cantidad queda vacía, nunca aproximada. El fallo se encontró al revisar el código con Claude en la app de escritorio.
 
+**Segunda corrección de T-303 (2026-12-30)**: en una cifra, un punto seguido de exactamente tres cifras separa los miles («1.000» y
+«12.500» valen 1000 y 12 500, no 1 ni 12,5), y la coma es la decimal («1.000,5»); un punto con otro número de cifras detrás es la
+decimal («1.5» vale 1,5). «litro y medio» y «kilo y medio», sin número delante, valen 1,5. Una cantidad con «cuarto» o «cuartos» no se
+lee: «tres cuartos de litro», «un cuarto de litro» o «dos litros y cuarto» no dan ningún valor y la cantidad queda vacía. La propuso
+Claude en la app de escritorio al revisar H16 y la aprobó el alumno.
+
 **Corrección de T-303 y T-309 (2026-12-30), fecha futura o no reconocida (REQ-65)**: la API no descarta la mención de tipo fecha
 cuya fecha es futura, mal formada o falta: si su fragmento está en la frase, la conserva con el fragmento y sin el campo `fecha`, y
 cuenta el valor descartado en la regla `fecha`. Así la PWA puede dejar la fecha vacía y marcada con ese fragmento (R63). Si el

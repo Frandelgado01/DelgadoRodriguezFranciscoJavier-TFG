@@ -61,6 +61,12 @@ _NO_LEIDAS = re.compile(r"cero|mil|millon(es)?|billon(es)?|veinti\w+|dieci\w+|\w
 _MEDIO = Decimal("0.5")
 _PIEZA = re.compile(r"\d+(?:[.,]\d+)*|[^\W\d_]+")
 _CIFRA = re.compile(r"\d+(?:[.,]\d+)?")
+# Un punto seguido de exactamente tres cifras separa los miles; la coma es la decimal (R62).
+_MILES = re.compile(r"\d+(?:\.\d{3})+(?:,\d+)?")
+# «litro y medio» y «kilo y medio», sin número delante, valen 1,5 (R62).
+_UNO_Y_MEDIO = frozenset({"litro", "kilo"})
+# Una cantidad con «cuarto» o «cuartos» no se lee (R62).
+_CUARTOS = frozenset({"cuarto", "cuartos"})
 
 
 @dataclass(frozen=True)
@@ -142,20 +148,30 @@ def _sigue_el_numero(piezas: list[str], i: int) -> bool:
     return _es_palabra_de_numero(pieza) or (pieza == "y" and _es_palabra_de_numero(siguiente))
 
 
+def _cifra(pieza: str) -> Decimal | None:
+    """«1.000» y «1.000,5»: miles; «1.5» y «2,5»: decimales; otra cosa no se lee."""
+    if _MILES.fullmatch(pieza):
+        return Decimal(pieza.replace(".", "").replace(",", "."))
+    if _CIFRA.fullmatch(pieza):
+        return Decimal(pieza.replace(",", "."))
+    return None
+
+
 def numeros(fragmento: str) -> set[Decimal]:
-    """Números del fragmento, cada uno con un solo valor: en cifra («2», «2,5»), en letra («dos»,
-    «treinta y cinco», «medio») o con «y medio» («dos litros y medio», «2 y medio»: 2,5). Un número
-    no da el valor de sus partes, y el que no se sabe leer entero no da ninguno (R62)."""
+    """Números del fragmento, cada uno con un solo valor: en cifra («2», «2,5», «1.000»), en letra
+    («dos», «treinta y cinco», «medio») o con «y medio» («dos litros y medio», «2 y medio» y «litro
+    y medio»: 2,5 y 1,5). Un número no da el valor de sus partes, el que no se sabe leer entero no
+    da ninguno, y con «cuarto» o «cuartos» el fragmento no da ninguno (R62)."""
     piezas = _PIEZA.findall(normalizar(fragmento))
+    if _CUARTOS.intersection(piezas):
+        return set()
     valores: set[Decimal] = set()
     i = 0
     while i < len(piezas):
         pieza = piezas[i]
         valor: Decimal | None = None
         if pieza[0].isdigit():
-            fin = i + 1
-            if _CIFRA.fullmatch(pieza):
-                valor = Decimal(pieza.replace(",", "."))
+            fin, valor = i + 1, _cifra(pieza)
         elif pieza in ("medio", "media"):
             fin, valor = i + 1, _MEDIO
         elif _es_palabra_de_numero(pieza):
@@ -164,6 +180,10 @@ def numeros(fragmento: str) -> set[Decimal]:
                 fin += 1
             entero = _en_letra(piezas[i:fin])
             valor = None if entero is None else Decimal(entero)
+        elif pieza in _UNO_Y_MEDIO and piezas[i + 1 : i + 3] == ["y", "medio"]:
+            valores.add(Decimal("1.5"))
+            i += 3
+            continue
         else:
             i += 1
             continue

@@ -136,7 +136,10 @@ formulario normal sigue disponible.
   (precisión 2, 2026-12-22). El fragmento MUST NOT empezar ni acabar a mitad de una palabra o de un número («5 litros» no está
   en «2,5 litros»), y cada número de la frase MUST dar un solo valor, no sus partes: «dos litros y medio» o «2 y medio» valen
   2,5, y no 2 ni 0,5; «treinta y cinco», 35, y no 30 ni 5. Si un número en letra no se sabe leer entero, la cantidad MUST
-  quedar vacía, nunca aproximada (corrección de T-303, 2026-12-30). *Apoyo: constitución, principio IV (nunca se inventan
+  quedar vacía, nunca aproximada (corrección de T-303, 2026-12-30). Un punto seguido de exactamente tres cifras MUST leerse
+  como separador de miles («1.000» vale 1000 y no 1; «1.5» sigue valiendo 1,5); «litro y medio» y «kilo y medio», sin «un»
+  delante, MUST valer 1,5; y una cantidad con «cuarto» o «cuartos» MUST NOT leerse y queda vacía (segunda corrección de T-303,
+  2026-12-30). *Apoyo: constitución, principio IV (nunca se inventan
   datos).*
 - **REQ-63**: El sistema MUST emparejar cada mención con el cuaderno del agricultor mediante reglas deterministas: parcela por
   número de orden o nombre; producto por nombre comercial o número de registro entre los dados de alta; equipo por nombre; plaga

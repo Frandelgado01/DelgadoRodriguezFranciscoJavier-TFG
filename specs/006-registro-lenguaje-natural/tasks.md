@@ -62,6 +62,7 @@ Salen de contrastar el plan con la 008 ya implementada. El alumno las aprobó ju
 - [X] T-303 [US1] Implementar `borradores/comprobar.py`, función pura sin red. Pasan las pruebas de T-302. (REQ-62, REQ-65; R62)
   Corregida el 2026-12-30: fragmento sin cortar palabras ni números y un solo valor por número («dos litros y medio» → 2,5).
   Corregida otra vez el 2026-12-30, tras H16: la mención de fecha futura o no reconocida se conserva sin `fecha` (REQ-65).
+  Segunda corrección de los números, tras H16: «1.000» vale 1000, «litro y medio» vale 1,5 y «cuarto» no se lee (REQ-62).
 - [X] T-304 [P] [US1] Escribir las pruebas (deben fallar) de `backend/tests/unit/test_extraer.py` con un cliente falso: la petición lleva solo la
   instrucción, la fecha del día y la frase; la frase va delimitada y no puede cerrar el delimitador; modelo, esfuerzo, `max_tokens` y esquema de
   R60 y R61; un error de la API, un final distinto de `end_turn` o una salida que no cumple el esquema dan `NoDisponible`. (REQ-61, REQ-62,

@@ -380,3 +380,49 @@ def test_req62_el_fragmento_vale_si_aparece_entero_en_otro_sitio_de_la_frase() -
         {"tipo": "parcela", "fragmento": "parcela 3", "texto": "3"},
     )
     assert m.texto == "3"
+
+
+# Segunda corrección de T-303 (2026-12-30, tras H16): miles, «litro y medio» y «cuarto» (REQ-62).
+
+
+@pytest.mark.parametrize(
+    ("fragmento", "cantidad"),
+    [
+        ("1.000 litros de Decis", 1000),
+        ("12.500 litros de Decis", 12500),
+        ("1.000.000 litros de Decis", 1000000),
+        ("1.000,5 litros de Decis", 1000.5),
+        ("1.5 litros de Decis", 1.5),
+        ("1.50 litros de Decis", 1.5),
+        ("litro y medio de Decis", 1.5),
+        ("kilo y medio de Decis", 1.5),
+    ],
+)
+def test_req62_miles_y_litro_y_medio_se_leen(fragmento: str, cantidad: float) -> None:
+    """REQ-62 (R62): un punto con tres cifras detrás separa los miles; «litro y medio» vale 1,5."""
+    [m] = _producto(fragmento, cantidad)
+    assert m.cantidad == Decimal(str(cantidad))
+
+
+@pytest.mark.parametrize(
+    ("fragmento", "cantidad"),
+    [
+        ("1.000 litros de Decis", 1),
+        ("12.500 litros de Decis", 12.5),
+        ("1.000,5 litros de Decis", 1),
+        ("litro y medio de Decis", 0.5),
+        ("kilo y medio de Decis", 1),
+        ("tres cuartos de litro de Decis", 3),
+        ("tres cuartos de litro de Decis", 0.75),
+        ("un cuarto de litro de Decis", 1),
+        ("un cuarto de litro de Decis", 0.25),
+        ("dos litros y cuarto de Decis", 2),
+        ("dos litros y cuarto de Decis", 2.25),
+    ],
+)
+def test_req62_ni_las_partes_ni_las_cantidades_con_cuarto_valen(
+    fragmento: str, cantidad: float
+) -> None:
+    """REQ-62 (R62): «1.000» no vale 1, y una cantidad con «cuarto» no se lee: queda vacía."""
+    [m] = _producto(fragmento, cantidad)
+    assert (m.cantidad, m.unidad) == (None, None)
