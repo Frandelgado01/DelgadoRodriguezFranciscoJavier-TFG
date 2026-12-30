@@ -14,11 +14,15 @@ interface Props {
   grupos?: { titulo: string; opciones: Opcion[] }[];
   alCambiar: (valor: string) => void;
   error?: string | undefined;
+  /** Marca del borrador de una frase: «De la frase» o «Has escrito: …» (006; R64). */
+  marca?: string | undefined;
 }
 
-export function Seleccion({ etiqueta, valor, opciones, grupos = [], alCambiar, error }: Props) {
+export function Seleccion({ etiqueta, valor, opciones, grupos = [], alCambiar, error, marca }: Props) {
   const id = useId();
   const idError = `${id}-error`;
+  const idMarca = `${id}-marca`;
+  const descripcion = [error ? idError : null, marca ? idMarca : null].filter(Boolean).join(" ");
   return (
     <div className="campo">
       <label htmlFor={id}>{etiqueta}</label>
@@ -26,7 +30,7 @@ export function Seleccion({ etiqueta, valor, opciones, grupos = [], alCambiar, e
         id={id}
         value={valor}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? idError : undefined}
+        aria-describedby={descripcion || undefined}
         onChange={(evento) => alCambiar(evento.target.value)}
       >
         {opciones.map((opcion) => (
@@ -46,6 +50,11 @@ export function Seleccion({ etiqueta, valor, opciones, grupos = [], alCambiar, e
             </optgroup>
           ))}
       </select>
+      {marca && (
+        <p id={idMarca} className="marca">
+          {marca}
+        </p>
+      )}
       {error && (
         <p id={idError} role="alert">
           {error}

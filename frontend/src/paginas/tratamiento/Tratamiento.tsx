@@ -6,10 +6,15 @@
 // Con conexión, al guardar se comprueba el borrador con las reglas de los avisos y, si tiene alguno, se muestran
 // antes con «Corregir» y «Guardar igualmente»; sin conexión, o si la comprobación falla, se guarda igual y los
 // avisos llegan al enviarlo (T-220 de la 008; REQ-80 y REQ-87).
-import { useCallback, useId, useRef, useState } from "react";
+// Desde «Registrar con una frase», se abre con el borrador en memoria: sus valores y, junto a cada campo, la marca «De
+// la frase» o «Has escrito: …», que desaparece al cambiarlo; guardar sigue el mismo camino (T-312 de la 006; REQ-64;
+// R64).
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { llamar, type Esquemas } from "../../api/cliente";
 import { AreaTexto } from "../../componentes/AreaTexto";
 import { AvisoNormativo } from "../../componentes/AvisoNormativo";
+import type { Marcas } from "../../borrador/emparejar";
+import { olvidarBorrador, verBorrador } from "../../borrador/pendiente";
 import { Campo } from "../../componentes/Campo";
 import { Enlace } from "../../componentes/Enlace";
 import { Seleccion } from "../../componentes/Seleccion";
@@ -92,6 +97,26 @@ function tieneCampo(campo: string, valores: Valores): boolean {
   return linea !== null && Number(linea[2]) < valores[linea[1] as "parcelas" | "productos"].length;
 }
 
+/** Qué hacer con un campo que la frase menciona pero no se ha podido emparejar (REQ-63, REQ-65). */
+const QUE_HACER: Record<string, string> = {
+  fecha: "escribe la fecha",
+  parcelaId: "elígela de tu lista",
+  superficieTratada: "escribe la superficie en ha",
+  productoId: "elígelo de tu lista o dalo de alta",
+  cantidad: "escribe la cantidad en kg o L",
+  codigoPlaga: "elige la plaga del listado si está",
+  equipoId: "elígelo de tu lista",
+};
+
+/** Texto de la marca de un campo del borrador: «De la frase» o «Has escrito: …» (R64). */
+function textoMarca(marcas: Marcas, campo: string): string | undefined {
+  const marca = marcas[campo];
+  if (marca === undefined) return undefined;
+  if (marca.tipo === "de-la-frase") return "De la frase";
+  const ultimo = campo.split(".").at(-1) ?? campo;
+  return `Has escrito: «${marca.entendido}»; ${QUE_HACER[ultimo] ?? "revísalo"}.`;
+}
+
 function porCampo(errores: { campo: string; mensaje: string }[]): Errores {
   return Object.fromEntries(errores.map(({ campo, mensaje }) => [campo, mensaje]));
 }
@@ -117,9 +142,19 @@ export function Tratamiento({ id }: { id?: string | undefined }) {
 }
 
 function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada: OperacionCola | null }) {
+  // El borrador de una frase se usa una sola vez y solo al registrar uno nuevo (R64).
+  const [borrador] = useState(() => (rechazada === null ? verBorrador() : null));
+  useEffect(() => {
+    if (rechazada === null) olvidarBorrador();
+  }, [rechazada]);
   const [valores, setValores] = useState<Valores>(() =>
-    rechazada === null ? valoresVacios() : aValores(rechazada.cuerpo as TratamientoNuevo),
+    rechazada === null ? (borrador?.valores ?? valoresVacios()) : aValores(rechazada.cuerpo as TratamientoNuevo),
   );
+  const [marcas, setMarcas] = useState<Marcas>(() => borrador?.marcas ?? {});
+  const marca = (campo: string) => textoMarca(marcas, campo);
+  /** Al cambiar un campo, su marca desaparece. */
+  const quitarMarcas = (campos: string[]) =>
+    setMarcas((actuales) => Object.fromEntries(Object.entries(actuales).filter(([campo]) => !campos.includes(campo))));
   const [errores, setErrores] = useState<Errores>(() => porCampo(rechazada?.errores ?? []));
   const [aviso, setAviso] = useState("");
   // Tratamiento comprobado con avisos, a la espera de «Corregir» o «Guardar igualmente» (REQ-80).
@@ -129,9 +164,19 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
   const [altaEn, setAltaEn] = useState<string | null>(null);
   const guardando = useRef(false);
 
-  const cambiar = (cambios: Partial<Valores>) => setValores((actuales) => ({ ...actuales, ...cambios }));
+  const cambiar = (cambios: Partial<Valores>) => {
+    quitarMarcas(Object.keys(cambios));
+    setValores((actuales) => ({ ...actuales, ...cambios }));
+  };
+
+  /** Quita las marcas de los campos cambiados de una línea, que llevan su posición. */
+  function quitarMarcasDeLinea(lista: "parcelas" | "productos", clave: string, campos: string[]) {
+    const i = valores[lista].findIndex((linea) => linea.clave === clave);
+    quitarMarcas(campos.map((campo) => `${lista}.${i}.${campo}`));
+  }
 
   function cambiarParcela(clave: string, cambios: Partial<LineaParcela>) {
+    quitarMarcasDeLinea("parcelas", clave, Object.keys(cambios));
     setValores((actuales) => ({
       ...actuales,
       parcelas: actuales.parcelas.map((linea) => (linea.clave === clave ? { ...linea, ...cambios } : linea)),
@@ -139,6 +184,7 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
   }
 
   function cambiarProducto(clave: string, cambios: Partial<LineaProducto>) {
+    quitarMarcasDeLinea("productos", clave, Object.keys(cambios));
     setValores((actuales) => ({
       ...actuales,
       productos: actuales.productos.map((linea) => (linea.clave === clave ? { ...linea, ...cambios } : linea)),
@@ -147,10 +193,10 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
 
   function quitar(lista: "parcelas" | "productos", clave: string) {
     setValores((actuales) => ({ ...actuales, [lista]: actuales[lista].filter((linea) => linea.clave !== clave) }));
-    // Los errores llevan la posición de la línea: al quitar una dejan de corresponder.
-    setErrores((actuales) =>
-      Object.fromEntries(Object.entries(actuales).filter(([campo]) => !campo.startsWith(`${lista}.`))),
-    );
+    // Los errores y las marcas llevan la posición de la línea: al quitar una dejan de corresponder.
+    const deOtraLista = ([campo]: [string, unknown]) => !campo.startsWith(`${lista}.`);
+    setErrores((actuales) => Object.fromEntries(Object.entries(actuales).filter(deOtraLista)));
+    setMarcas((actuales) => Object.fromEntries(Object.entries(actuales).filter(deOtraLista)));
   }
 
   /**
@@ -164,6 +210,7 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
   /** Con el problema vacío, lo rellena con el nombre de la plaga elegida (historia 4, escenario 2). */
   function elegirPlaga(codigoPlaga: string) {
     const plaga = catalogos.plagasListado.find((p) => p.codigo === codigoPlaga);
+    quitarMarcas(["codigoPlaga"]);
     setValores((actuales) => ({
       ...actuales,
       codigoPlaga,
@@ -256,6 +303,13 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
 
   return (
     <form onSubmit={(evento) => void guardar(evento)} noValidate>
+      {borrador !== null && (
+        <p role="status">
+          Borrador preparado a partir de tu frase. Revísalo antes de guardar: lo marcado «De la frase» sale de lo que
+          escribiste, y lo marcado «Has escrito» tienes que elegirlo o escribirlo tú. Nada se guarda hasta que pulses
+          «Guardar el tratamiento».
+        </p>
+      )}
       {faltanDatos && (
         <p>
           Antes de registrar un tratamiento tienes que dar de alta al menos una parcela, un aplicador y un equipo:{" "}
@@ -280,6 +334,7 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
         valor={valores.fecha}
         alCambiar={(fecha) => cambiar({ fecha })}
         error={errores["fecha"]}
+        marca={marca("fecha")}
         ayuda="Si duró varios días, registra un tratamiento por día."
       />
       {valores.parcelas.map((linea, i) => {
@@ -297,6 +352,7 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
               ]}
               alCambiar={(parcelaId) => elegirParcela(linea.clave, parcelaId)}
               error={error("parcelaId")}
+              marca={marca(`parcelas.${i}.parcelaId`)}
             />
             <Campo
               etiqueta="Superficie tratada (ha)"
@@ -305,6 +361,7 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
               valor={linea.superficieTratada}
               alCambiar={(superficieTratada) => cambiarParcela(linea.clave, { superficieTratada })}
               error={error("superficieTratada")}
+              marca={marca(`parcelas.${i}.superficieTratada`)}
               {...(parcela ? { ayuda: `La parcela tiene ${enEspanol(parcela.superficie)} ha.` } : {})}
             />
             <Campo
@@ -362,6 +419,7 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
         }
         alCambiar={elegirPlaga}
         error={errores["codigoPlaga"]}
+        marca={marca("codigoPlaga")}
       />
       <Campo
         etiqueta="Plaga o problema a controlar"
@@ -369,6 +427,7 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
         valor={valores.problema}
         alCambiar={(problema) => cambiar({ problema })}
         error={errores["problema"]}
+        marca={marca("problema")}
       />
       <Seleccion
         etiqueta="Aplicador"
@@ -404,6 +463,7 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
               ]}
               alCambiar={(productoId) => cambiarProducto(linea.clave, { productoId })}
               error={error("productoId")}
+              marca={marca(`productos.${i}.productoId`)}
             />
             {altaEn === linea.clave ? (
               <ProductoNuevo
@@ -427,6 +487,7 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
               valor={linea.cantidad}
               alCambiar={(cantidad) => cambiarProducto(linea.clave, { cantidad })}
               error={error("cantidad")}
+              marca={marca(`productos.${i}.cantidad`)}
             />
             <Seleccion
               etiqueta="Unidad"
@@ -458,6 +519,7 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
         ]}
         alCambiar={(equipoId) => cambiar({ equipoId })}
         error={errores["equipoId"]}
+        marca={marca("equipoId")}
       />
       <Seleccion
         etiqueta="Eficacia (opcional)"

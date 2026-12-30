@@ -113,7 +113,7 @@ números: miles, «litro y medio» y «cuarto»).
   mencionados quedan como en el formulario normal, salvo la fecha; nada en Dexie hasta «Guardar»; al guardar, las validaciones de la 001 y los
   avisos de la 008; sin conexión no llama a la API; con 429 y 503, mensaje llano, la frase sigue escrita y se puede abrir el formulario vacío; con
   la lista vacía, dice que no ha entendido un tratamiento. (REQ-60, REQ-64, REQ-67; R64)
-- [ ] T-312 [US1] [US2] Implementar `paginas/tratamiento/RegistroFrase.tsx`, su ruta y los valores iniciales con marcas en `Tratamiento.tsx`. El
+- [X] T-312 [US1] [US2] Implementar `paginas/tratamiento/RegistroFrase.tsx`, su ruta y los valores iniciales con marcas en `Tratamiento.tsx`. El
   borrador se pasa en memoria. Pasan las pruebas de T-311. (REQ-60, REQ-64, REQ-67; R64, R69)
 - [ ] T-313 [US1] Escribir primero las pruebas y después `backend/scripts/evaluar_frases.py`: exporta las frases a JSON para la PWA (una prueba
   comprueba que coincide con el YAML), y con `--real` graba respuestas, tokens, gasto y tiempos, con límite de llamadas y de gasto; se niega si

@@ -11,7 +11,8 @@ export type Pagina =
   | "explotacion"
   | "historial"
   | "productos-autorizados"
-  | "consultas";
+  | "consultas"
+  | "registro-frase";
 
 export interface Ruta {
   pagina: Pagina;
@@ -27,6 +28,8 @@ export const RUTAS: Ruta[] = [
   { pagina: "recuperar", patron: /^\/recuperar\/?$/, publica: true },
   { pagina: "restablecer", patron: /^\/restablecer\/?$/, publica: true },
   { pagina: "tratamiento", patron: /^\/tratamiento\/nuevo\/?$/, publica: false },
+  // Registrar con una frase (T-312 de la 006; REQ-60).
+  { pagina: "registro-frase", patron: /^\/tratamiento\/frase\/?$/, publica: false },
   // Corregir un registro rechazado (T-41; R16).
   { pagina: "tratamiento", patron: /^\/tratamiento\/(?<id>[^/]+)\/corregir\/?$/, publica: false },
   { pagina: "explotacion", patron: /^\/explotacion\/?$/, publica: false },
