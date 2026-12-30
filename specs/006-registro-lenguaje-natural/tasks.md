@@ -81,7 +81,7 @@ Salen de contrastar el plan con la 008 ya implementada. El alumno las aprobó ju
   marcado con lo que se entendió, salvo la plaga, que conserva el texto; los elementos de baja no cuentan; cantidad solo en kg o l (`l` del
   contrato es `L` en el formulario); superficie solo en ha y con una parcela; varias fechas → vacía y marcada; varias parcelas y mezclas de
   productos; sin mención de fecha, vacía. (REQ-63, REQ-65; R63)
-- [ ] T-309 [US1] Implementar `frontend/src/borrador/emparejar.ts`, función pura que recibe las menciones y los catálogos de `leerCatalogos` y
+- [X] T-309 [US1] Implementar `frontend/src/borrador/emparejar.ts`, función pura que recibe las menciones y los catálogos de `leerCatalogos` y
   devuelve los valores y las marcas. Reutiliza `plagasOrdenadas` y la propuesta de cultivo del formulario. Pasan las pruebas de T-308. (REQ-63,
   REQ-65; R63)
 - [ ] T-310 [P] [US1] Proponer `evaluacion/frases.yaml`: 20 frases de referencia con su fecha del día, su cuaderno de prueba y el borrador esperado,

@@ -108,6 +108,20 @@ export function plagasOrdenadas(
   };
 }
 
+/**
+ * Lo que el formulario propone al elegir una parcela: su cultivo actual (REQ-05) y el último cultivo del listado usado
+ * en ella (REQ-91), que se pueden cambiar. Lo usan el formulario y el borrador de la 006 (T-309).
+ */
+export function propuestaDeParcela(c: Catalogos, parcelaId: string) {
+  const parcela = c.parcelas.find((p) => p.id === parcelaId);
+  return {
+    parcelaId,
+    cultivoEspecie: parcela?.cultivoEspecie ?? "",
+    cultivoVariedad: parcela?.cultivoVariedad ?? "",
+    codigoCultivo: c.ultimoCultivo[parcelaId] ?? "",
+  };
+}
+
 /** Operación de un tratamiento rechazado o que espera a un producto rechazado; null si ya no hay que corregirlo. */
 export async function leerRechazada(id: string): Promise<OperacionCola | null> {
   const operacion = await buscarCorregible(baseActual(), id);

@@ -30,6 +30,7 @@ import {
   momentoDelRegistro,
   parcelaVacia,
   plagasOrdenadas,
+  propuestaDeParcela,
   productoVacio,
   valoresVacios,
   type Catalogos,
@@ -157,13 +158,7 @@ function Formulario({ catalogos, rechazada }: { catalogos: Catalogos; rechazada:
    * que se pueden cambiar.
    */
   function elegirParcela(clave: string, parcelaId: string) {
-    const parcela = catalogos.parcelas.find((p) => p.id === parcelaId);
-    cambiarParcela(clave, {
-      parcelaId,
-      cultivoEspecie: parcela?.cultivoEspecie ?? "",
-      cultivoVariedad: parcela?.cultivoVariedad ?? "",
-      codigoCultivo: catalogos.ultimoCultivo[parcelaId] ?? "",
-    });
+    cambiarParcela(clave, propuestaDeParcela(catalogos, parcelaId));
   }
 
   /** Con el problema vacío, lo rellena con el nombre de la plaga elegida (historia 4, escenario 2). */
