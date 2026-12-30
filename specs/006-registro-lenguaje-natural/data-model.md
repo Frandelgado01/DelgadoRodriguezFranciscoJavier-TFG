@@ -21,7 +21,7 @@ en la petición o en la pantalla y no se guardan (REQ-61, REQ-64). El único dat
 | --- | --- | --- |
 | `fecha` | (a) fecha | Directa; sin mención, vacía (R64) |
 | `parcela` | (b) parcela; (e) cultivo propuesto por la 001 | Número de orden o nombre igual |
-| `plaga` | (c) plaga o problema | Nombre igual en el catálogo; si no, palabras completas entre las autorizadas para el producto y el cultivo (una sola); si no, texto marcado |
+| `plaga` | (c) plaga o problema | Nombre igual en el catálogo; si no, palabras completas entre las autorizadas para el producto y el cultivo (una sola, o la que contiene a todas las demás en la jerarquía del listado); si no, texto marcado |
 | `superficie` | (f) superficie tratada | Solo en `ha` y con una sola parcela |
 | `producto` | (g) producto e (i) cantidad | Registro igual o palabras completas de un solo nombre; cantidad solo en `kg` o `l` |
 | `equipo` | (h) equipo | Palabras completas de un solo nombre |

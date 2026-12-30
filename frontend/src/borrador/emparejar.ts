@@ -8,6 +8,8 @@
 // Reglas deterministas, sin búsquedas aproximadas: con cero o varios candidatos el campo queda vacío y marcado, salvo
 // la plaga, que conserva el texto. Nunca se propone el elemento más parecido ni se da de alta nada (REQ-63).
 import type { Esquemas } from "../api/cliente";
+import type { CodigoListado } from "../db/esquema";
+import { cubrePlaga } from "../dominio/codigos";
 import { conComa } from "../paginas/explotacion/formato";
 import {
   parcelaVacia,
@@ -154,8 +156,8 @@ function equipo(menciones: Mencion[], c: Catalogos, marcas: Marcas): string {
 
 /**
  * Plaga (precisión 1): nombre igual en el catálogo del listado; si no, palabras completas, con singular y plural,
- * solo entre las autorizadas para los productos y cultivos ya emparejados. Si no, queda el texto, sin plaga del
- * listado.
+ * solo entre las autorizadas para los productos y cultivos ya emparejados: una sola, o la que contiene a todas las
+ * demás (corrección de T-309). Si no, queda el texto, sin plaga del listado.
  */
 function plaga(
   menciones: Mencion[],
@@ -172,11 +174,19 @@ function plaga(
     const productoIds = v.productos.map((l) => l.productoId).filter(Boolean);
     const cultivos = v.parcelas.map((l) => l.codigoCultivo).filter(Boolean);
     const { autorizadas } = plagasOrdenadas(c, productoIds, cultivos);
-    elegida = unico(autorizadas, (p) => enPalabrasCompletas(dicho, p.nombre, true));
+    elegida = general(autorizadas.filter((p) => enPalabrasCompletas(dicho, p.nombre, true)));
   }
   if (!elegida) return sinPlaga(dichos, marcas);
   marcas.codigoPlaga = DE_LA_FRASE;
   return { codigoPlaga: elegida.codigo, problema: elegida.nombre };
+}
+
+/**
+ * La única plaga, o la que contiene a todas las demás en la jerarquía de códigos del listado (REQ-83): «Áfidos,
+ * pulgones» (6.2.2.3.3) entre ella y los «Pulgón …» que cuelgan de ella. Si ninguna las contiene, ninguna.
+ */
+function general(candidatas: CodigoListado[]): CodigoListado | undefined {
+  return unico(candidatas, (p) => candidatas.every((otra) => cubrePlaga(p.codigo, otra.codigo)));
 }
 
 /** Queda el texto escrito, sin plaga del listado, marcado para que el agricultor la elija (precisión 1). */

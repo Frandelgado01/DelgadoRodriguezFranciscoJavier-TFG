@@ -142,8 +142,10 @@ formulario normal sigue disponible.
   número de orden o nombre; producto por nombre comercial o número de registro entre los dados de alta; equipo por nombre; plaga
   con el catálogo del listado (REQ-91 de la 008) o como texto. Para la plaga, si no hay un nombre igual en el catálogo, MUST usarse
   la regla de palabras completas del producto, con singular y plural, solo entre las plagas autorizadas para el producto y el
-  cultivo ya emparejados: con una sola coincidencia se elige; con ninguna o varias, queda el texto escrito, sin plaga del listado,
-  marcado para que el agricultor la elija (precisión 1, 2026-12-22). Si no hay coincidencia o hay más de una, el campo MUST quedar
+  cultivo ya emparejados: con una sola coincidencia se elige; con varias, se elige la que contiene a todas las demás en la
+  jerarquía de códigos del listado (REQ-83), si la hay (corrección de T-309, 2026-12-30); con ninguna, o con varias sin ninguna
+  que contenga a las demás, queda el texto escrito, sin plaga del listado, marcado para que el agricultor la elija (precisión 1,
+  2026-12-22). Si no hay coincidencia o hay más de una, el campo MUST quedar
   vacío y marcado con lo que se entendió, salvo la plaga, que conserva el texto. El sistema MUST NOT proponer el elemento más parecido ni dar de alta nada. *Apoyo: constitución,
   principios IV y V.*
 - **REQ-64**: El borrador MUST ser el formulario de tratamiento de la 001 con los campos emparejados ya puestos y marcados como

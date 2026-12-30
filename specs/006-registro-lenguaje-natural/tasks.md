@@ -84,11 +84,13 @@ Salen de contrastar el plan con la 008 ya implementada. El alumno las aprobó ju
 - [X] T-309 [US1] Implementar `frontend/src/borrador/emparejar.ts`, función pura que recibe las menciones y los catálogos de `leerCatalogos` y
   devuelve los valores y las marcas. Reutiliza `plagasOrdenadas` y la propuesta de cultivo del formulario. Pasan las pruebas de T-308. (REQ-63,
   REQ-65; R63)
+  Corregida el 2026-12-30: entre varias plagas autorizadas que coinciden, la que contiene a todas las demás («pulgón» → 6.2.2.3.3).
 - [X] T-310 [P] [US1] Proponer `evaluacion/frases.yaml`: 20 frases de referencia con su fecha del día, su cuaderno de prueba y el borrador esperado,
   todas con `revisada: false`; y, aparte, 5 frases de ajuste que no se cuentan en los resultados. Casos: completa, sin coincidencia, ambigua, sin
   fecha, fecha relativa, varias fechas, unidad no válida, mezcla, varias parcelas, sin tratamiento e instrucciones. (REQ-69; R68)
 
-**Punto de control H16**: pruebas en verde y frases propuestas. El alumno empieza a revisarlas (T-315).
+**Punto de control H16**: pruebas en verde y frases propuestas. El alumno empieza a revisarlas (T-315). Aprobado por el alumno el 2026-12-30, con tres correcciones antes de H17 (plaga general, fecha futura marcada y
+números: miles, «litro y medio» y «cuarto»).
 
 ---
 

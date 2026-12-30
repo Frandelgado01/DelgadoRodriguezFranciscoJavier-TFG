@@ -70,9 +70,13 @@ cuaderno para la 006. Reglas, sin búsquedas aproximadas (Supuestos):
 - **Equipo**: la misma regla de palabras completas con el nombre del equipo.
 - **Plaga**: nombre igual en el catálogo de plagas del listado (REQ-91 de la 008). Si no hay ninguno igual (precisión 1, 2026-12-22),
   la regla de palabras completas del producto, con singular y plural, **solo entre las plagas autorizadas** para el producto y el
-  cultivo ya emparejados (las que pone primero `plagasOrdenadas`, con la jerarquía de REQ-83). Con una sola coincidencia se elige
-  («pulgón» → «Áfidos, pulgones, Aphididae» con DECIS EVO en cebada); con ninguna o varias, queda el texto escrito («otra», que la 001
-  permite), sin plaga del listado y marcado para que el agricultor la elija. No es una búsqueda aproximada. Motivo: los nombres del
+  cultivo ya emparejados (las que pone primero `plagasOrdenadas`, con la jerarquía de REQ-83). Con una sola coincidencia se elige.
+  **Corrección de T-309 (2026-12-30)**: con varias, se elige la que contiene a todas las demás en la jerarquía de códigos del listado
+  («pulgón» con DECIS EVO en cebada coincide con «Áfidos, pulgones, Aphididae», 6.2.2.3.3, y con los «Pulgón …» que cuelgan de ella:
+  se elige 6.2.2.3.3; «chinches» con KARATE ZEON en cebada da 6.2.2.1). Con ninguna, o con varias sin ninguna que contenga a las
+  demás («pulgón negro», «pulgón verde», «polilla»), queda el texto escrito («otra», que la 001 permite), sin plaga del listado y
+  marcado para que el agricultor la elija. La corrección la propuso Claude en la app de escritorio al revisar H16 y la aprobó el
+  alumno. No es una búsqueda aproximada. Motivo: los nombres del
   listado son largos («Mildiu de la vid, Plasmopara viticola»), y con el nombre igual «mildiu» o «pulgón» no coincidirían nunca.
 - **Fecha**: la de la mención; sin mención de fecha, vacía (precisión 3), y con varias fechas, vacía y marcada.
 - **Cantidad**: solo con unidad `kg` o `l` (REQ-65). **Superficie**: solo en `ha` y si hay una sola parcela emparejada.

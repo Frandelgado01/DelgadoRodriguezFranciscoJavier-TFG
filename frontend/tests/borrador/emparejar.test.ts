@@ -360,3 +360,70 @@ describe("REQ-17, REQ-63: los elementos de baja no cuentan", () => {
     expect(marcas.equipoId).toEqual(sinEmparejar("nebulizador"));
   });
 });
+
+describe("REQ-63: plaga general entre varias autorizadas (corrección de T-309, 2026-12-30)", () => {
+  // Códigos y nombres del listado del 18/12/2026, con los usos reales de DECIS EVO y KARATE ZEON.
+  const CEBADA_LISTADO = "0102020200000000";
+  const VINIFICACION = "0101020702000000";
+  const plagas = [
+    { codigo: "6.2.2.1", nombre: "Chinches, heterópteros" },
+    { codigo: "6.2.2.1.1.2", nombre: "Chinche del avellano, Gonocerus acuteangulatus" },
+    { codigo: "6.2.2.1.3.2", nombre: "Chinche verde, pudenta, Nezara viridula" },
+    { codigo: "6.2.2.3.3", nombre: "Áfidos, pulgones, Aphididae" },
+    { codigo: "6.2.2.3.3.4", nombre: "Pulgón negro de las habas, Aphis fabae" },
+    { codigo: "6.2.2.3.3.13", nombre: "Pulgón verde del ciruelo, Brachycaudus helichrysi" },
+    { codigo: "6.2.2.3.3.34", nombre: "Pulgón negro, Myzus cerasi" },
+    { codigo: "6.2.2.3.3.37", nombre: "Pulgón verde, Myzus persicae" },
+    { codigo: "6.2.4.22.10", nombre: "Polilla de la vid, Eupoecilia ambiguella" },
+    { codigo: "6.2.4.22.14", nombre: "Polilla del racimo, Lobesia botrana" },
+  ];
+  const uso = (numeroRegistro: string, codigoCultivo: string, codigoPlaga: string) => ({
+    numeroRegistro,
+    codigoCultivo,
+    codigoPlaga,
+  });
+  const real = () =>
+    catalogos({
+      parcelas: [parcela("p3", 3, "La Hoya", "Cebada"), parcela("p5", 5, "Viña del Cerro", "Vid")],
+      productos: [producto("decis", "DECIS EVO", "25838"), producto("karate", "KARATE ZEON", "22398")],
+      plagasListado: plagas,
+      usos: [
+        uso("25838", CEBADA_LISTADO, "6.2.2.1"),
+        uso("25838", CEBADA_LISTADO, "6.2.2.3.3"),
+        uso("22398", CEBADA_LISTADO, "6.2.2.1"),
+        uso("25838", VINIFICACION, "6.2.4.22.10"),
+        uso("25838", VINIFICACION, "6.2.4.22.14"),
+      ],
+      ultimoCultivo: { p3: CEBADA_LISTADO, p5: VINIFICACION },
+    });
+  const plagaDe = (parcelaTexto: string, productoTexto: string, plagaTexto: string) =>
+    emparejar(
+      [
+        m("parcela", parcelaTexto, { texto: parcelaTexto }),
+        m("producto", productoTexto, { texto: productoTexto }),
+        m("plaga", plagaTexto, { texto: plagaTexto }),
+      ],
+      real(),
+    );
+
+  it.each([
+    ["3", "Decis", "pulgón", "6.2.2.3.3", "Áfidos, pulgones, Aphididae"],
+    ["3", "Decis", "pulgones", "6.2.2.3.3", "Áfidos, pulgones, Aphididae"],
+    ["3", "Karate", "chinches", "6.2.2.1", "Chinches, heterópteros"],
+    ["3", "Decis", "chinche", "6.2.2.1", "Chinches, heterópteros"],
+  ])("en la %s con %s, «%s» → la que contiene a las demás (%s)", (p, producto, texto, codigo, nombre) => {
+    const { valores, marcas } = plagaDe(p, producto, texto);
+    expect([valores.codigoPlaga, valores.problema]).toEqual([codigo, nombre]);
+    expect(marcas.codigoPlaga).toEqual(DE_LA_FRASE);
+  });
+
+  it.each([
+    ["3", "Decis", "pulgón negro"],
+    ["3", "Decis", "pulgón verde"],
+    ["5", "Decis", "polilla"],
+  ])("en la %s con %s, «%s»: ninguna contiene a las demás y queda el texto marcado", (p, producto, texto) => {
+    const { valores, marcas } = plagaDe(p, producto, texto);
+    expect([valores.codigoPlaga, valores.problema]).toEqual(["", texto]);
+    expect(marcas.codigoPlaga).toEqual(sinEmparejar(texto));
+  });
+});
