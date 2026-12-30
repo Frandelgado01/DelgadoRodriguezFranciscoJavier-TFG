@@ -4,11 +4,12 @@
 % Se redacta a partir de docs/proceso/registro-iteraciones.md, no de memoria.
 % BORRADOR del agente (2026-11-24; ampliado el 2026-12-10), con datos hasta la
 % repetición de A12 de la 002 (commit 0ee92e2). H9 sin aprobar todavía.
+% Ampliado el 2026-12-30 con el cierre de la 008 (commit bc25e4e).
 % El alumno lo revisa y lo reescribe con su voz.
 
-Este capítulo aplica el ciclo del capítulo~\ref{cap:Metodologia} al Cuaderno de Campo. Los datos proceden del registro del proceso y del historial del repositorio. La situación descrita es la del 10 de diciembre de 2026.
+Este capítulo aplica el ciclo del capítulo~\ref{cap:Metodologia} al Cuaderno de Campo. Los datos proceden del registro del proceso y del historial del repositorio. La situación descrita es la del 22 de diciembre de 2026, con la funcionalidad 008 cerrada.
 
-El producto se construye en tres piezas. La funcionalidad 001 registra los tratamientos fitosanitarios; la 002 responde dudas sobre la normativa y consulta los productos autorizados; y la 008 une las dos, porque compara cada tratamiento registrado con la normativa y con los usos autorizados. \pendiente{completar con la implementación de la 008, la evaluación de la 002 y la 008 y, si se llega a hacer, la versión mínima de la 006}
+El producto se construye en tres piezas. La funcionalidad 001 registra los tratamientos fitosanitarios; la 002 responde dudas sobre la normativa y consulta los productos autorizados; y la 008 une las dos, porque compara cada tratamiento registrado con la normativa y con los usos autorizados. \pendiente{añadir la versión mínima de la 006 cuando se cierre}
 
 \section{Constitución y arquitectura}\label{sec:Constitucion}
 
@@ -232,11 +233,16 @@ La tabla~\ref{tab:Hitos} recoge los hitos trabajados. Cada tarea es un \emph{com
 		H8. Corpus y búsqueda (002) & 15 & 02/12 & 09/12 & 6 & 1\,900 & 1\,400 \\
 		H10. Productos (002) & 6 & 09/12 & 09/12 & 1 & 777 & 865 \\
 		H9. Respuestas (002) & 13 & 09--10/12 & 14/12 & 10 & 1\,176 & 1\,983 \\
+		H11. Evaluación (002) & 8 & 15--16/12 & 16/12 & 2 & 1\,010 & 1\,265 \\
+		H12. Catálogos (008) & 11 & 17/12 & 17/12 & 7 & 798 & 1\,093 \\
+		H13. Avisos (008) & 15 & 17--20/12 & 20/12 & 4 & 1\,942 & 2\,038 \\
+		H14. Asistente (008) & 5 & 20--21/12 & 21/12 & 2 & 808 & 915 \\
+		H15. Cierre (008) & 6 & 21--22/12 & 22/12 & 3 & 784 & 898 \\
 		\bottomrule
 	\end{tabularx}
 \end{table}
 
-Los intentos son las correcciones que el agente necesitó tras la primera ejecución fallida de cada tarea. Ninguna tarea alcanzó el límite de tres, que obliga a detenerse. El recuento de líneas empezó en el hito H2 y excluye los ficheros generados, los de bloqueo y los datos copiados de las fuentes oficiales. Los hitos H4 y H9 incluyen sus correcciones posteriores; las del H3 no se midieron. Desde que se mide, todo el código lo ha escrito el agente: el alumno no ha modificado ninguna línea a mano, y su intervención ha consistido en especificar, decidir, revisar y aprobar. \pendiente{añadir a la tabla el hito H11 de la 002 y los de la 008 al cerrar la implementación}
+Los intentos son las correcciones que el agente necesitó tras la primera ejecución fallida de cada tarea. Ninguna tarea alcanzó el límite de tres, que obliga a detenerse. El recuento de líneas empezó en el hito H2 y excluye los ficheros generados, los de bloqueo y los datos copiados de las fuentes oficiales. Los hitos H4 y H9 incluyen sus correcciones posteriores; las del H3 no se midieron. Desde que se mide, todo el código lo ha escrito el agente: el alumno no ha modificado ninguna línea a mano, y su intervención ha consistido en especificar, decidir, revisar y aprobar. Desde el hito H11 el recuento se ha hecho sobre el historial del repositorio, con las líneas añadidas en los \emph{commits} de cada hito.
 
 \subsubsection{El registro de tratamientos}
 
@@ -288,7 +294,42 @@ Tres preguntas del conjunto de ajuste dieron el resultado esperado y el límite 
 
 Antes de medir con el conjunto final se hicieron tres pasadas completas con el de ajuste, de 15 preguntas, con un gasto de 0,25 dólares. La segunda y la tercera probaban una instrucción nueva. Los resultados variaron mucho entre pasadas con el mismo sistema: la fidelidad pasó del 78 al 91\,\% y las citas correctas, de 8 a 7 de 12. Por eso la regla para quedarse con la instrucción nueva se fijó antes de la tercera pasada. No la cumplió, y se volvió a la instrucción anterior. La variación entre pasadas es una limitación de medir con una sola ejecución, y se declara en las conclusiones.
 
-\pendiente{implementación de la funcionalidad 008 (hitos H12 a H14)}
+\subsubsection{Los avisos del cuaderno}\label{subsubsec:Avisos008}
+
+La funcionalidad 008 une el registro con la normativa. Al guardar un tratamiento, el servidor lo compara con dos fuentes: el listado oficial de productos autorizados y el Real Decreto 1311/2012 \citep{rd1311-2012}. Si encuentra una diferencia, muestra un aviso con su fuente, y el agricultor puede corregir los datos o guardar igualmente. Un aviso es informativo y nunca bloquea el registro. La tabla~\ref{tab:TiposAviso} recoge qué se comprueba.
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\caption{Comprobaciones de la funcionalidad 008. Elaboración propia a partir de su especificación.}
+	\label{tab:TiposAviso}
+	\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.25\linewidth}@{}}
+		\toprule
+		\textbf{Comprobación} & \textbf{Cuándo avisa} & \textbf{Con qué compara} \\
+		\midrule
+		Eficacia & No se ha anotado, o ha pasado el plazo de un mes & RD 1311/2012 \\
+		Producto & No figura en el listado, está cancelado o ha pasado su fecha de caducidad & Listado oficial \\
+		Cultivo y plaga & El producto no está autorizado para ese cultivo o esa plaga & Listado oficial \\
+		Dosis & Supera la máxima, cuando las unidades permiten compararlas & Listado oficial \\
+		Intervalo & Hay otra aplicación del mismo producto en la parcela con menos días de los indicados & Listado oficial y tratamientos anteriores \\
+		Datos del listado & Falta un dato y no se ha podido comprobar algo & Listado oficial \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\textbf{Reglas y no IA.} Los avisos los calculan reglas deterministas. La primera especificación incluía además una revisión con IA de las condiciones de uso escritas en texto libre. El tutor pidió acotar la funcionalidad a comprobaciones deterministas y dejar a la IA solo la explicación, y la especificación se cambió antes de programar. Con las mismas entradas, una regla da siempre el mismo resultado, por lo que se puede probar de forma exhaustiva y sin coste.
+
+\textbf{Datos comparables.} Comparar exigió cambiar el registro. El cultivo y la plaga, que en la 001 eran texto libre, se eligen ahora de los catálogos del listado, también sin conexión. Sus códigos son jerárquicos: un producto autorizado contra <<Bacteriosis>> lo está también contra una bacteriosis concreta, pero no al revés.
+
+\textbf{El asistente desde un aviso.} El agricultor puede preguntar por qué ha salido un aviso. La pregunta lleva solo el producto, el cultivo, la plaga, la fecha, la dosis y el aviso, sin datos que identifiquen a la persona ni a la explotación. La IA responde a partir de las fuentes de ese aviso y con las mismas comprobaciones de citas de la 002. No puede crear, quitar ni cambiar un aviso.
+
+La prueba a mano del alumno encontró cuatro problemas de presentación que las pruebas automáticas no detectaban. Dos de ellos ilustran bien el tipo de fallo: el aviso decía <<esta parcela>> sin indicar cuál, y aconsejaba corregir un tratamiento ya guardado, algo que la aplicación no permite. Los cuatro se corrigieron antes de aprobar el hito H13.
+
+\subsubsection{Ajuste de las explicaciones}\label{subsubsec:AjusteExplicaciones}
+
+La primera vez que el alumno preguntó desde un aviso, el sistema respondió que no lo había encontrado. Tres llamadas de diagnóstico no reprodujeron el fallo y su causa quedó sin determinar. Se decidió entonces medir con 20 preguntas reales y con un criterio fijado de antemano: al menos 18 debían explicar el aviso con una cita que lo apoyara.
+
+En la primera ronda lo hicieron 6 de 20. De las 11 preguntas sin respuesta, 8 se descartaron por el mismo motivo: el modelo escribía el número de una norma, como <<1049/2022>>, sin cita, y la regla de las cantidades (apartado~\ref{subsubsec:ReglaCifras}) lo trataba como una cifra sin respaldo. Tras corregirlo, y tras enviar al modelo solo las fuentes del aviso, la segunda ronda llegó a 16 de 20. El criterio tampoco se cumplió. El alumno había decidido que esa sería la última ronda, para no acomodar el sistema a las preguntas de la prueba, y aceptó el resultado como limitación. En los cuatro casos restantes el asistente reconoce lo que no puede confirmar, y el aviso y su fuente se siguen viendo.
 
 \section{Fase de despliegue y testing}\label{sec:Testing}
 
@@ -329,12 +370,12 @@ La tabla~\ref{tab:EvolucionPruebas} muestra cómo ha crecido el número de prueb
 	\small
 	\caption{Pruebas automáticas al final de cada hito, con sus correcciones. Elaboración propia a partir del registro del proceso.}
 	\label{tab:EvolucionPruebas}
-	\begin{tabular}{@{}lrrrrrr@{}}
+	\begin{tabular}{@{}lrrrrrrrrr@{}}
 		\toprule
-		& \textbf{H2} & \textbf{H3} & \textbf{H4} & \textbf{H8} & \textbf{H10} & \textbf{H9 (en curso)} \\
+		& \textbf{H2} & \textbf{H3} & \textbf{H4} & \textbf{H8} & \textbf{H10} & \textbf{H9} & \textbf{H12} & \textbf{H13} & \textbf{H15} \\
 		\midrule
-		Backend (pytest) & 99 & 257 & 486 & 597 & 643 & 841 \\
-		Frontend (Vitest) & 60 & 86 & 304 & 304 & 320 & 350 \\
+		Backend (pytest) & 99 & 257 & 486 & 597 & 643 & 841 & 980 & 1\,067 & 1\,162 \\
+		Frontend (Vitest) & 60 & 86 & 304 & 304 & 320 & 350 & 371 & 398 & 428 \\
 		\bottomrule
 	\end{tabular}
 \end{table}
@@ -344,7 +385,7 @@ Los \emph{commits} que escriben las pruebas dejan el pipeline en rojo, y los que
 \begin{table}[htbp]
 	\centering
 	\small
-	\caption{Requisitos implementados a 10 de diciembre de 2026 y principales pruebas que los citan. Elaboración propia.}
+	\caption{Requisitos implementados a 22 de diciembre de 2026 y principales pruebas que los citan. Elaboración propia.}
 	\label{tab:ReqPrueba}
 	\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}X@{}}
 		\toprule
@@ -358,6 +399,7 @@ Los \emph{commits} que escriben las pruebas dejan el pipeline en rojo, y los que
 		Respuestas y citas & REQ-30 a 39 & \texttt{test\_api\_consultas.py}, \texttt{test\_generar.py}, \texttt{test\_validar\_respuesta.py}, \texttt{test\_limite\_consultas.py}, \texttt{consultas.test.tsx} \\
 		Productos autorizados & REQ-40 y 41 & \texttt{test\_importar\_productos.py}, \texttt{test\_productos\_autorizados.py}, \texttt{productos-autorizados.test.tsx} \\
 		Corpus y su evaluación & REQ-42 y 43 & \texttt{test\_fuentes.py}, \texttt{test\_carga\_corpus.py}, \texttt{test\_buscar.py}, \texttt{test\_evaluacion\_recuperacion.py} \\
+		Avisos del cuaderno & REQ-80 a 88 y 91 a 93 & \texttt{test\_reglas.py}, \texttt{test\_avisos\_lecturas.py}, \texttt{casos-validacion.json}, \texttt{avisos.spec.ts} \\
 		\bottomrule
 	\end{tabularx}
 \end{table}
@@ -381,6 +423,8 @@ Que todas las pruebas pasen no bastó para dar un hito por bueno. Antes de pedir
 		H8 & Ningún fallo \\
 		H10 & Un aviso que afirmaba la caducidad de un producto sin que el listado la indicara \\
 		H9 & Huecos en la primera corrección de la regla de las cantidades (apartado~\ref{subsubsec:ReglaCifras}) \\
+		H13 & Cuatro problemas de presentación, encontrados al probar a mano \\
+		H15 & Tres plagas del listado cuyo código traía un espacio al final e impedían guardar el tratamiento \\
 		\bottomrule
 	\end{tabularx}
 \end{table}
@@ -429,7 +473,59 @@ Las pruebas de extremo a extremo con Playwright recorren la aplicación compilad
 
 Después, el alumno recorrió a mano los once escenarios de la guía de validación con el modelo real, por 0,012 dólares. Diez dieron el resultado esperado; en el cuarto, el sistema se abstuvo teniendo la respuesta, el mismo comportamiento que mide SC-104. Se omitió el de quitar la clave de la API, que cubren las pruebas automáticas. La prueba de privacidad merece un comentario: la primera palabra elegida como marca, <<girasol>>, aparecía en el corpus y en el listado de productos, y la búsqueda en los registros no probaba nada. Se repitió con una marca inventada, que no apareció ni en los registros ni en la base de datos.
 
-\pendiente{rendimiento con k6 y evaluación de los avisos de la 008 (SC-801 a SC-807)}
+\subsection{Evaluación de los avisos}\label{subsec:Evaluacion008}
+
+Los avisos se evalúan con 28 tratamientos de referencia, preparados por el agente a partir de usos reales del listado y revisados uno a uno por el alumno. Cada uno indica los avisos que deben salir, y el pipeline lo comprueba en cada PR sin llamar a la IA. La tabla~\ref{tab:Evaluacion008} resume los resultados del cierre.
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\caption{Criterios de éxito de la funcionalidad 008. Elaboración propia a partir de su informe de cierre.}
+	\label{tab:Evaluacion008}
+	\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}Xl@{}}
+		\toprule
+		\textbf{Criterio} & \textbf{Resultado} & \textbf{¿Cumple?} \\
+		\midrule
+		SC-801. Avisos esperados & 28 de 28 tratamientos de referencia & Sí \\
+		SC-803. Avisos con fuente & 50 avisos en la demostración, todos con fuente & Sí \\
+		SC-804. Sin datos identificativos & Se revisa la petición con un cliente simulado & Sí \\
+		SC-805. Avisos en menos de 2\,s & Entre 0,13 y 1,10\,s, en un móvil emulado & Sí \\
+		SC-806. Registrar en menos de 2\,min & 1 minuto y 49 segundos, medido una vez por el alumno en un ordenador & Sí \\
+		SC-807. Gasto & 0,08 USD en la 008 & Sí \\
+		Explicaciones del asistente & 16 de 20 (se pedían 18) & No \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+El 100\,\% de SC-801 tiene un límite que conviene explicar. Al recorrer la aplicación para cerrar la funcionalidad apareció un fallo que la evaluación no veía: en el listado, tres plagas traían un espacio al final de su código y, si el agricultor elegía una de ellas, el tratamiento no se guardaba. Ningún tratamiento de referencia usaba esas plagas. Un conjunto de referencia solo demuestra que el sistema acierta en los casos que contiene. Tampoco se ha medido en un móvil real ni con agricultores.
+
+En ese mismo cierre cambió el resultado esperado de un tratamiento de referencia, con la cantidad en litros y la dosis máxima en kilogramos por hectárea. El sistema no comparaba y tampoco lo decía. Primero se precisó el requisito para que avisara de que la dosis no se había comprobado y después el alumno actualizó la referencia. El orden importa: ajustar la referencia al resultado sin cambiar antes el requisito habría vaciado de sentido la evaluación.
+
+\subsection{Rendimiento}\label{subsec:Rendimiento}
+
+La constitución exige que el 95\,\% de las consultas respondan en menos de 300 milisegundos, con 20 usuarios simultáneos durante dos minutos y menos de un 1\,\% de fallos. Se midió con k6 la comprobación de los avisos, con 50 explotaciones de 30 parcelas y 1\,000 tratamientos cada una (tabla~\ref{tab:Rendimiento008}).
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\caption{Rendimiento de la comprobación de los avisos con 20 usuarios. Elaboración propia a partir del informe de cierre de la 008.}
+	\label{tab:Rendimiento008}
+	\begin{tabular}{@{}llrr@{}}
+		\toprule
+		\textbf{Entorno} & \textbf{Código} & \textbf{Mediana} & \textbf{Percentil 95} \\
+		\midrule
+		Portátil, primera pasada & Inicial & 5,13\,s & 11,67\,s \\
+		Portátil, última pasada & Corregido & 551\,ms & 1,75\,s \\
+		GitHub Actions, ejecución 1 & Corregido & 35\,ms & 186\,ms \\
+		GitHub Actions, ejecución 2 & Corregido & 24\,ms & 43\,ms \\
+		GitHub Actions, ejecución 3 & Corregido & 22\,ms & 32\,ms \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+La primera medida superaba el límite casi 40 veces. La causa era que cada comprobación leía todos los tratamientos de la explotación. Tras limitar la lectura a los que se pueden comparar, el umbral se cumple en las tres ejecuciones de GitHub Actions, un criterio fijado antes de medir, pero no en el portátil del alumno, que ejecutaba a la vez la base de datos, la prueba y otros programas. No se ha determinado cuánto influye cada factor.
+
+La lista de avisos queda como excepción. Tardaba entre 15 y 18 segundos con 1\,000 tratamientos y ahora tiene una mediana de 0,37 segundos con un solo usuario, por encima del límite; con 20 usuarios no se ha medido. El alumno aceptó la excepción porque la mejora posible era pequeña frente al trabajo que quedaba por implementar. \pendiente{rendimiento del resto de la API (T-67) y evaluación de la 006 (SC-601 a SC-606)}
 
 \section{Resultados del proceso}\label{sec:ResultadosProceso}
 % Métricas del registro y del repositorio: iteraciones, código corregido,
