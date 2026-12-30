@@ -244,3 +244,121 @@ def test_req62_las_descartadas_se_cuentan_por_regla_sin_su_texto() -> None:
     assert [m.texto for m in resultado.menciones] == ["3"]
     assert resultado.descartadas == {"fragmento": 2, "tipo": 1, "fecha": 1}
     assert all(isinstance(v, int) for v in resultado.descartadas.values())
+
+
+# Corrección de T-303 (2026-12-30): cada número da un solo valor y el fragmento no puede empezar
+# ni acabar a mitad de una palabra o de un número (REQ-62, R62).
+
+_Y_MEDIO = [
+    "dos litros y medio de Decis",
+    "2 litros y medio de Decis",
+    "dos y medio litros de Decis",
+    "2 y medio litros de Decis",
+]
+
+
+def _producto(fragmento: str, cantidad: float) -> list[Mencion]:
+    datos = {"tipo": "producto", "fragmento": fragmento, "texto": "Decis"}
+    return menciones(f"eché {fragmento}", {**datos, "cantidad": cantidad, "unidad": "l"})
+
+
+@pytest.mark.parametrize("fragmento", _Y_MEDIO)
+def test_req62_y_medio_vale_su_numero_mas_medio(fragmento: str) -> None:
+    """REQ-62 (R62): «dos litros y medio» y «2 y medio» valen 2,5."""
+    [m] = _producto(fragmento, 2.5)
+    assert m.cantidad == Decimal("2.5")
+
+
+@pytest.mark.parametrize("cantidad", [2, 0.5])
+@pytest.mark.parametrize("fragmento", _Y_MEDIO)
+def test_req62_y_medio_no_vale_ninguna_de_sus_partes(fragmento: str, cantidad: float) -> None:
+    """REQ-62 (R62): en «dos litros y medio», ni el 2 ni el 0,5 son la cantidad."""
+    [m] = _producto(fragmento, cantidad)
+    assert (m.cantidad, m.unidad) == (None, None)
+
+
+@pytest.mark.parametrize(
+    ("fragmento", "cantidad"),
+    [
+        ("treinta y cinco litros de Decis", 35),
+        ("veintitrés litros de Decis", 23),
+        ("ciento veinte litros de Decis", 120),
+        ("un litro y medio de Decis", 1.5),
+        ("una garrafa y media de Decis", 1.5),
+    ],
+)
+def test_req62_un_numero_en_letra_se_lee_entero(fragmento: str, cantidad: float) -> None:
+    """REQ-62 (R62): un número de varias palabras da su valor entero."""
+    [m] = _producto(fragmento, cantidad)
+    assert m.cantidad == Decimal(str(cantidad))
+
+
+@pytest.mark.parametrize(
+    ("fragmento", "cantidad"),
+    [
+        ("treinta y cinco litros de Decis", 30),
+        ("treinta y cinco litros de Decis", 5),
+        ("ciento veinte litros de Decis", 100),
+        ("ciento veinte litros de Decis", 20),
+        ("un litro y medio de Decis", 1),
+        ("un litro y medio de Decis", 0.5),
+        ("2,5 litros de Decis", 2),
+        ("2,5 litros de Decis", 5),
+    ],
+)
+def test_req62_las_partes_de_un_numero_no_valen(fragmento: str, cantidad: float) -> None:
+    """REQ-62 (R62): cada número de la frase da un solo valor, no sus partes."""
+    [m] = _producto(fragmento, cantidad)
+    assert (m.cantidad, m.unidad) == (None, None)
+
+
+@pytest.mark.parametrize(
+    ("fragmento", "cantidad"),
+    [
+        ("dos mil litros de Decis", 2),
+        ("dos mil litros de Decis", 2000),
+        ("veinte mil litros de Decis", 20),
+        ("veinte mil litros de Decis", 20000),
+        ("dos y tres litros de Decis", 2),
+        ("dos y tres litros de Decis", 3),
+    ],
+)
+def test_req62_un_numero_en_letra_que_no_se_lee_entero_deja_la_cantidad_vacia(
+    fragmento: str, cantidad: float
+) -> None:
+    """REQ-62 (R62): si un número en letra no se sabe leer entero, la cantidad queda vacía, nunca
+    aproximada (ni la de una de sus partes)."""
+    [m] = _producto(fragmento, cantidad)
+    assert (m.cantidad, m.unidad) == (None, None)
+
+
+@pytest.mark.parametrize(
+    ("frase", "fragmento"),
+    [
+        ("eché 2,5 litros de Decis", "5 litros de Decis"),
+        ("eché 2.5 litros de Decis", "5 litros de Decis"),
+        ("eché 2,5 litros de Decis", "2,5 litros de Dec"),
+        ("eché 25 litros de Decis", "5 litros de Decis"),
+        ("eché 2,5 litros de Decis", "2, 5 litros de Decis"),
+        ("en la parcela 33", "parcela 3"),
+        ("en la parcela 3", "arcela 3"),
+        ("eché 2,5 litros de Decis", ",5 litros de Decis"),
+    ],
+)
+def test_req62_el_fragmento_no_empieza_ni_acaba_a_mitad_de_una_palabra_o_un_numero(
+    frase: str, fragmento: str
+) -> None:
+    """REQ-62 (R62): «5 litros de Decis» no está en «2,5 litros de Decis»."""
+    datos = {"tipo": "producto", "fragmento": fragmento, "texto": "litros", "cantidad": 5}
+    resultado = comprobar(frase, [datos], HOY)
+    assert resultado.menciones == ()
+    assert resultado.descartadas == {"fragmento": 1}
+
+
+def test_req62_el_fragmento_vale_si_aparece_entero_en_otro_sitio_de_la_frase() -> None:
+    """REQ-62 (R62): basta con una aparición que empiece y acabe en el borde de una palabra."""
+    [m] = menciones(
+        "en la parcela 33 y en la parcela 3",
+        {"tipo": "parcela", "fragmento": "parcela 3", "texto": "3"},
+    )
+    assert m.texto == "3"

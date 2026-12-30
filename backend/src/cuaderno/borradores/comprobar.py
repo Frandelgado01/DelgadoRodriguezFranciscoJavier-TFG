@@ -4,9 +4,11 @@ Función pura, sin red ni base de datos. Una mención llega al formulario solo s
 frase (SC-602):
 
 - su `tipo` es uno de los de R61 y su `fragmento` está en la frase, normalizados los dos:
-  minúsculas, sin tildes y con espacios simples;
+  minúsculas, sin tildes y con espacios simples, y sin empezar ni acabar a mitad de una palabra o
+  de un número («5 litros» no está en «2,5 litros»);
 - su `texto` está en su fragmento, y su `cantidad` figura en él en cifra o en letra («2» y «dos»
-  valen para 2; «20», no): precisión 2;
+  valen para 2; «20», no): precisión 2. Cada número da un solo valor, no sus partes: «dos litros y
+  medio» vale 2,5, y no 2 ni 0,5; un número en letra que no se sabe leer entero no da ninguno;
 - su `fecha` es una fecha ISO que no es posterior a la del día (REQ-65).
 
 Una cantidad que no se apoya en el fragmento se quita, con su unidad, pero la mención sigue si le
@@ -31,17 +33,33 @@ UNIDADES = {"producto": frozenset({"kg", "l"}), "superficie": frozenset({"ha"})}
 
 Regla = Literal["formato", "tipo", "fragmento", "texto", "fecha", "cantidad"]
 
-# Números en letra que puede tener una cantidad dictada; «medio» y «media» son 0,5.
-_EN_LETRA = {
+# Números en letra que se saben leer (R62). «medio» y «media» son 0,5.
+_UNIDADES = {
     "un": 1, "uno": 1, "una": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6,
-    "siete": 7, "ocho": 8, "nueve": 9, "diez": 10, "once": 11, "doce": 12, "trece": 13,
-    "catorce": 14, "quince": 15, "dieciseis": 16, "diecisiete": 17, "dieciocho": 18,
-    "diecinueve": 19, "veinte": 20, "treinta": 30, "cuarenta": 40, "cincuenta": 50,
-    "sesenta": 60, "setenta": 70, "ochenta": 80, "noventa": 90, "cien": 100, "ciento": 100,
+    "siete": 7, "ocho": 8, "nueve": 9,
 }  # fmt: skip
+_DIEZ_A_VEINTINUEVE = {
+    "diez": 10, "once": 11, "doce": 12, "trece": 13, "catorce": 14, "quince": 15,
+    "dieciseis": 16, "diecisiete": 17, "dieciocho": 18, "diecinueve": 19, "veinte": 20,
+    "veintiun": 21, "veintiuno": 21, "veintiuna": 21, "veintidos": 22, "veintitres": 23,
+    "veinticuatro": 24, "veinticinco": 25, "veintiseis": 26, "veintisiete": 27,
+    "veintiocho": 28, "veintinueve": 29,
+}  # fmt: skip
+_DECENAS = {
+    "treinta": 30, "cuarenta": 40, "cincuenta": 50, "sesenta": 60, "setenta": 70,
+    "ochenta": 80, "noventa": 90,
+}  # fmt: skip
+_CENTENAS = {
+    "ciento": 100, "doscientos": 200, "trescientos": 300, "cuatrocientos": 400,
+    "quinientos": 500, "seiscientos": 600, "setecientos": 700, "ochocientos": 800,
+    "novecientos": 900,
+}  # fmt: skip
+_CENTENAS |= {k[:-2] + "as": v for k, v in _CENTENAS.items() if k.endswith("os")}
+# Palabras de número que no se saben leer: el número entero queda sin valor.
+_NO_LEIDAS = re.compile(r"cero|mil|millon(es)?|billon(es)?|veinti\w+|dieci\w+|\w+cient[oa]s")
 _MEDIO = Decimal("0.5")
+_PIEZA = re.compile(r"\d+(?:[.,]\d+)*|[^\W\d_]+")
 _CIFRA = re.compile(r"\d+(?:[.,]\d+)?")
-_PALABRA = re.compile(r"[a-z]+")
 
 
 @dataclass(frozen=True)
@@ -71,24 +89,104 @@ def normalizar(texto: str) -> str:
     return " ".join(sin_tildes.lower().split())
 
 
+def _es_palabra_de_numero(pieza: str) -> bool:
+    return (
+        pieza in _UNIDADES
+        or pieza in _DIEZ_A_VEINTINUEVE
+        or pieza in _DECENAS
+        or pieza in _CENTENAS
+        or pieza == "cien"
+        or _NO_LEIDAS.fullmatch(pieza) is not None
+    )
+
+
+def _menor_de_cien(piezas: list[str]) -> int | None:
+    """«cinco», «quince», «veintitrés», «treinta y cinco», «veinte y dos»; si no, ninguno."""
+    if len(piezas) == 1:
+        valor = _UNIDADES.get(piezas[0]) or _DIEZ_A_VEINTINUEVE.get(piezas[0])
+        return valor or _DECENAS.get(piezas[0])
+    if len(piezas) == 3 and piezas[1] == "y" and piezas[2] in _UNIDADES:
+        decena = _DECENAS.get(piezas[0]) or (20 if piezas[0] == "veinte" else None)
+        return None if decena is None else decena + _UNIDADES[piezas[2]]
+    return None
+
+
+def _en_letra(piezas: list[str]) -> int | None:
+    """El valor de un número en letra de 1 a 999 leído entero; si no se sabe leer, ninguno."""
+    if piezas == ["cien"]:
+        return 100
+    if piezas and piezas[0] in _CENTENAS:
+        if len(piezas) == 1:
+            return None if piezas[0] == "ciento" else _CENTENAS[piezas[0]]
+        resto = _menor_de_cien(piezas[1:])
+        return None if resto is None else _CENTENAS[piezas[0]] + resto
+    return _menor_de_cien(piezas)
+
+
+def _y_medio(piezas: list[str], i: int) -> int:
+    """Cuántas piezas ocupa «y medio» detrás de un número («2 y medio», «dos litros y medio»)."""
+    for salto in (0, 1):
+        resto = piezas[i + salto : i + salto + 2]
+        if len(resto) == 2 and resto[0] == "y" and resto[1] in ("medio", "media"):
+            entre = piezas[i] if salto else ""
+            if not (entre == "y" or entre[:1].isdigit() or _es_palabra_de_numero(entre)):
+                return salto + 2
+    return 0
+
+
+def _sigue_el_numero(piezas: list[str], i: int) -> bool:
+    """La pieza i es parte del número en letra anterior: otra palabra de número o «y» con una."""
+    siguiente = piezas[i + 1] if i + 1 < len(piezas) else ""
+    pieza = piezas[i] if i < len(piezas) else ""
+    return _es_palabra_de_numero(pieza) or (pieza == "y" and _es_palabra_de_numero(siguiente))
+
+
 def numeros(fragmento: str) -> set[Decimal]:
-    """Números del fragmento en cifra («2», «2,5») o en letra («dos», «medio», «dos y medio»)."""
-    texto = normalizar(fragmento)
-    valores = {Decimal(n.replace(",", ".")) for n in _CIFRA.findall(texto)}
-    palabras = _PALABRA.findall(texto)
-    for i, palabra in enumerate(palabras):
-        if palabra in ("medio", "media"):
-            valores.add(_MEDIO)
-        valor = _EN_LETRA.get(palabra)
-        if valor is None:
+    """Números del fragmento, cada uno con un solo valor: en cifra («2», «2,5»), en letra («dos»,
+    «treinta y cinco», «medio») o con «y medio» («dos litros y medio», «2 y medio»: 2,5). Un número
+    no da el valor de sus partes, y el que no se sabe leer entero no da ninguno (R62)."""
+    piezas = _PIEZA.findall(normalizar(fragmento))
+    valores: set[Decimal] = set()
+    i = 0
+    while i < len(piezas):
+        pieza = piezas[i]
+        valor: Decimal | None = None
+        if pieza[0].isdigit():
+            fin = i + 1
+            if _CIFRA.fullmatch(pieza):
+                valor = Decimal(pieza.replace(",", "."))
+        elif pieza in ("medio", "media"):
+            fin, valor = i + 1, _MEDIO
+        elif _es_palabra_de_numero(pieza):
+            fin = i + 1
+            while _sigue_el_numero(piezas, fin):
+                fin += 1
+            entero = _en_letra(piezas[i:fin])
+            valor = None if entero is None else Decimal(entero)
+        else:
+            i += 1
             continue
-        valores.add(Decimal(valor))
-        if palabras[i + 1 : i + 3] in (["y", "medio"], ["y", "media"]):
-            valores.add(valor + _MEDIO)
-    for cifra in _CIFRA.finditer(texto):
-        if texto[cifra.end() :].startswith((" y medio", " y media")):
-            valores.add(Decimal(cifra.group().replace(",", ".")) + _MEDIO)
-    return {v.normalize() for v in valores}
+        medio = _y_medio(piezas, fin) if pieza not in ("medio", "media") else 0
+        if valor is not None:
+            valores.add((valor + _MEDIO if medio else valor).normalize())
+        i = fin + medio
+    return valores
+
+
+def _en_bordes(fragmento: str, frase: str) -> bool:
+    """El fragmento está en la frase y no empieza ni acaba a mitad de una palabra o de un número
+    («5 litros» no está en «2,5 litros»), los dos normalizados (R62)."""
+    if not fragmento:
+        return False
+    dentro: set[int] = set()
+    for pieza in _PIEZA.finditer(frase):
+        dentro.update(range(pieza.start() + 1, pieza.end()))
+    inicio = frase.find(fragmento)
+    while inicio != -1:
+        if inicio not in dentro and inicio + len(fragmento) not in dentro:
+            return True
+        inicio = frase.find(fragmento, inicio + 1)
+    return False
 
 
 def _texto(datos: Mapping[str, Any]) -> str | None:
@@ -130,7 +228,7 @@ def _una(datos: object, frase: str, hoy: date) -> tuple[Mencion | None, Regla | 
     fragmento = datos.get("fragmento")
     if not isinstance(fragmento, str) or not normalizar(fragmento):
         return None, "fragmento"
-    if normalizar(fragmento) not in frase:
+    if not _en_bordes(normalizar(fragmento), frase):
         return None, "fragmento"
     if tipo == "fecha":
         fecha = _fecha(datos.get("fecha"), hoy)

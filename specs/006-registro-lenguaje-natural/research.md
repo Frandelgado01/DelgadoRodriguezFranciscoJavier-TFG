@@ -49,6 +49,12 @@ normalizada; también las fechas futuras o mal formadas y los tipos desconocidos
 Se descarta también la cantidad que no figure en su fragmento, en cifra o en letra («2» y «dos» valen para 2; «20», no), y el texto
 que no esté en su fragmento, normalizado igual.
 
+**Corrección de T-303 (2026-12-30)**: el fragmento no puede empezar ni acabar a mitad de una palabra o de un número: «5 litros de
+Decis» no está en «2,5 litros de Decis». Cada número del fragmento da un solo valor, no sus partes: en cifra («2,5»), en letra de 1 a
+999 («treinta y cinco», «ciento veinte», «veintitrés») y con «y medio» detrás del número o de la palabra que lo sigue («dos litros y
+medio», «2 y medio»: 2,5, y no 2 ni 0,5). Un número en letra que no se sabe leer entero («dos mil», «dos y tres») no da ningún valor,
+y la cantidad queda vacía, nunca aproximada. El fallo se encontró al revisar el código con Claude en la app de escritorio.
+
 **Motivo**: es la garantía de SC-602 que no depende del modelo: un valor sin apoyo literal en la frase no llega al formulario.
 
 ## R63. Emparejamiento en la PWA
