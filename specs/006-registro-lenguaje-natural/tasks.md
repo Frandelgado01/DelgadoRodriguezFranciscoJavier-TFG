@@ -75,7 +75,7 @@ Salen de contrastar el plan con la 008 ya implementada. El alumno las aprobó ju
 - [X] T-307 [US2] Implementar `borradores/servicio.py`, `api/borradores.py` y `esquemas/borrador.py`; regenerar `frontend/src/api/openapi.json` y
   los tipos. De las menciones descartadas se registra solo cuántas y por qué regla, nunca su texto. Pasan las pruebas de T-306. (REQ-61, REQ-66 a
   REQ-68; R65, R66)
-- [ ] T-308 [P] [US1] Escribir las pruebas (deben fallar) de `frontend/tests/borrador/emparejar.test.ts`: parcela por número de orden o nombre;
+- [X] T-308 [P] [US1] Escribir las pruebas (deben fallar) de `frontend/tests/borrador/emparejar.test.ts`: parcela por número de orden o nombre;
   producto por número de registro o palabras completas («Decis» → «DECIS EVO»); equipo por palabras completas; plaga según la precisión 1
   («pulgón» → «Áfidos, pulgones, Aphididae» con DECIS EVO en cebada; «mildiu» sin producto → texto marcado); cero o varios candidatos → vacío y
   marcado con lo que se entendió, salvo la plaga, que conserva el texto; los elementos de baja no cuentan; cantidad solo en kg o l (`l` del
