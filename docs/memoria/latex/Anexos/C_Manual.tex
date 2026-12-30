@@ -1,4 +1,62 @@
 \chapter{Manual de instalación y despliegue}\label{anx:Manual}
 % Instalación y despliegue local con Docker, y enlace al repositorio:
 % \url{https://github.com/Frandelgado01/DelgadoRodriguezFranciscoJavier-TFG}
-\pendiente{manual de instalación y despliegue}
+% BORRADOR del agente (2026-12-30): el alumno lo revisa y lo reescribe con su voz.
+% Base: quickstart.md de la 001, la 002 y la 008.
+La aplicación se ejecuta en un ordenador con Docker. Las órdenes siguientes son para PowerShell en Windows y se lanzan desde la carpeta del repositorio.
+
+\section{Requisitos}
+
+\begin{itemize}
+	\item Docker con Docker Compose y conexión a Internet: la primera construcción descarga más de 1\,GB, sobre todo del modelo de \emph{embeddings}.
+	\item \texttt{uv}, para cargar los datos y ejecutar las pruebas del servidor.
+	\item Node.js~24, solo para ejecutar las pruebas de la interfaz.
+	\item Una clave de la API de Claude, opcional. Sin ella funciona todo salvo las respuestas redactadas por la IA.
+\end{itemize}
+
+\section{Instalación}
+
+\begin{enumerate}
+	\item Descargar el código y crear el fichero de configuración:
+\begin{verbatim}
+git clone https://github.com/Frandelgado01/
+    DelgadoRodriguezFranciscoJavier-TFG.git
+Copy-Item .env.example .env
+\end{verbatim}
+	La dirección del repositorio se escribe en una sola línea.
+	\item Editar \texttt{.env}: cambiar la contraseña de la base de datos, también dentro de \path{URL_BASE_DATOS}, y escribir la clave en \path{CUADERNO_CLAVE_ANTHROPIC}. Este fichero no se sube al repositorio.
+	\item Construir y arrancar los servicios:
+\begin{verbatim}
+docker compose up -d --build
+\end{verbatim}
+	\item Cargar la normativa, desde la carpeta \texttt{backend}:
+\begin{verbatim}
+uv run --env-file ../.env python scripts/cargar_corpus.py
+\end{verbatim}
+	\item Descargar del Registro de Productos Fitosanitarios el <<Listado completo de Productos Autorizados para el Cuaderno de Explotaciones Agrarias>>, en formato JSON \citep{mapa-registro-fitosanitarios}, e importarlo con su fecha, también desde \texttt{backend}:
+\begin{verbatim}
+uv run --env-file ../.env python scripts/importar_productos.py
+    <fichero.json> --fecha AAAA-MM-DD
+\end{verbatim}
+	La orden se escribe en una sola línea.
+\end{enumerate}
+
+\section{Certificado local}
+
+La aplicación usa HTTPS con un certificado propio. Para que el navegador confíe en él se instala una sola vez:
+
+\begin{verbatim}
+docker compose cp web:/data/caddy/pki/authorities/local/root.crt
+    caddy-raiz.crt
+certutil -user -addstore Root caddy-raiz.crt
+\end{verbatim}
+
+La primera orden ocupa una sola línea. Después se reinicia el navegador.
+
+\section{Uso y comprobación}
+
+La aplicación queda disponible en \url{https://localhost}. Los correos, como el de recuperación de la contraseña, no salen del equipo y se leen en \url{http://localhost:8025}. Tras arrancar, el asistente tarda en cargar el modelo de búsqueda; mientras tanto avisa de que se está preparando.
+
+Para comprobar la instalación basta con crear una cuenta, dar de alta los datos de la explotación y registrar un tratamiento. Los recorridos completos están en el fichero \texttt{quickstart.md} de cada funcionalidad.
+
+Los servicios se detienen con \texttt{docker compose down}, que conserva los datos. Con la opción \texttt{-v}, la misma orden los borra.

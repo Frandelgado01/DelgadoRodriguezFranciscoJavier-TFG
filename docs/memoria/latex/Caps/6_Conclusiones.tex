@@ -3,12 +3,54 @@
 
 \section{Objetivos cumplidos}\label{sec:ObjetivosCumplidos}
 % Tabla: cada objetivo específico, su grado de cumplimiento y dónde se demuestra.
-\pendiente{tabla de objetivos cumplidos}
+% BORRADOR del agente (2026-12-30): el alumno lo revisa y lo reescribe con su voz.
+La tabla~\ref{tab:Objetivos} revisa los seis objetivos específicos del apartado~\ref{sec:Objetivos}, a 30 de diciembre de 2026. \pendiente{actualizar al cerrar la 006 y la 001}
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\caption{Cumplimiento de los objetivos específicos. Elaboración propia.}
+	\label{tab:Objetivos}
+	\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}Xl@{}}
+		\toprule
+		& \textbf{Estado} & \textbf{Evidencia y límites} & \textbf{Dónde} \\
+		\midrule
+		O1 & Cumplido & Constitución y cuatro especificaciones aprobadas & \ref{sec:Constitucion} y \ref{sec:Ideacion} \\
+		O2 & En curso & Tres funcionalidades implementadas con revisión en cada hito; la 006, en desarrollo & \ref{sec:Generacion} \\
+		O3 & Cumplido en parte & El asistente responde con citas y se ha medido. No alcanza dos criterios: citar el artículo esperado y responder siempre que el corpus tiene la respuesta & \ref{subsec:EvaluacionFinal002} \\
+		O4 & Cumplido en parte & Construcción y pruebas automáticas en cada cambio; el despliegue es local y manual & \ref{subsec:Pipeline} \\
+		O5 & En curso & Pruebas E2E mínimas y rendimiento de los avisos; faltan los recorridos completos de la 001 & \ref{sec:Testing} \\
+		O6 & Cumplido en parte & Métricas del repositorio y comparación con COCOMO~II; sin tiempo del alumno ni cobertura & \ref{sec:ResultadosProceso} y \ref{cap:Costes} \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
 
 \section{Conclusiones}\label{sec:ConclusionesSDD}
 % Valoración crítica de SDD con agentes de IA a partir de 4.5 y del cap. 5: qué
 % funcionó, qué no y por qué.
-\pendiente{valoración crítica}
+% BORRADOR del agente (2026-12-30): el alumno lo revisa y lo reescribe con su voz.
+La primera conclusión se refiere al producto. Unir el registro con la normativa es viable si cada parte hace lo que puede garantizar. Las reglas comparan un tratamiento con el listado oficial y con la norma, y dan siempre el mismo resultado. La IA redacta explicaciones con su fuente. En los 28 tratamientos de referencia, las reglas dieron exactamente los avisos esperados. Con las consultas, en cambio, el sistema se abstuvo en 10 de las 30 preguntas que sí tenían respuesta. Ese reparto es, probablemente, la decisión de diseño más importante del trabajo.
+
+La segunda se refiere a la forma de fallar. En un ámbito regulado es preferible que el asistente reconozca que no sabe a que responda sin respaldo. El sistema se diseñó con esa prioridad y los resultados la reflejan: se abstuvo en las 10 preguntas sin respuesta, a costa de callar en otras que podía haber contestado. Es un comportamiento prudente, pero limita su utilidad.
+
+Sobre el método, SDD con agentes de IA \textbf{funcionó} en tres aspectos:
+
+\begin{itemize}
+	\item \textbf{La especificación evitó errores caros.} Revisar las preguntas de evaluación descubrió que faltaba una modificación de un reglamento europeo antes de programar nada.
+	\item \textbf{Las tareas pequeñas dieron resultados estables.} Tres de cada cuatro \emph{commits} medidos no necesitaron ninguna corrección, y ninguno agotó el límite de intentos.
+	\item \textbf{Cada decisión se puede rastrear.} El recorrido desde un requisito hasta su prueba está en el repositorio.
+\end{itemize}
+
+También mostró \textbf{límites}:
+
+\begin{itemize}
+	\item \textbf{Unas pruebas en verde no equivalen a un producto correcto.} Las escribe el mismo tipo de herramienta que el código y pueden compartir sus errores. Los fallos más relevantes aparecieron al revisar y al usar la aplicación.
+	\item \textbf{La evaluación automática también se equivoca.} La coincidencia entre el modelo juez y el alumno, descontado el azar, fue baja (apartado~\ref{subsec:EvaluacionFinal002}). Sus resultados orientan, pero no sustituyen la revisión humana.
+	\item \textbf{La comprensión no se delega.} El agente produce más deprisa de lo que una persona asimila. Aprobar un artefacto sin entenderlo vaciaría de sentido la revisión, que es la base del método.
+	\item \textbf{La documentación tiene un coste.} Compensa en un dominio regulado y con trazabilidad exigible; en un prototipo de pocos días podría resultar excesiva.
+\end{itemize}
+
+Estas conclusiones proceden de un único proyecto, con un único desarrollador y sin usuarios reales. No permiten generalizar, aunque el repositorio deja los datos necesarios para que otra persona las contraste.
 
 \section{Justificación de competencias adquiridas}\label{sec:Competencias}
 % Competencias del título según la guía docente del TFG de la UCLM.
@@ -26,7 +68,7 @@
 % ecorregímenes y 007 exportación compatible con el SIEX (y, después, la
 % integración real con el SIEX). Base: docs/proceso/hoja-de-ruta.md.
 % BORRADOR del agente (2026-11-24): el alumno lo revisa y lo reescribe con su voz.
-Para centrar el trabajo en el RAG, su parte principal y la de mayor incertidumbre técnica, se acordó con el tutor implementar tres de las siete funcionalidades previstas. Las cuatro restantes no se han descartado: se exponen aquí con su base normativa y en el orden en que se abordarían.
+Para centrar el trabajo en el RAG, su parte principal y la de mayor incertidumbre técnica, se acordó con el tutor limitar el desarrollo a cuatro funcionalidades: el registro de tratamientos (001), las consultas normativas (002), los avisos del cuaderno (008) y el registro en lenguaje natural (006). Otras cuatro no se han descartado: se exponen aquí con su base normativa y en el orden en que se abordarían.
 
 \subsection{Funcionalidades previstas}\label{subsec:FuncionalidadesPrevistas}
 
@@ -36,6 +78,15 @@ Para centrar el trabajo en el RAG, su parte principal y la de mayor incertidumbr
 	\item \textbf{Labores de ecorregímenes con avisos de plazo (005).} Las prácticas comprometidas en los ecorregímenes deben anotarse, en general, en el plazo de un mes \citep{rd1048-2022}. Reutilizaría el cálculo de plazos y los avisos de la primera funcionalidad.
 	\item \textbf{Exportación compatible con el SIEX (007).} El cuaderno se exportaría con el contenido del anexo~II del Real Decreto 1054/2022 \citep{rd1054-2022} y según la documentación técnica del SIEX \citep{fega-doc-tecnica-siex}. Iría al final, porque exporta lo que las demás registran. Exige resolver diferencias ya identificadas, como los códigos de catálogo de cultivos y plagas o los datos de identificación del aplicador y del asesor, que la primera funcionalidad no recoge. La integración real con el SIEX sería un paso posterior.
 \end{enumerate}
+
+\subsection{Ampliación del registro de tratamientos}\label{subsec:AmpliacionRegistro}
+
+La funcionalidad 001 se especificó completa, pero dos de sus bloques se dejaron para una versión posterior al centrar el trabajo en la normativa. Su especificación y sus tareas ya están escritas, por lo que se pueden retomar directamente:
+
+\begin{itemize}
+	\item \textbf{Avisos de plazo por correo} para los tratamientos que falta completar. La aplicación ya avisa en pantalla gracias a la 008.
+	\item \textbf{Correcciones, anulaciones y conflictos.} Incluye el historial de cambios con el valor anterior y la resolución de las diferencias entre dos dispositivos.
+\end{itemize}
 
 \subsection{Mejoras de uso}\label{subsec:MejorasUso}
 

@@ -1,3 +1,47 @@
 \chapter{Registro de prompts e iteraciones}\label{anx:Registro}
 % A partir de docs/proceso/registro-iteraciones.md.
-\pendiente{incluir el registro del proceso}
+% BORRADOR del agente (2026-12-30): el alumno lo revisa y lo reescribe con su voz.
+El registro completo está en \path{docs/proceso/registro-iteraciones.md}, dentro del repositorio (anexo~\ref{anx:Artefactos}). A 30 de diciembre de 2026 tiene 170 filas de sesiones y 212 decisiones. La tabla~\ref{tab:SesionesFase} resume en cuántos días distintos se trabajó en cada fase. Un mismo día puede contar en varias, porque las funcionalidades se solaparon.
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\caption{Días con sesiones registradas en cada fase. Elaboración propia a partir del registro del proceso.}
+	\label{tab:SesionesFase}
+	\begin{tabular}{@{}lr@{}}
+		\toprule
+		\textbf{Fase} & \textbf{Días} \\
+		\midrule
+		1. Constitución & 4 \\
+		2. Especificar & 10 \\
+		3. Clarificar & 3 \\
+		4. Planificar & 9 \\
+		5. Tareas & 7 \\
+		6. Implementar & 16 \\
+		7. Validar & 9 \\
+		Memoria & 10 \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+La tabla~\ref{tab:DecisionesRepresentativas} reproduce, resumidas, siete decisiones que cambiaron el producto o el proceso.
+
+\begin{table}[htbp]
+	\centering
+	\footnotesize
+	\caption{Decisiones representativas. Elaboración propia a partir del registro del proceso.}
+	\label{tab:DecisionesRepresentativas}
+	\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+		\toprule
+		\textbf{Fecha} & \textbf{Decisión} & \textbf{Alternativa} & \textbf{Motivo} \\
+		\midrule
+		26/10 & Las cosechas serían un registro voluntario & Presentarlas como obligatorias & Ninguna norma consultada exige registrarlas \\
+		09/11 & Reducir el alcance (tutor) & Implementar las siete funcionalidades & Centrar el trabajo en el RAG \\
+		01/12 & Crear la 008: avisar sin bloquear, con reglas & Que la IA decida qué es ilegal & El registro debe reflejar lo que se hizo \\
+		02/12 & No mirar el conjunto final de preguntas & Medirlo en cada PR & Que no sirva para ajustar el sistema \\
+		10/12 & Descartar un párrafo sin cita solo si contiene una cantidad & Mantener la regla más estricta & Ocultaba respuestas correctas \\
+		16/12 & No cambiar el juez tras ver el resultado final & Hacerlo más estricto y repetir & Se declara como limitación \\
+		17/12 & En la 006, enviar al modelo solo la frase y la fecha & Enviar también parcelas y productos & Datos mínimos y resultados repetibles \\
+		\bottomrule
+	\end{tabularx}
+\end{table}

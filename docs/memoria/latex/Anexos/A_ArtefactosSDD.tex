@@ -1,3 +1,26 @@
 \chapter{Artefactos SDD}\label{anx:Artefactos}
 % Versiones finales de constitution.md, spec.md, plan.md y tasks.md.
-\pendiente{incluir los artefactos finales}
+% BORRADOR del agente (2026-12-30): el alumno lo revisa y lo reescribe con su voz.
+Los artefactos completos ocupan demasiadas páginas para reproducirlos aquí y su versión vigente es la del repositorio, donde se puede consultar también su historial: \url{https://github.com/Frandelgado01/DelgadoRodriguezFranciscoJavier-TFG}. La tabla~\ref{tab:IndiceArtefactos} indica dónde está cada uno.
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\caption{Artefactos de SDD en el repositorio. Elaboración propia.}
+	\label{tab:IndiceArtefactos}
+	\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}X@{}}
+		\toprule
+		\textbf{Ruta} & \textbf{Contenido} \\
+		\midrule
+		\path{.specify/memory/constitution.md} & Constitución del proyecto \\
+		\path{specs/001-registro-tratamientos/} & Registro de tratamientos: 21 requisitos \\
+		\path{specs/002-consultas-normativas/} & Consultas normativas con RAG: 14 requisitos \\
+		\path{specs/008-avisos-normativos/} & Avisos normativos del cuaderno: 13 requisitos \\
+		\path{specs/006-registro-lenguaje-natural/} & Registro en lenguaje natural: 10 requisitos \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+Cada carpeta de \path{specs/} contiene los mismos ficheros: \texttt{spec.md} (qué debe hacer y cómo se acepta), \texttt{plan.md} y \texttt{research.md} (diseño y decisiones con sus alternativas), \texttt{data-model.md} (datos), \path{contracts/openapi.yaml} (contrato de la API), \texttt{tasks.md} (tareas enlazadas a los requisitos) y \texttt{quickstart.md} (guía de validación).
+
+\pendiente{decidir con el tutor si se reproduce completa alguna especificación, por ejemplo la 008}
