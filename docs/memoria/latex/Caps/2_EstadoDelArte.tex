@@ -160,7 +160,7 @@ El uso de Claude Code y de Spec Kit se fijó en el índice acordado con el tutor
 		Agentes de VS Code y GitHub Copilot \citep{vscode-customization} & Agentes integrados en el editor & Instrucciones del proyecto, \emph{skills}, agentes propios, \emph{hooks} y MCP \\
 		Cursor \citep{cursor-rules} & Editor con agente & Reglas versionadas en \texttt{.cursor/rules} y \texttt{AGENTS.md} \\
 		Codex \citep{codex-agents} & Agente de OpenAI & Ficheros \texttt{AGENTS.md}, que el agente lee antes de trabajar \\
-		Antigravity \citep{antigravity-overview} & Aplicación de escritorio, línea de órdenes, extensiones y SDK de Google & \pendiente{consultar la documentación de reglas de Antigravity} \\
+		Antigravity \citep{antigravity-overview} & Aplicación de escritorio, línea de órdenes, extensiones y SDK de Google & \texttt{AGENTS.md}, \texttt{GEMINI.md} y reglas en \texttt{.agents/rules} \citep{antigravity-rules} \\
 		Kiro \citep{kiro-specs} & Entorno con especificaciones propias, en un flujo de tres fases & \texttt{requirements.md}, \texttt{design.md} y \texttt{tasks.md} \\
 		\bottomrule
 	\end{tabularx}
@@ -195,6 +195,14 @@ Los datos del cuaderno son muy estructurados y están relacionados entre sí: un
 
 Para el RAG, pgvector almacena los vectores junto al resto de los datos, con transacciones y operaciones de combinación, y realiza por defecto una búsqueda exacta, con la posibilidad de añadir índices aproximados \citep{pgvector}. Una base vectorial dedicada, como Qdrant \citep{qdrant-overview}, exigiría desplegar y mantener un segundo sistema. Para un corpus reducido a unas pocas normas y etiquetas, esa complejidad no se justifica.
 
+\subsection{Inteligencia artificial del producto}\label{subsec:TecIA}
+
+\textbf{Modelo de lenguaje.} El asistente usa Claude Haiku 5.5 a través de la API de Anthropic. La elección se apoya en tres motivos. El primero es el coste: es un modelo económico, a 0,10 dólares por millón de \emph{tokens} de entrada \citep{anthropic-pricing}, y el proyecto tiene un límite de gasto de unos 10 euros. El segundo son las citas: la API devuelve, junto a cada parte de la respuesta, el texto exacto en el que se apoya \citep{anthropic-citations}, justo lo que exige el principio de no afirmar nada sin fuente. El tercero es que evita ejecutar un modelo de generación en el equipo. La alternativa, un modelo abierto con una herramienta como Ollama \citep{ollama}, no tendría coste por uso ni enviaría datos fuera, pero necesita un equipo capaz y su calidad en español habría que medirla. El inconveniente de la opción elegida es la dependencia de un proveedor externo, que se reduce enviando solo los datos imprescindibles.
+
+\textbf{\emph{Embeddings}.} El modelo que convierte los textos en vectores se ejecuta en local. Voyage AI, la opción que documenta Anthropic \citep{anthropic-embeddings}, ofrece modelos más recientes mediante una API, con una cuota gratuita suficiente para este corpus \citep{voyage-pricing}. Se prefirió un modelo local de la familia E5 multilingüe \citep{wang2024e5} porque la búsqueda no envía la pregunta a un segundo proveedor, no depende de una cuota y puede ejecutarse igual en el portátil y en el pipeline. A cambio, ocupa memoria y tarda en cargarse. El apartado~\ref{subsec:Plan002} recoge la comparación entre los modelos probados.
+
+\textbf{RAG propio frente a marcos.} LangChain se presenta como un marco para construir agentes, con numerosas integraciones \citep{langchain-overview}, y LlamaIndex ofrece conectores, índices y motores de consulta para RAG \citep{llamaindex-framework}. Ambos ahorran código cuando se combinan muchas fuentes o modelos. En este proyecto el recorrido es fijo, de modo que se programó directamente: son pocas funciones, que se pueden probar una a una y explicar por completo.
+
 \subsection{Pruebas y entrega}\label{subsec:TecPruebas}
 
 \textbf{Playwright} ejecuta pruebas en Chromium, WebKit y Firefox y emula dispositivos móviles, entre ellos Chrome para Android \citep{playwright-intro}, la plataforma de referencia del proyecto. Como alternativa, Cypress cubre las pruebas E2E, de componentes y de accesibilidad \citep{cypress-why}. \textbf{k6} permite definir umbrales que deciden si la prueba se supera \citep{k6-thresholds}, lo que encaja con unos umbrales fijados en la constitución; Locust define las pruebas en Python \citep{locust}, lo que evitaría introducir otro lenguaje. \textbf{GitHub Actions} es una plataforma de integración y entrega continuas \citep{github-actions} integrada con el repositorio y las PR. \textbf{Docker Compose} describe en un fichero los servicios, redes y volúmenes de la aplicación \citep{docker-compose}, y permite que el entorno local y el pipeline usen las mismas imágenes.
@@ -215,22 +223,98 @@ La tabla~\ref{tab:Tecnologias} resume las decisiones.
 		PWA con React y TypeScript & Un solo código, instalable y utilizable sin conexión & Sin sincronización en segundo plano en Safari y Firefox & React Native y Flutter: distribución mediante tiendas \\
 		FastAPI & Contrato OpenAPI y validación a partir de los tipos & Sin panel de administración ni ORM propios & Django, Flask y Express \\
 		PostgreSQL con pgvector & Integridad y vectores en un único sistema & Menos especializado que una base vectorial dedicada & MongoDB y Qdrant \\
+		Claude Haiku 5.5 & Coste bajo y citas del texto exacto & Dependencia de un proveedor externo & Modelo local con Ollama \\
+		\emph{Embeddings} E5 en local & La pregunta no va a otro proveedor; sin cuota & Memoria y tiempo de carga & Voyage AI \\
+		RAG propio & Pocas piezas, comprobables una a una & Menos integraciones ya hechas & LangChain y LlamaIndex \\
 		Playwright & Varios motores y emulación de Android & La emulación no sustituye a un dispositivo real & Cypress \\
 		k6 & Umbrales que hacen fallar el pipeline & Otro lenguaje para las pruebas & Locust \\
-		GitHub Actions y Docker Compose & Mismas imágenes en local y en el pipeline & Dependencia de la plataforma del repositorio & \pendiente{alternativa de CI/CD con fuente} \\
+		GitHub Actions y Docker Compose & Mismas imágenes en local y en el pipeline & Dependencia de la plataforma del repositorio & GitLab CI/CD, que define el pipeline en \texttt{.gitlab-ci.yml} \citep{gitlab-ci}: obligaría a mover el repositorio \\
 		\bottomrule
 	\end{tabularx}
 \end{table}
 
-\pendiente{modelo de lenguaje, \emph{embeddings} y RAG propio frente a marcos como LangChain o LlamaIndex: se redacta con el módulo 06, antes del plan de la funcionalidad 002}
-
 \section{Generación aumentada por recuperación (RAG)}\label{sec:RAG}
 % Arquitectura (ingesta, fragmentación, embeddings, base vectorial, recuperación
 % y generación) y evaluación de su calidad.
-\pendiente{arquitectura RAG y evaluación}
+% BORRADOR del agente (2026-12-30): el alumno lo revisa y lo reescribe con su voz.
+% Base: docs/conceptos/06-rag.md, con las fuentes consultadas el 24/11/2026.
+\subsection{Qué es y por qué se usa}\label{subsec:QueEsRAG}
+
+La \textbf{generación aumentada por recuperación} (\emph{Retrieval-Augmented Generation}, RAG) busca primero, en un conjunto de documentos, los fragmentos que pueden responder a una pregunta y se los entrega al modelo de lenguaje para que redacte la respuesta a partir de ellos. \citet{lewis2020rag} la definieron como la combinación de una memoria paramétrica, lo que el modelo aprendió al entrenarse, y otra no paramétrica, un índice en el que se busca.
+
+Los modelos de lenguaje pueden afirmar datos falsos, su conocimiento queda anticuado y es difícil saber de dónde sale lo que dicen; RAG permite actualizar ese conocimiento y añadir el de un ámbito concreto \citep{gao2023rag}. En una consulta normativa los tres problemas son graves. Un plazo inventado puede costar una sanción. Las normas cambian: de los 447 bloques en que el BOE divide las cinco normas estatales analizadas en noviembre de 2026, 131 (el 29\,\%) habían tenido más de una versión, según una medición propia. Y el agricultor necesita ver el artículo, no solo una respuesta.
+
+RAG reduce estos riesgos, pero no los elimina. \citet{magesh2024legal} evaluaron asistentes jurídicos comerciales basados en esta técnica y encontraron respuestas inventadas entre el 17 y el 33\,\% de las veces, menos que con un chatbot general pero muy por encima de lo que anunciaban sus fabricantes. De ahí dos decisiones de este trabajo: medir el sistema con preguntas propias y mostrar siempre la fuente para que el agricultor pueda comprobarla.
+
+\textbf{Alternativas.} La más sencilla es enviar al modelo toda la normativa en cada pregunta. Anthropic la recomienda cuando la base de conocimiento no llega a 200\,000 \emph{tokens} \citep{anthropic2024contextual}. Las cinco normas estatales suman unas 149\,000 palabras, que se estiman en 269\,000 \emph{tokens}, y el coste por consulta sería, según un cálculo propio, unas 137 veces mayor que con RAG. Además, en los modelos que analizaron \citet{liu2023lost} el rendimiento bajaba cuando el dato relevante quedaba en medio de un texto largo. Otra alternativa es el ajuste fino (\emph{fine-tuning}), que incorpora el conocimiento al modelo; no ofrece una fuente que citar y habría que repetirlo con cada cambio normativo.
+
+\subsection{Arquitectura}\label{subsec:ArquitecturaRAG}
+
+Un sistema RAG tiene dos recorridos. El de \textbf{ingesta} se ejecuta una vez y cada vez que cambia una norma: se obtienen los textos, se dividen en fragmentos, se convierten en vectores y se guardan. El de \textbf{consulta} se ejecuta con cada pregunta: se buscan los fragmentos más próximos y el modelo redacta la respuesta. El apartado~\ref{subsec:Plan002} describe cómo se ha construido cada uno en este proyecto.
+
+\textbf{Fragmentación.} El tamaño de los fragmentos influye en la búsqueda: uno demasiado largo mezcla temas y uno demasiado corto pierde el contexto. \citet{smith2024chunking} observaron diferencias de hasta un 9\,\% en la proporción de texto relevante recuperado según la estrategia. En un texto legal existe una división natural, el artículo, con una ventaja añadida: el fragmento coincide con la unidad que se cita.
+
+\textbf{\emph{Embeddings}.} Un \emph{embedding} es una lista de números que representa el significado de un texto, de manera que los textos parecidos quedan próximos. Al calcular el vector de cada texto por separado, los del corpus se calculan una sola vez y en cada consulta basta con el de la pregunta \citep{reimers2019sbert}. Su utilidad se comprobó con una prueba propia: la pregunta <<¿cuánto tiempo tengo que guardar los registros?>> no encuentra por palabras el artículo que ordena <<conservarlos>> durante tres años. El agricultor no habla como el BOE, y los vectores ayudan a salvar esa distancia.
+
+\textbf{Búsqueda.} Los vectores captan el significado, pero pueden fallar con términos exactos, como un número de artículo o de registro, en los que la búsqueda por palabras acierta \citep{anthropic2024contextual}. La \textbf{búsqueda híbrida} combina las dos. Una forma de unir ambas listas es la \emph{reciprocal rank fusion}, que solo usa la posición de cada resultado y evita comparar puntuaciones de escalas distintas \citep{cormack2009rrf}. Algunos sistemas añaden una reordenación con un segundo modelo, más precisa pero más lenta \citep{sbert-rerank}. Para guardar los vectores no hace falta un sistema especializado: pgvector busca de forma exacta, y los índices aproximados, como HNSW \citep{malkov2018hnsw}, solo compensan con corpus mucho mayores.
+
+\textbf{Generación con citas.} El modelo recibe los fragmentos y la instrucción de responder solo con ellos. La función de citas de la API garantiza que el texto citado existe en lo que se le ha enviado \citep{anthropic-citations}. No garantiza que ese texto respalde la afirmación, ni que toda afirmación lleve cita, ni que se haya encontrado el artículo correcto. Esas comprobaciones corresponden al sistema y a su evaluación.
+
+\subsection{Evaluación}\label{subsec:EvaluacionRAG}
+
+Conviene evaluar por separado la búsqueda y la redacción, porque una respuesta incorrecta puede deberse a cualquiera de las dos (tabla~\ref{tab:MetricasRAG}). Los criterios concretos de este proyecto figuran en la tabla~\ref{tab:CriteriosRAG}.
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\caption{Qué se mide en un sistema RAG. Elaboración propia a partir de \citet{es2023ragas} y de la documentación de Ragas \citep{ragas-faithfulness}.}
+	\label{tab:MetricasRAG}
+	\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.3\linewidth}@{}}
+		\toprule
+		\textbf{Parte} & \textbf{Pregunta} & \textbf{Cómo se mide} \\
+		\midrule
+		Búsqueda & ¿Está el artículo correcto entre los recuperados? & Sin IA, con el artículo esperado \\
+		Redacción & ¿Cada afirmación está respaldada por lo recuperado? (fidelidad) & Otro modelo o una persona \\
+		Citas & ¿Se cita el artículo esperado? & Con el artículo esperado \\
+		Abstención & ¿Reconoce que no lo sabe cuando el corpus no lo contiene, y solo entonces? & Con preguntas sin respuesta \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+La fidelidad no equivale a la corrección: una respuesta fiel a un artículo equivocado es falsa. Por eso hace falta un conjunto de preguntas propio, con la respuesta esperada y revisado por una persona.
+
+Cuando otro modelo hace de juez, sus resultados también se deben comprobar. \citet{zheng2023judge} observaron que un buen modelo coincide con las personas en más del 80\,\% de los casos, pero con sesgos, como preferir las respuestas largas o las propias. El grado de acuerdo suele expresarse con la kappa de Cohen, que descuenta las coincidencias debidas al azar. \citet{landis1977kappa} propusieron una escala para interpretarla, que se usa en el apartado~\ref{subsec:EvaluacionFinal002}.
+
+\textbf{Seguridad.} Un documento recuperado puede contener instrucciones dirigidas al modelo, y RAG no evita por sí solo ese riesgo \citep{owasp-llm01}. Un corpus cerrado y formado por normas oficiales lo reduce. La entrada menos fiable pasa a ser la pregunta, por lo que el asistente no puede escribir en el cuaderno.
 
 \section{CI/CD, DevOps y LLMOps}\label{sec:CICD}
 % Integración y despliegue continuos, contenedores, infraestructura como código;
 % evaluaciones automatizadas, observabilidad y control de costes en sistemas con
 % LLM. Cierre: qué hueco cubre este TFG.
-\pendiente{CI/CD, DevOps, LLMOps y hueco que cubre el TFG}
+% BORRADOR del agente (2026-12-30): el alumno lo revisa y lo reescribe con su voz.
+\subsection{Integración y entrega continuas}\label{subsec:CICDconcepto}
+
+La \textbf{integración continua} consiste en que cada miembro del equipo una sus cambios al código común al menos una vez al día y que cada unión se compruebe con una compilación y unas pruebas automáticas \citep{fowler2024ci}. Cuanto antes se integra, más pequeños son los conflictos. La práctica exige además que una compilación fallida se arregle de inmediato, algo que en este proyecto no siempre se cumplió (apartado~\ref{subsec:Pipeline}).
+
+La \textbf{entrega continua} va un paso más allá: el software se mantiene en un estado que permite llevarlo a producción en cualquier momento. No debe confundirse con el \textbf{despliegue continuo}, en el que cada cambio que supera las comprobaciones llega a producción de forma automática \citep{fowler2013cd}. Este trabajo aplica la integración continua y construye las imágenes de contenedor de la aplicación, pero no despliega en un servidor: el tutor y el alumno acordaron un despliegue local con Docker.
+
+Estas prácticas forman parte de \textbf{DevOps}, una combinación de cultura, prácticas y herramientas que busca entregar aplicaciones y servicios con mayor rapidez \citep{aws-devops}. Su efecto suele medirse con las métricas de DORA, que cubren la velocidad de entrega y su inestabilidad, como la frecuencia de despliegue o el porcentaje de cambios que fallan \citep{dora-metrics}. Al no haber un entorno de producción, aquí no se calculan; el proceso se mide con los datos del repositorio (apartado~\ref{sec:ResultadosProceso}).
+
+\subsection{LLMOps}\label{subsec:LLMOps}
+
+\textbf{LLMOps} designa las prácticas para gestionar y operar modelos de lenguaje, entre ellas su despliegue, su seguimiento y su evaluación \citep{google-llmops}. Es necesaria porque estos sistemas rompen un supuesto de las pruebas habituales: la misma entrada puede producir salidas distintas. Una prueba no puede exigir un texto exacto y debe comprobar propiedades, como si la respuesta cita el artículo esperado.
+
+En este proyecto se concreta en cuatro medidas:
+
+\begin{itemize}
+	\item \textbf{Pruebas sin modelo.} El pipeline sustituye la API por un cliente simulado. Así es repetible y no tiene coste.
+	\item \textbf{Evaluaciones aparte.} Las que llaman al modelo real se ejecutan bajo demanda, con un criterio y un límite de gasto fijados antes, y sus informes se guardan en el repositorio.
+	\item \textbf{Control del coste.} Cada cuenta tiene un número máximo de consultas al día y se registran los \emph{tokens} consumidos.
+	\item \textbf{Comprobaciones en código.} Ninguna respuesta se muestra sin pasar por reglas que no dependen del modelo.
+\end{itemize}
+
+\subsection{Hueco que cubre este trabajo}\label{subsec:Hueco}
+
+Las secciones anteriores describen dos carencias. Desde el punto de vista del agricultor, el cuaderno digital se vive como una obligación administrativa (apartado~\ref{subsec:Carencias}). Desde el punto de vista de la ingeniería, los agentes programan cada vez con más autonomía, pero falta saber cómo controlar lo que producen cuando el dominio está regulado.
+
+Este trabajo une las dos cuestiones en un caso completo. El producto relaciona el registro de tratamientos con la normativa mediante RAG y reglas deterministas. El proceso se desarrolla con SDD y agentes de IA, y deja constancia de lo que se decidió, se corrigió y no se cumplió, de modo que el lector pueda valorar el método con datos y no solo con el resultado.
