@@ -8,32 +8,129 @@
 % Costes directos: suscripción de Claude para el desarrollo (precio publicado ×
 % meses de uso), API con gasto propio mínimo para el RAG (según la consola),
 % infraestructura (local), equipo y licencias. Sin coste de personal (limitación).
-\pendiente{costes reales del desarrollo}
+% BORRADOR del agente (2026-12-30): el alumno lo revisa y lo reescribe con su voz.
+La tabla~\ref{tab:CostesIA} recoge los costes directos. El tiempo del alumno no se registró, por lo que no se calcula un coste de personal en este lado de la comparación. Es una limitación importante: el trabajo de especificar, revisar y aprobar existe, aunque aquí no tenga cifra.
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\caption{Costes directos del desarrollo con IA, a 30 de diciembre de 2026. Elaboración propia.}
+	\label{tab:CostesIA}
+	\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+		\toprule
+		\textbf{Concepto} & \textbf{Origen del dato} & \textbf{Coste} \\
+		\midrule
+		Suscripción de Claude & Precio publicado: 20 dólares al mes el plan Pro y 100 el plan Max, sin impuestos \citep{claude-pricing} & \pendiente{plan y meses pagados} \\
+		API, consultas (002) & Gasto anotado en los informes de evaluación & 0,67 USD \\
+		API, avisos (008) & Gasto anotado en los informes de evaluación & 0,08 USD \\
+		API, lenguaje natural (006) & Evaluación sin realizar & \pendiente{gasto de la 006} \\
+		Infraestructura & Ejecución local con Docker & 0 \\
+		\emph{Embeddings} & Modelo abierto ejecutado en local & 0 \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+El gasto en la API, 0,75 dólares en total, queda muy lejos del límite de unos 10 euros acordado con el tutor. El coste relevante del desarrollo es, por tanto, la suscripción. El equipo informático no se incluye, porque el alumno ya disponía de él.
 
 \section{Infraestructura LLM: opciones y costes}\label{sec:InfraLLM}
 % Tutoría anotada el 2026-11-09. API de Claude con gasto propio mínimo y límite de
 % unos 10 EUR en la consola; generación con Haiku; embeddings con Voyage AI (cuota
 % gratuita) o con un modelo local; modelo local de generación como alternativa.
 % Coste real de la demo y de la evaluación del RAG; precios con fuente y fecha.
-\pendiente{opciones y costes de la infraestructura LLM}
+El proyecto usa modelos de lenguaje en dos lugares, y cada uno se paga de una forma. El desarrollo se hace con una suscripción de precio fijo. El producto llama a la API, que cobra por \emph{tokens}: Claude Haiku 5.5 cuesta 0,10 dólares por millón de \emph{tokens} de entrada y 0,50 por millón de salida en peticiones de hasta 100\,000 \emph{tokens} \citep{anthropic-pricing}.
+
+El coste de una consulta se conoce porque se midió. En la evaluación final, 40 preguntas consumieron 522\,266 \emph{tokens} de entrada y 35\,834 de salida, con un coste de 0,0701 dólares: unos \textbf{0,0018 dólares por consulta}. Evaluar cuesta más que responder, ya que el modelo juez, de una gama superior, supuso otros 0,1129 dólares.
+
+Las alternativas se analizaron en el apartado~\ref{subsec:TecIA}. En coste, enviar toda la normativa en cada pregunta habría sido unas 137 veces más caro (apartado~\ref{subsec:QueEsRAG}), y un modelo de generación local cambiaría el pago por uso por un servidor más potente.
 
 \section{Coste de operación}\label{sec:CosteOperacion}
 % Coste mensual en producción (alojamiento, LLM y embeddings por consulta,
 % almacenamiento, monitorización), también por agricultor y mes.
-\pendiente{coste de operación}
+El producto se ha desplegado en local, de modo que este apartado es una estimación. Se supone un único servidor con los contenedores de la aplicación. Como referencia, un servidor de cuatro procesadores virtuales y 8\,GB de memoria costaba desde 30,49 euros al mes, sin IVA, en diciembre de 2026 \citep{hetzner-cloud}; no se ha comprobado cuántos usuarios soportaría.
+
+A ese coste fijo se suma el variable de la IA (tabla~\ref{tab:CosteConsultas}). El límite de 20 consultas diarias por cuenta funciona también como un tope de gasto.
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\caption{Coste mensual estimado de las consultas de un agricultor. Elaboración propia a partir del coste medido por consulta.}
+	\label{tab:CosteConsultas}
+	\begin{tabular}{@{}lrr@{}}
+		\toprule
+		\textbf{Uso supuesto} & \textbf{Consultas al mes} & \textbf{Coste (USD)} \\
+		\midrule
+		Ocasional & 5 & 0,009 \\
+		Frecuente & 60 & 0,11 \\
+		Máximo permitido & 600 & 1,05 \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Los \emph{embeddings} se calculan en el propio servidor y los avisos de la 008 se deciden con reglas, así que comprobar un tratamiento no gasta \emph{tokens}; solo los gasta pedir una explicación. No se han estimado las copias de seguridad, la monitorización ni el soporte a los usuarios.
 
 \section{Estimación con el enfoque clásico}\label{sec:EstimacionClasica}
 % Equipo tipo sin IA con tarifas citadas; desglose por fase contrastado con
 % COCOMO II o puntos de función; mismo alcance.
-\pendiente{estimación clásica}
+Para estimar el mismo alcance sin IA se usa COCOMO~II, un modelo que calcula el esfuerzo a partir del tamaño del código \citep{cocomo2-manual}:
+
+\begin{equation}
+	PM = A \cdot \mathit{Tama\tilde{n}o}^{\,E} \cdot \prod_i EM_i \qquad E = B + 0{,}01 \cdot \sum_{j=1}^{5} SF_j
+	\label{eq:Cocomo}
+\end{equation}
+
+donde $PM$ son los meses de trabajo de una persona y el tamaño se expresa en miles de líneas. Con la calibración del año 2000, $A=2{,}94$ y $B=0{,}91$, y los cinco factores de escala suman 18,97 en su valor nominal \citep{msdbok-cocomo, msdbok-cocomo-factores}. Se han dejado todos los factores en ese valor, por falta de datos para justificar otro, de modo que $E=1{,}0997$ y el producto de los multiplicadores vale 1.
+
+El código del producto suma 13\,887 líneas a 30 de diciembre de 2026, sin contar líneas en blanco, comentarios, pruebas ni ficheros generados. El resultado es:
+
+\[
+	PM = 2{,}94 \cdot 13{,}887^{1{,}0997} \approx 53 \text{ meses-persona}
+\]
+
+El coste laboral medio en la sección de información y comunicaciones fue de 4\,906,59 euros por trabajador y mes en el tercer trimestre de 2026 \citep{ine-etcl-2026t3}. A ese precio, la estimación asciende a unos \textbf{260\,000 euros}. El manual propone un intervalo del 80 al 125\,\% para las estimaciones realizadas con el diseño ya cerrado \citep{cocomo2-manual}: entre 42 y 66 meses-persona, o entre 208\,000 y 326\,000 euros.
+
+La cifra debe leerse con prudencia por tres razones. COCOMO~II está calibrado con proyectos de empresas, no con un trabajo individual sin cliente ni producción. Se han contado líneas físicas, mientras que el modelo cuenta instrucciones, por lo que el tamaño puede estar sobrestimado. Y ese tamaño procede de código generado con IA: un equipo humano podría haber resuelto lo mismo con menos líneas.
 
 \section{Comparativa: enfoque clásico frente a IA}\label{sec:Comparativa}
 % Tamaño (requisitos, tareas, pruebas), días con actividad frente al plazo
 % estimado y coste de herramientas; el esfuerzo de personal solo en el lado
 % clásico, declarado; costes ocultos de la IA; calidad.
-\pendiente{comparativa}
+\begin{table}[htbp]
+	\centering
+	\small
+	\caption{Comparación entre los dos enfoques, a 30 de diciembre de 2026. Elaboración propia.}
+	\label{tab:ComparativaCostes}
+	\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+		\toprule
+		& \textbf{Enfoque clásico (estimado)} & \textbf{SDD con IA (observado)} \\
+		\midrule
+		Esfuerzo & 53 meses-persona & No registrado: una persona, 27 días con \emph{commits} en 83 días naturales \\
+		Coste de personal & Unos 260\,000 euros & No calculado \\
+		Coste de herramientas & No estimado & Suscripción y 0,75 USD de API \\
+		Código de pruebas & Incluido en el esfuerzo & 15\,624 líneas, más que las 13\,887 del producto \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+La tabla~\ref{tab:ComparativaCostes} no permite afirmar cuántas veces más barato es un enfoque que otro, porque compara una estimación con una observación a la que le falta el coste principal. Sí muestra un cambio en el tipo de coste: escribir código deja de ser la partida dominante y el esfuerzo se desplaza a especificar, revisar y decidir.
+
+Ese desplazamiento tiene costes que no aparecen en ninguna factura:
+
+\begin{itemize}
+	\item \textbf{Revisión.} El código se genera más deprisa de lo que una persona puede leerlo con detalle.
+	\item \textbf{Comprensión.} Quien aprueba un código que no ha escrito tiene que dedicar tiempo a entenderlo.
+	\item \textbf{Documentación.} Las especificaciones, los planes y el registro ocupan una parte apreciable del trabajo.
+	\item \textbf{Dependencia.} El proceso está ligado a los precios y a los modelos de un proveedor.
+\end{itemize}
 
 \section{Análisis de sensibilidad}\label{sec:Sensibilidad}
 % Precio de la API y consultas por agricultor (operación); tarifa y tamaño del
 % enfoque clásico; limitaciones.
-\pendiente{sensibilidad}
+\textbf{Tamaño del código.} Es el dato que más pesa en la estimación clásica. Si un equipo humano hubiera necesitado la mitad de líneas, el resultado bajaría a 25 meses-persona y unos 122\,000 euros. La estimación sigue siendo de un orden muy superior al coste de las herramientas de IA, pero el margen de error es amplio.
+
+\textbf{Coste laboral.} El coste varía en la misma proporción que la tarifa: un 20\,\% menos la dejaría en unos 208\,000 euros.
+
+\textbf{Precio de la API.} Aunque se multiplicara por diez, una consulta costaría menos de dos céntimos de dólar. Un agricultor que hiciera 60 al mes gastaría alrededor de un dólar.
+
+\textbf{Longitud de los fragmentos.} La entrada concentra el 75\,\% del coste de una consulta. Reducir de 20 a 10 los fragmentos enviados la abarataría, a cambio de encontrar el artículo correcto en menos ocasiones (apartado~\ref{subsec:Plan002}).
+
+En resumen, las conclusiones sobre el coste de operación son sólidas, ya que parten de una medición. Las del desarrollo solo indican un orden de magnitud.

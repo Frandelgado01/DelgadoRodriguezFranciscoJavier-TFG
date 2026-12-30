@@ -532,4 +532,37 @@ La lista de avisos queda como excepción. Tardaba entre 15 y 18 segundos con 1\,
 % cambios de la spec tras su aprobación, intentos de corrección por tarea, días
 % con actividad por fase (fechas distintas con registro o commits, no duración
 % entre fechas), cobertura y resultados de pruebas, con su análisis.
-\pendiente{métricas del proceso y su análisis, al cerrar las funcionalidades}
+% BORRADOR del agente (2026-12-30): el alumno lo revisa y lo reescribe con su voz.
+% Cifras de git y del registro; se recalculan al cerrar la 006.
+Los datos de este apartado se obtienen del historial de Git y del registro del proceso (tabla~\ref{tab:MetricasProceso}). Corresponden al 30 de diciembre de 2026, con la 006 en curso. \pendiente{recalcular al cerrar la 006}
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\caption{Métricas del proceso. Elaboración propia a partir del repositorio.}
+	\label{tab:MetricasProceso}
+	\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xr@{}}
+		\toprule
+		\textbf{Métrica} & \textbf{Valor} \\
+		\midrule
+		Días con \emph{commits}, del 9 de octubre al 30 de diciembre & 27 \\
+		Filas de sesiones en el registro & 170 \\
+		Decisiones anotadas & 212 \\
+		\emph{Commits} con los intentos anotados, hasta el cierre de la 008 & 169 \\
+		\quad Sin ningún intento de corrección & 129 (76\,\%) \\
+		\quad Con un intento & 31 (18\,\%) \\
+		\quad Con dos intentos & 9 (5\,\%) \\
+		\quad Con tres intentos, el máximo permitido & 0 \\
+		Líneas del producto & 13\,887 \\
+		Líneas de pruebas & 15\,624 \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\textbf{Intentos de corrección.} En tres de cada cuatro \emph{commits} medidos, el código pasó las comprobaciones a la primera y ninguno agotó los tres intentos. El dato muestra que las tareas eran abarcables para el agente, no que el resultado fuera correcto: los defectos más importantes no los detectaron las pruebas, sino la revisión y el uso (apartado~\ref{subsec:RevisionHitos}).
+
+\textbf{Correcciones del alumno.} Ningún \emph{commit} de código lleva la marca de corrección a mano. Las tres intervenciones directas identificadas en el historial son revisiones de datos: dos sobre los tratamientos de referencia de la 008 y una con las etiquetas para contrastar al modelo juez. El resto de la intervención humana consistió en decidir, aprobar y rechazar, y consta en la tabla de decisiones.
+
+\textbf{Especificación viva.} El fichero \texttt{spec.md} aparece en 11 \emph{commits} de la 001, 5 de la 002, 27 de la 008 y 4 de la 006. El recuento incluye la redacción inicial y cambios menores, como la actualización del estado. La 008 destaca porque sus criterios se ajustaron con cada prueba real, siempre en la especificación antes que en el código.
+
+\textbf{Cobertura.} No se ha medido. \pendiente{medir la cobertura con pytest-cov y Vitest, prevista en el objetivo 6}
