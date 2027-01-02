@@ -115,10 +115,15 @@ números: miles, «litro y medio» y «cuarto»).
   la lista vacía, dice que no ha entendido un tratamiento. (REQ-60, REQ-64, REQ-67; R64)
 - [X] T-312 [US1] [US2] Implementar `paginas/tratamiento/RegistroFrase.tsx`, su ruta y los valores iniciales con marcas en `Tratamiento.tsx`. El
   borrador se pasa en memoria. Pasan las pruebas de T-311. (REQ-60, REQ-64, REQ-67; R64, R69)
-- [ ] T-313 [US1] Escribir primero las pruebas y después `backend/scripts/evaluar_frases.py`: exporta las frases a JSON para la PWA (una prueba
+- [X] T-313 [US1] Escribir primero las pruebas y después `backend/scripts/evaluar_frases.py`: exporta las frases a JSON para la PWA (una prueba
   comprueba que coincide con el YAML), y con `--real` graba respuestas, tokens, gasto y tiempos, con límite de llamadas y de gasto; se niega si
   queda alguna frase sin revisar. Prueba de Vitest que reproduce las respuestas con `emparejar.ts` y calcula SC-601 y SC-602; hasta T-316 usa
   respuestas simuladas, señaladas como tales. (REQ-69; SC-601, SC-602; R68)
+  *Hecho (2027-01-02)*: la lógica está en `backend/src/cuaderno/borradores/evaluacion.py` y el script solo la llama. La exportación
+  (`evaluacion/frases.json`) pasa cada repetición por `comprobar`, como la API, y lleva el cuaderno de prueba con la forma de los catálogos de la
+  PWA. Las respuestas simuladas (`evaluacion/respuestas-simuladas.yaml`, una repetición por frase) llevan a propósito errores que el modelo
+  podría cometer, y la prueba comprueba que no llegan al formulario. `--conjunto ajuste` sirve para T-314. La pasada real se prueba con un
+  cliente falso y el script nunca se ha ejecutado con `--real`. La medida está en `frontend/tests/borrador/medir.ts`.
 - [ ] T-314 **Con permiso del alumno**, prueba previa con las 5 frases de ajuste, una llamada por frase y 0,02 USD como máximo: comprobar que Haiku
   acepta el esquema (R60). Aquí se ajusta la instrucción si hace falta; con T-316 hecha, ya no. (REQ-62; R60)
 - [ ] T-315 **El alumno** revisa las 20 frases y sus borradores esperados, corrige lo que haga falta y las marca con `revisada: true`. Va en su

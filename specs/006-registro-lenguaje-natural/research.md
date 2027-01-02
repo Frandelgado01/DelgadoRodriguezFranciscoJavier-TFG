@@ -175,6 +175,12 @@ R63, y el agricultor confirma antes de guardar. Las frases de referencia incluye
    ajustar la instrucción si hace falta; después de la pasada ya no se ajusta.
 3. Una prueba de Vitest reproduce esas respuestas con `emparejar.ts` y calcula SC-601 y SC-602; el CI falla si no se cumplen. Antes de
    la pasada real usa respuestas simuladas escritas a mano.
+   **Concreción (T-313, 2027-01-02)**:
+   - El script exporta a `evaluacion/frases.json` las frases de referencia, el cuaderno de prueba y cada repetición ya pasada por
+     `comprobar`, como la da la API.
+   - Vitest la lee y compara campo a campo con el borrador esperado. SC-601 = campos esperados con su valor / campos esperados con
+     valor; SC-602 = campos rellenados con el valor esperado / campos rellenados.
+   - Las respuestas simuladas están en `evaluacion/respuestas-simuladas.yaml`; la exportación y la prueba lo dicen.
 
 **Estimación del gasto** (a comprobar en la pasada): unas 60 peticiones (20 frases por 3 repeticiones) de alrededor de 1 000 tokens
 de entrada y 200 de salida, del orden de 0,015 USD con los precios de Haiku 5.5 (la estimación anterior, de 0,005 USD, era para una
