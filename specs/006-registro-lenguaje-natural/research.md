@@ -187,6 +187,11 @@ R63, y el agricultor confirma antes de guardar. Las frases de referencia incluye
    se elige la mejor: SC-601 y SC-602 se calculan sobre todas las repeticiones, y se informa también de cada una. Antes, una prueba
    previa con 5 frases de ajuste, distintas de las de referencia y que no cuentan en los resultados, para comprobar el esquema y
    ajustar la instrucción si hace falta; después de la pasada ya no se ajusta.
+   **Llamadas fallidas (fijado antes de la pasada, 2027-01-02)**: una llamada que falla (error de la API, final distinto de
+   `end_turn` o salida que no cumple el esquema) cuenta como un borrador vacío, como ya hace el programa: no rellena ningún campo,
+   así que baja SC-601 y no afecta a SC-602. No se repite. El informe dice cuántas hubo.
+   **Commit con el que se mide (T-316)**: el código de `46371ee`, con el CI en verde y el árbol de trabajo limpio. El commit que
+   añade este texto solo cambia la documentación.
 3. Una prueba de Vitest reproduce esas respuestas con `emparejar.ts` y calcula SC-601 y SC-602; el CI falla si no se cumplen. Antes de
    la pasada real usa respuestas simuladas escritas a mano.
    **Concreción (T-313, 2027-01-02)**:
