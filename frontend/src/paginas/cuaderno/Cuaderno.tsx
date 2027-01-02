@@ -130,6 +130,7 @@ export function Cuaderno() {
       {mensaje && <p role="status">{mensaje}</p>}
       <nav>
         <Enlace a="/tratamiento/nuevo">Registrar un tratamiento</Enlace>{" "}
+        <Enlace a="/tratamiento/frase">Registrar con una frase</Enlace>{" "}
         <Enlace a="/explotacion">Datos de la explotación</Enlace>{" "}
         <Enlace a="/productos-autorizados">Plazos de seguridad</Enlace>{" "}
         <Enlace a="/consultas">Consultas normativas</Enlace>

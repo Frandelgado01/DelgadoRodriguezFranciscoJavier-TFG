@@ -1,0 +1,141 @@
+{
+  "simuladas": false,
+  "conjunto": "ajuste",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2027-01-02",
+  "repeticiones": 1,
+  "gasto": {
+    "usd": 0.0010065,
+    "tokens_entrada": 5020,
+    "tokens_salida": 1009,
+    "tope": 0.02
+  },
+  "parada": null,
+  "frases": {
+    "A01": [
+      {
+        "menciones": [
+          {
+            "tipo": "fecha",
+            "fragmento": "esta mañana",
+            "fecha": "2026-06-03"
+          },
+          {
+            "tipo": "producto",
+            "fragmento": "3 litros de Karate",
+            "texto": "Karate",
+            "cantidad": 3,
+            "unidad": "l"
+          },
+          {
+            "tipo": "parcela",
+            "fragmento": "en el Olivar",
+            "texto": "Olivar"
+          },
+          {
+            "tipo": "plaga",
+            "fragmento": "contra el prays",
+            "texto": "prays"
+          }
+        ],
+        "tokens_entrada": 1007,
+        "tokens_salida": 161,
+        "segundos": 3.285
+      }
+    ],
+    "A02": [
+      {
+        "menciones": [
+          {
+            "tipo": "fecha",
+            "fragmento": "el viernes pasado",
+            "fecha": "2026-05-29"
+          },
+          {
+            "tipo": "parcela",
+            "fragmento": "las dos viñas",
+            "texto": "las dos viñas"
+          },
+          {
+            "tipo": "producto",
+            "fragmento": "Actlet",
+            "texto": "Actlet"
+          }
+        ],
+        "tokens_entrada": 1002,
+        "tokens_salida": 500,
+        "segundos": 2.723
+      }
+    ],
+    "A03": [
+      {
+        "menciones": [
+          {
+            "tipo": "producto",
+            "fragmento": "un litro y medio de Decis Evo",
+            "texto": "Decis Evo",
+            "cantidad": 1.5,
+            "unidad": "l"
+          },
+          {
+            "tipo": "parcela",
+            "fragmento": "en la 3",
+            "texto": "la 3"
+          },
+          {
+            "tipo": "equipo",
+            "fragmento": "con la mochila",
+            "texto": "la mochila"
+          }
+        ],
+        "tokens_entrada": 1005,
+        "tokens_salida": 134,
+        "segundos": 1.458
+      }
+    ],
+    "A04": [
+      {
+        "menciones": [],
+        "tokens_entrada": 990,
+        "tokens_salida": 11,
+        "segundos": 0.861
+      }
+    ],
+    "A05": [
+      {
+        "menciones": [
+          {
+            "tipo": "fecha",
+            "fragmento": "ayer",
+            "fecha": "2026-06-02"
+          },
+          {
+            "tipo": "parcela",
+            "fragmento": "la parcela 6",
+            "texto": "la parcela 6"
+          },
+          {
+            "tipo": "producto",
+            "fragmento": "150 gramos de Actlet",
+            "texto": "Actlet",
+            "cantidad": 150,
+            "unidad": "otra"
+          },
+          {
+            "tipo": "plaga",
+            "fragmento": "contra el mildiu",
+            "texto": "mildiu"
+          },
+          {
+            "tipo": "equipo",
+            "fragmento": "con el atomizador",
+            "texto": "atomizador"
+          }
+        ],
+        "tokens_entrada": 1016,
+        "tokens_salida": 203,
+        "segundos": 1.265
+      }
+    ]
+  }
+}

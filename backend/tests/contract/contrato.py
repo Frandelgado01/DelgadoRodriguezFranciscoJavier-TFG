@@ -1,10 +1,10 @@
 """Utilidad de prueba de contrato (T-08; research R7, principio I).
 
 Compara el contrato de diseño de una funcionalidad (`specs/<carpeta>/contracts/openapi.yaml`; la 001
-por omisión, la 002 desde T-100 y la 008 desde T-200) con el OpenAPI que genera FastAPI. Para cada
-operación pedida comprueba que la API tiene la ruta, el método y todos los códigos de estado
-documentados en el contrato. Cada historia la usa en su prueba de contrato con la lista de las
-operaciones que implementa; T-68 la usa con todas.
+por omisión, la 002 desde T-100, la 008 desde T-200 y la 006 desde T-300) con el OpenAPI que genera
+FastAPI. Para cada operación pedida comprueba que la API tiene la ruta, el método y todos los
+códigos de estado documentados en el contrato. Cada historia la usa en su prueba de contrato con la
+lista de las operaciones que implementa; T-68 la usa con todas.
 
 Las rutas son relativas al servidor `/api` en los dos documentos (la API se monta en `/api`).
 """
@@ -22,6 +22,7 @@ CARPETAS = {
     "001": "001-registro-tratamientos",
     "002": "002-consultas-normativas",
     "008": "008-avisos-normativos",
+    "006": "006-registro-lenguaje-natural",
 }
 """Carpeta de la spec de cada funcionalidad con contrato."""
 
@@ -30,7 +31,7 @@ Operacion = tuple[str, str]
 
 
 def fichero_contrato(funcionalidad: str = "001") -> Path:
-    """Ruta del contrato de diseño de la funcionalidad ("001", "002" o "008")."""
+    """Ruta del contrato de diseño de la funcionalidad ("001", "002", "008" o "006")."""
     return CARPETA_SPECS / CARPETAS[funcionalidad] / "contracts" / "openapi.yaml"
 
 

@@ -7,10 +7,12 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../src/App";
+import { dejarBorrador } from "../../src/borrador/pendiente";
 import { abrirBase } from "../../src/db/base";
 import type { BaseLocal } from "../../src/db/esquema";
 import { Cuaderno } from "../../src/paginas/cuaderno/Cuaderno";
 import { Tratamiento } from "../../src/paginas/tratamiento/Tratamiento";
+import { parcelaVacia, productoVacio, valoresVacios } from "../../src/paginas/tratamiento/datos";
 import { guardarSesion } from "../../src/sesion";
 import { guardarProducto, guardarTratamiento, type TratamientoNuevo } from "../../src/sync/cola";
 import { sincronizar } from "../../src/sync/vaciado";
@@ -936,5 +938,152 @@ describe("corregir un registro rechazado (REQ-06, escenario 10; R16)", () => {
     await sembrar([DE_BAJA_ERROR]);
     await abrir(RECHAZADO.id);
     expect(opciones("Producto")).toContain("Recién dado de alta (nº ES-9)");
+  });
+});
+
+describe("borrador de una frase (T-311 de la 006; REQ-64, REQ-80; R64)", () => {
+  const DE_LA_FRASE = { tipo: "de-la-frase" } as const;
+  const sinEmparejar = (entendido: string) => ({ tipo: "sin-emparejar", entendido }) as const;
+
+  /** Borrador como el que deja «Registrar con una frase»: sin aplicador ni superficie, que la frase no dice. */
+  function borrador(conSegundoProducto = false) {
+    const valores = valoresVacios();
+    valores.fecha = "2026-03-14";
+    valores.parcelas = [
+      {
+        ...parcelaVacia(),
+        parcelaId: "par-1",
+        cultivoEspecie: "Vitis vinifera",
+        cultivoVariedad: "Airén",
+        codigoCultivo: VID,
+      },
+    ];
+    valores.productos = [{ ...productoVacio(), productoId: "pro-1", cantidad: "2", unidadMedida: "L" }];
+    if (conSegundoProducto) valores.productos.push(productoVacio());
+    valores.problema = "mildiu";
+    valores.equipoId = "equ-1";
+    dejarBorrador({
+      valores,
+      marcas: {
+        fecha: DE_LA_FRASE,
+        "parcelas.0.parcelaId": DE_LA_FRASE,
+        "productos.0.productoId": DE_LA_FRASE,
+        "productos.0.cantidad": DE_LA_FRASE,
+        ...(conSegundoProducto ? { "productos.1.productoId": sinEmparejar("Mancozeb") } : {}),
+        codigoPlaga: sinEmparejar("mildiu"),
+        problema: DE_LA_FRASE,
+        equipoId: DE_LA_FRASE,
+      },
+    });
+  }
+
+  /** Textos que describen un campo: su ayuda, su marca y su error. */
+  function descripcionDe(etiqueta: string, indice = 0): string {
+    const campo = screen.getAllByLabelText(etiqueta)[indice];
+    return (campo?.getAttribute("aria-describedby") ?? "")
+      .split(" ")
+      .map((id) => document.getElementById(id)?.textContent ?? "")
+      .join(" ");
+  }
+
+  afterEach(() => {
+    dejarBorrador(null);
+    vi.restoreAllMocks();
+  });
+
+  it("abre el formulario con los valores del borrador y sus marcas «De la frase» y «Has escrito: …»", async () => {
+    borrador(true);
+    await abrir();
+
+    expect(screen.getByText(/Borrador preparado a partir de tu frase/)).toBeTruthy();
+    expect(screen.getByLabelText("Fecha")).toHaveProperty("value", "2026-03-14");
+    expect(screen.getByLabelText("Parcela")).toHaveProperty("value", "par-1");
+    expect(screen.getAllByLabelText("Cantidad")[0]).toHaveProperty("value", "2");
+    for (const campo of ["Fecha", "Parcela", "Cantidad", "Equipo de aplicación", "Plaga o problema a controlar"]) {
+      expect(descripcionDe(campo)).toContain("De la frase");
+    }
+    expect(descripcionDe("Producto", 1)).toContain("Has escrito: «Mancozeb»");
+    expect(descripcionDe("Plaga del listado (opcional)")).toContain("Has escrito: «mildiu»");
+    // Lo no mencionado queda como en el formulario normal, sin marca.
+    expect(screen.getByLabelText("Aplicador")).toHaveProperty("value", "");
+    expect(screen.getByLabelText("Eficacia (opcional)")).toHaveProperty("value", "");
+    expect(descripcionDe("Aplicador")).toBe("");
+  });
+
+  it("al cambiar un campo desaparece su marca y las demás siguen", async () => {
+    borrador();
+    await abrir();
+    await escribir("Cantidad", "3");
+    await elegir("Equipo de aplicación", "Pulverizador (ROMA ES13)");
+
+    expect(descripcionDe("Cantidad")).not.toContain("De la frase");
+    expect(descripcionDe("Equipo de aplicación")).not.toContain("De la frase");
+    expect(descripcionDe("Fecha")).toContain("De la frase");
+  });
+
+  it("al elegir la plaga del listado desaparece «Has escrito»", async () => {
+    borrador();
+    await abrir();
+    await elegir("Plaga del listado (opcional)", "Mildiu de la vid");
+    expect(descripcionDe("Plaga del listado (opcional)")).not.toContain("Has escrito");
+  });
+
+  it("nada se guarda en el dispositivo hasta «Guardar»", async () => {
+    borrador();
+    await abrir();
+    expect(await enCola()).toEqual([]);
+    expect(await base.tratamientos.count()).toBe(0);
+  });
+
+  it("al guardar se aplican las validaciones de la 001 (REQ-02, REQ-04)", async () => {
+    borrador();
+    await abrir();
+    await pulsar("Guardar el tratamiento");
+
+    expect(errorDe("Aplicador")).not.toBe("");
+    expect(errorDe("Superficie tratada (ha)")).not.toBe("");
+    expect(await enCola()).toEqual([]);
+  });
+
+  it("y, con conexión, los avisos de la 008 antes de guardar (REQ-80)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, opciones: RequestInit) => {
+        if (`${opciones.method} ${url}` !== "POST /api/avisos/comprobar") throw new TypeError("Failed to fetch");
+        return new Response(
+          JSON.stringify({
+            avisos: [
+              {
+                tipo: "dosis_superior",
+                gravedad: "posible_incumplimiento",
+                parcelaId: null,
+                mensaje: "La dosis es mayor que la máxima autorizada.",
+                queHacer: "Revisa la etiqueta del producto.",
+                fechaListado: "2026-11-23",
+                fuentes: [],
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }),
+    );
+    borrador();
+    await abrir();
+    await elegir("Aplicador", "Juan Pérez");
+    await escribir("Superficie tratada (ha)", "1");
+    await pulsar("Guardar el tratamiento");
+
+    expect(await screen.findByRole("region", { name: "Antes de guardar, revisa estos avisos" })).toBeTruthy();
+    expect(await enCola()).toEqual([]);
+  });
+
+  it("el borrador se usa una sola vez: al volver a abrir el formulario, está vacío y con la fecha de hoy", async () => {
+    borrador();
+    await abrir();
+    cleanup();
+    await abrir();
+    expect(screen.getByLabelText("Fecha")).toHaveProperty("value", "2026-03-15");
+    expect(screen.queryByText(/Borrador preparado a partir de tu frase/)).toBeNull();
   });
 });
