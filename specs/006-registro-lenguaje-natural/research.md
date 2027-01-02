@@ -226,6 +226,26 @@ con los precios de Haiku 5.5 (la estimación anterior, de 0,005 USD, era para un
   coinciden con lo esperado.
 - Las respuestas están en `evaluacion/informes/2027-01-02-ajuste-respuestas.json`.
 
+**Pasada real (T-316, 2027-01-02)**
+- Condiciones: con permiso del alumno, una sola vez; 22 frases por 3 repeticiones (66 llamadas), tope de 0,10 USD; código de
+  `46371ee`. Respuestas tal como llegaron en `evaluacion/informes/2027-01-02-frases-respuestas.json` (commit `3e7d5af`).
+- Llamadas fallidas: 0. La pasada no se paró.
+- Gasto (SC-605): 0,0122 USD (0,0122278), 66 453 tokens de entrada y 11 165 de salida, calculado con los mismos precios que
+  T-314. Cumple: menos de 0,10 USD.
+- Tiempos (SC-604): de 0,56 a 2,67 s por llamada, con una media de 1,32 s. 66 de 66 por debajo de 10 s (100 %). Es el tiempo de
+  la llamada al modelo desde el script, sin la red del móvil ni la API del cuaderno.
+- SC-601: 225/237 (94,9 %) en total, y 75/79 en cada repetición. Cumple (≥ 90 %).
+- SC-602: 225/231 (97,4 %) en total, y 75/77 en cada repetición. **No cumple (criterio: 100 %).** Los 6 campos que no coinciden
+  son la plaga de F06 y la de F13, en las 3 repeticiones. Ninguno es un dato que no esté en la frase.
+  - F06: el modelo da la plaga como «la polilla del racimo» y, sin parcela, queda como texto con el artículo; se esperaba
+    «polilla del racimo».
+  - F13: el modelo da las dos parcelas en una sola mención («5 y 6»), `emparejar` no la reconoce y, sin cultivo, la plaga queda
+    como el texto «mildiu» en lugar de 8.48.5.3.
+- Repeticiones: las 3 dan el mismo formulario en las 22 frases. En 10 cambia solo la forma del fragmento o del texto («la parcela
+  3» frente a «parcela 3»).
+- Pendiente de la decisión del alumno. No se han sustituido las respuestas simuladas ni cambiado el código, la instrucción, las
+  frases ni los criterios, y no se ha repetido la pasada.
+
 **Motivo**: el CI no tiene clave ni gasta, y aun así comprueba el emparejamiento con respuestas reales del modelo.
 
 ## R69. Dictado

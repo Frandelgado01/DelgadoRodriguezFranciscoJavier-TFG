@@ -138,6 +138,11 @@ números: miles, «litro y medio» y «cuarto»).
 - [ ] T-316 **Con permiso del alumno**, pasada real única: 22 frases por 3 repeticiones (66 llamadas) y menos de 0,10 USD. Criterio fijado antes de
   medir: SC-601 (90 %) y SC-602 (100 %) sobre todas las repeticiones, y se informa también de cada una. Si no se cumple, no se ajusta ni se
   repite: se para y decide el alumno. Las respuestas grabadas sustituyen a las simuladas en el CI. (REQ-69; SC-601, SC-602, SC-604, SC-605)
+  *Pasada hecha (2027-01-02), pendiente de la decisión del alumno*:
+  - SC-601: 94,9 %. Cumple.
+  - SC-602: 97,4 %. **No cumple**: la plaga de F06 y la de F13, en las 3 repeticiones.
+  - SC-604: 100 % de las llamadas por debajo de 10 s. SC-605: 0,0122 USD.
+  - No se ha sustituido nada. Detalle en R68.
 - [ ] T-317 [US1] Escribir la E2E mínima en `e2e/frase.spec.ts` con la API simulada: frase, borrador con marcas, corregir un campo, aviso de dosis
   de la 008, «Guardar igualmente» y tratamiento en el cuaderno. (REQ-60, REQ-64; principio III)
 - [ ] T-318 Recorrer el [quickstart](quickstart.md) (el alumno, los escenarios 1 a 7 y 10; el 10, con un móvil), comprobar que cada REQ tiene una
