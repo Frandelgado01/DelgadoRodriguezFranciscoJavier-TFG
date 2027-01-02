@@ -175,7 +175,8 @@ formulario normal sigue disponible.
   apoyo: REQ-37 de la 002.*
 - **REQ-68**: Ninguna instrucción contenida en la frase MUST cambiar REQ-61 a REQ-65, y la preparación del borrador MUST NOT poder
   crear, cambiar ni borrar datos del cuaderno. *Fuente: constitución, principio VI; apoyo: REQ-38 de la 002.*
-- **REQ-69**: MUST existir un conjunto versionado de unas 20 frases de referencia, escritas o revisadas por el alumno, con un
+- **REQ-69**: MUST existir un conjunto versionado de unas 20 frases de referencia (22 en el conjunto revisado por el alumno el
+  2027-01-02), escritas o revisadas por el alumno, con un
   cuaderno de prueba y el borrador esperado de cada una (incluidas frases con datos que no coinciden, ambiguas, sin fecha, con
   unidades no válidas y con instrucciones), y un procedimiento repetible que mida SC-601 y SC-602: con el modelo simulado en el CI
   y una sola pasada real con permiso del alumno, con cada frase repetida 3 veces y sin elegir la mejor repetición; antes, una prueba

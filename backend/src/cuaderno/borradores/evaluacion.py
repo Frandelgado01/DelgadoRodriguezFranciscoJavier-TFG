@@ -29,6 +29,10 @@ from cuaderno.consultas.evaluacion import PRECIOS
 from cuaderno.consultas.generar import MODELO, ClienteClaude, NoDisponible
 from cuaderno.esquemas.borrador import Mencion as MencionAPI
 
+# Límite de llamadas por omisión de la pasada real (T-316): 22 frases de referencia por 3
+# repeticiones.
+MAX_LLAMADAS = 66
+
 AVISO_SIMULADAS = (
     "Respuestas SIMULADAS, escritas a mano por el agente, no devueltas por el modelo: prueban el "
     "procedimiento, no miden SC-601 ni SC-602. Las sustituye la pasada real (T-316; R68)."

@@ -91,7 +91,7 @@ Salen de contrastar el plan con la 008 ya implementada. El alumno las aprobó ju
   Corregida el 2026-12-30: entre varias plagas autorizadas que coinciden, la que contiene a todas las demás («pulgón» → 6.2.2.3.3).
   Corregida otra vez el 2026-12-30: una mención de fecha sin `fecha` deja la fecha vacía y marcada con su fragmento (REQ-65).
   Y otra: una mención con la unidad `otra`, aunque no tenga cantidad, deja la cantidad vacía y marcada (REQ-65).
-- [X] T-310 [P] [US1] Proponer `evaluacion/frases.yaml`: 20 frases de referencia con su fecha del día, su cuaderno de prueba y el borrador esperado,
+- [X] T-310 [P] [US1] Proponer `evaluacion/frases.yaml`: 20 frases de referencia (22 tras H16) con su fecha del día, su cuaderno de prueba y el borrador esperado,
   todas con `revisada: false`; y, aparte, 5 frases de ajuste que no se cuentan en los resultados. Casos: completa, sin coincidencia, ambigua, sin
   fecha, fecha relativa, varias fechas, unidad no válida, mezcla, varias parcelas, sin tratamiento e instrucciones. (REQ-69; R68)
   Tras H16 (2026-12-30) se añade F21, con una fecha futura (REQ-65), y F22, con dos garrafas de 5 litros (REQ-62, REQ-65).
@@ -126,11 +126,11 @@ números: miles, «litro y medio» y «cuarto»).
   cliente falso y el script nunca se ha ejecutado con `--real`. La medida está en `frontend/tests/borrador/medir.ts`.
 - [ ] T-314 **Con permiso del alumno**, prueba previa con las 5 frases de ajuste, una llamada por frase y 0,02 USD como máximo: comprobar que Haiku
   acepta el esquema (R60). Aquí se ajusta la instrucción si hace falta; con T-316 hecha, ya no. (REQ-62; R60)
-- [X] T-315 **El alumno** revisa las 20 frases y sus borradores esperados, corrige lo que haga falta y las marca con `revisada: true`. Va en su
+- [X] T-315 **El alumno** revisa las 22 frases y sus borradores esperados, corrige lo que haga falta y las marca con `revisada: true`. Va en su
   propio commit. (REQ-69; principio II)
   *Hecho (2027-01-02)*: el alumno revisó F01 a F22 con sus borradores esperados, con la ayuda de Claude en la aplicación de escritorio, que
   se las explicó, y todas son correctas sin cambios. El agente solo puso la marca `revisada: true` y volvió a exportar `evaluacion/frases.json`.
-- [ ] T-316 **Con permiso del alumno**, pasada real única: 20 frases por 3 repeticiones (60 llamadas) y menos de 0,10 USD. Criterio fijado antes de
+- [ ] T-316 **Con permiso del alumno**, pasada real única: 22 frases por 3 repeticiones (66 llamadas) y menos de 0,10 USD. Criterio fijado antes de
   medir: SC-601 (90 %) y SC-602 (100 %) sobre todas las repeticiones, y se informa también de cada una. Si no se cumple, no se ajusta ni se
   repite: se para y decide el alumno. Las respuestas grabadas sustituyen a las simuladas en el CI. (REQ-69; SC-601, SC-602, SC-604, SC-605)
 - [ ] T-317 [US1] Escribir la E2E mínima en `e2e/frase.spec.ts` con la API simulada: frase, borrador con marcas, corregir un campo, aviso de dosis

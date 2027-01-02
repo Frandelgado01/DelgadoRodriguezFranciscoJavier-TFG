@@ -5,7 +5,9 @@ falso, y nunca se ejecuta el script con esa opción. Las respuestas simuladas es
 señaladas como tales hasta la pasada real (T-316).
 """
 
+import importlib.util
 import json
+import sys
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -17,6 +19,7 @@ import yaml
 
 from cuaderno.borradores.evaluacion import (
     AVISO_SIMULADAS,
+    MAX_LLAMADAS,
     ErrorFrases,
     cargar,
     cargar_respuestas,
@@ -31,6 +34,7 @@ from cuaderno.borradores.extraer import MODELO
 RAIZ = Path(__file__).resolve().parents[3]
 FRASES = RAIZ / "evaluacion" / "frases.yaml"
 JSON_PWA = RAIZ / "evaluacion" / "frases.json"
+SCRIPT = RAIZ / "backend" / "scripts" / "evaluar_frases.py"
 HOY = date(2026, 5, 12)
 
 CUADERNO: dict[str, Any] = {
@@ -321,7 +325,7 @@ def _pasada(conjunto: Any, cliente: ClienteFalso, **opciones: Any) -> dict[str, 
     por_defecto: dict[str, Any] = {
         "elegidas": "frases",
         "repeticiones": 3,
-        "max_llamadas": 60,
+        "max_llamadas": MAX_LLAMADAS,
         "tope": 0.10,
         "fecha": HOY,
         "reloj": Reloj(),
@@ -338,12 +342,36 @@ def test_req69_la_pasada_real_se_niega_si_queda_alguna_frase_sin_revisar(tmp_pat
     assert cliente.messages.peticiones == []
 
 
-def test_req69_el_conjunto_versionado_no_permite_todavia_la_pasada_real() -> None:
-    """REQ-69: hasta que el alumno revise las frases (T-315), la pasada real se niega."""
+def test_req69_el_conjunto_revisado_cabe_en_el_limite_de_la_pasada_real() -> None:
+    """REQ-69 (T-316): las 22 frases, revisadas por el alumno (T-315), por 3 repeticiones son
+    66 llamadas, justo el límite por omisión; con un cliente falso, sin llamar a la API."""
+    conjunto = cargar(FRASES)
+    assert sin_revisar(conjunto) == []
+    assert len(conjunto["frases"]) == 22
+    assert MAX_LLAMADAS == 66
     cliente = ClienteFalso()
-    with pytest.raises(ErrorFrases, match="sin revisar"):
-        _pasada(cargar(FRASES), cliente)
-    assert cliente.messages.peticiones == []
+    resultado = _pasada(conjunto, cliente, max_llamadas=MAX_LLAMADAS)
+    assert len(cliente.messages.peticiones) == 66
+    assert resultado["parada"] is None
+    with pytest.raises(ErrorFrases, match="66 llamadas"):
+        _pasada(conjunto, ClienteFalso(), max_llamadas=MAX_LLAMADAS - 1)
+
+
+def test_req69_el_script_usa_por_omision_66_llamadas_y_010_usd(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """REQ-69, SC-605: sin opciones, el script limita la pasada real a 66 llamadas y 0,10 USD.
+    Solo se leen las opciones: no se ejecuta la pasada."""
+    spec = importlib.util.spec_from_file_location("evaluar_frases", SCRIPT)
+    assert spec is not None and spec.loader is not None
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    monkeypatch.setattr(sys, "argv", ["evaluar_frases.py"])
+    opciones = script._argumentos()
+    assert opciones.max_llamadas == MAX_LLAMADAS
+    assert opciones.tope == 0.10
+    assert opciones.repeticiones == 3
+    assert opciones.real is False
 
 
 def test_req69_la_pasada_se_niega_si_pasaria_del_limite_de_llamadas(tmp_path: Path) -> None:

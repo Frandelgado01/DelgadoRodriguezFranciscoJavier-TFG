@@ -164,7 +164,7 @@ R63, y el agricultor confirma antes de guardar. Las frases de referencia incluye
 
 **Decisión**: grabar una vez y reproducir en el CI.
 
-1. `evaluacion/frases.yaml`: unas 20 frases con su cuaderno de prueba y el borrador esperado. El agente propone un borrador del
+1. `evaluacion/frases.yaml`: 22 frases (eran 20; F21 y F22 se añadieron tras H16) con su cuaderno de prueba y el borrador esperado. El agente propone un borrador del
    conjunto; el alumno lo revisa y lo corrige antes de medir (como el etiquetado de la 002). Incluye los casos de la spec: sin
    coincidencia, ambigua, sin fecha, unidad no válida, sin tratamiento, varias fechas e instrucciones.
 2. `backend/scripts/evaluar_frases.py --real`: con permiso del alumno, una sola pasada real que guarda las menciones devueltas en
@@ -182,9 +182,9 @@ R63, y el agricultor confirma antes de guardar. Las frases de referencia incluye
      valor; SC-602 = campos rellenados con el valor esperado / campos rellenados.
    - Las respuestas simuladas están en `evaluacion/respuestas-simuladas.yaml`; la exportación y la prueba lo dicen.
 
-**Estimación del gasto** (a comprobar en la pasada): unas 60 peticiones (20 frases por 3 repeticiones) de alrededor de 1 000 tokens
-de entrada y 200 de salida, del orden de 0,015 USD con los precios de Haiku 5.5 (la estimación anterior, de 0,005 USD, era para una
-sola repetición); muy por debajo de SC-605.
+**Estimación del gasto** (a comprobar en la pasada): 66 peticiones (22 frases por 3 repeticiones; 66 es también el límite de
+llamadas por omisión de `evaluar_frases.py`) de alrededor de 1 000 tokens de entrada y 200 de salida, del orden de 0,015 USD
+con los precios de Haiku 5.5 (la estimación anterior, de 0,005 USD, era para una sola repetición); muy por debajo de SC-605.
 
 **Motivo**: el CI no tiene clave ni gasta, y aun así comprueba el emparejamiento con respuestas reales del modelo.
 

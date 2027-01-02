@@ -14,7 +14,7 @@ en evaluacion/informes/AAAA-MM-DD-frases-respuestas.json (o AAAA-MM-DD-ajuste-re
     # Prueba previa con las 5 frases de ajuste (T-314):
     CUADERNO_CLAVE_ANTHROPIC=... uv run python scripts/evaluar_frases.py --real --conjunto ajuste \
         --repeticiones 1 --max-llamadas 5 --tope 0.02
-    # Pasada real única (T-316):
+    # Pasada real única (T-316): 22 frases por 3 repeticiones, 66 llamadas (el límite por omisión):
     CUADERNO_CLAVE_ANTHROPIC=... uv run python scripts/evaluar_frases.py --real --tope 0.10
 
 La clave se lee de `CUADERNO_CLAVE_ANTHROPIC` y nunca se escribe en la salida ni en los ficheros.
@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Any
 
 from cuaderno.borradores.evaluacion import (
+    MAX_LLAMADAS,
     ErrorFrases,
     cargar,
     cargar_respuestas,
@@ -58,7 +59,7 @@ def _argumentos() -> argparse.Namespace:
     argumentos.add_argument("--real", action="store_true", help="llama a la API de Claude")
     argumentos.add_argument("--conjunto", choices=["frases", "ajuste"], default="frases")
     argumentos.add_argument("--repeticiones", type=int, default=3)
-    argumentos.add_argument("--max-llamadas", type=int, default=60)
+    argumentos.add_argument("--max-llamadas", type=int, default=MAX_LLAMADAS)
     argumentos.add_argument("--tope", type=float, default=0.10, help="USD (SC-605)")
     opciones = argumentos.parse_args()
     if opciones.tope <= 0 or opciones.repeticiones < 1 or opciones.max_llamadas < 1:
