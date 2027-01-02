@@ -91,6 +91,8 @@ Salen de contrastar el plan con la 008 ya implementada. El alumno las aprobó ju
   Corregida el 2026-12-30: entre varias plagas autorizadas que coinciden, la que contiene a todas las demás («pulgón» → 6.2.2.3.3).
   Corregida otra vez el 2026-12-30: una mención de fecha sin `fecha` deja la fecha vacía y marcada con su fragmento (REQ-65).
   Y otra: una mención con la unidad `otra`, aunque no tenga cantidad, deja la cantidad vacía y marcada (REQ-65).
+  Corregida el 2027-01-02, a partir de A03 en T-314: antes de comparar se quita un solo artículo inicial de lo dicho (equipos, productos y
+  plagas) y, en las parcelas por nombre, también del nombre de la parcela (R63).
 - [X] T-310 [P] [US1] Proponer `evaluacion/frases.yaml`: 20 frases de referencia (22 tras H16) con su fecha del día, su cuaderno de prueba y el borrador esperado,
   todas con `revisada: false`; y, aparte, 5 frases de ajuste que no se cuentan en los resultados. Casos: completa, sin coincidencia, ambigua, sin
   fecha, fecha relativa, varias fechas, unidad no válida, mezcla, varias parcelas, sin tratamiento e instrucciones. (REQ-69; R68)
@@ -124,11 +126,11 @@ números: miles, «litro y medio» y «cuarto»).
   PWA. Las respuestas simuladas (`evaluacion/respuestas-simuladas.yaml`, una repetición por frase) llevan a propósito errores que el modelo
   podría cometer, y la prueba comprueba que no llegan al formulario. `--conjunto ajuste` sirve para T-314. La pasada real se prueba con un
   cliente falso y el script nunca se ha ejecutado con `--real`. La medida está en `frontend/tests/borrador/medir.ts`.
-- [ ] T-314 **Con permiso del alumno**, prueba previa con las 5 frases de ajuste, una llamada por frase y 0,02 USD como máximo: comprobar que Haiku
+- [X] T-314 **Con permiso del alumno**, prueba previa con las 5 frases de ajuste, una llamada por frase y 0,02 USD como máximo: comprobar que Haiku
   acepta el esquema (R60). Aquí se ajusta la instrucción si hace falta; con T-316 hecha, ya no. (REQ-62; R60)
-  *Pasada hecha (2027-01-02), pendiente de la decisión del alumno*: las 5 salidas cumplen el esquema y 4 borradores coinciden con lo
-  esperado. En A03 el modelo devuelve el equipo como «la mochila» y `emparejar` no lo reconoce. Ni la instrucción ni las llamadas
-  cambian. Gasto y respuestas en R68.
+  *Hecho (2027-01-02)*: las 5 salidas cumplen el esquema. En A03 el modelo devolvió el equipo como «la mochila» y `emparejar` no lo
+  reconocía. Se corrigió `emparejar` (artículo inicial, R63) sin cambiar la instrucción ni repetir las llamadas. Con las 5 respuestas
+  ya grabadas, pasadas otra vez por `comprobar` y `emparejar`, los 5 borradores coinciden con lo esperado. Gasto y respuestas en R68.
 - [X] T-315 **El alumno** revisa las 22 frases y sus borradores esperados, corrige lo que haga falta y las marca con `revisada: true`. Va en su
   propio commit. (REQ-69; principio II)
   *Hecho (2027-01-02)*: el alumno revisó F01 a F22 con sus borradores esperados, con la ayuda de Claude en la aplicación de escritorio, que

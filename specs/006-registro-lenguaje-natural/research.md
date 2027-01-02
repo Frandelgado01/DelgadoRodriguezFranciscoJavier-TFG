@@ -112,6 +112,20 @@ cuaderno para la 006. Reglas, sin búsquedas aproximadas (Supuestos):
 - **Cantidad**: solo con unidad `kg` o `l` (REQ-65). **Superficie**: solo en `ha` y si hay una sola parcela emparejada. Una mención
   con la unidad `otra`, tenga o no cantidad, deja el campo vacío y marcado con su fragmento (corrección de la unidad y los envases,
   2026-12-30).
+- **Artículo inicial (corrección de T-309, 2027-01-02, a partir de A03 en T-314)**: antes de comparar se quita un solo artículo
+  inicial («el», «la», «los», «las», «un», «una», «unos», «unas»).
+  - Equipos, productos y plagas: se quita de lo dicho, tanto en la regla de palabras completas como al buscar el nombre igual de la
+    plaga («la mochila» → «Mochila»; «el Decis» → «DECIS EVO»).
+  - Parcelas por nombre: se quita de lo dicho y también del nombre de la parcela, porque se exige el nombre igual. «el Olivar»
+    encuentra «Olivar», y «la Hoya» y «Hoya» encuentran «La Hoya». Si hay dos parcelas activas, «Hoya» y «La Hoya», ninguna: queda
+    vacía y marcada.
+  - Lo dicho que es solo un artículo no coincide con nada.
+  - «Has escrito: …» y el texto de la plaga sin emparejar conservan lo dicho tal cual, con su artículo.
+  - Sigue sin ser una búsqueda aproximada: «la moch», «las dos viñas», «la viña» (si ninguna parcela se llama así) y «Desis» siguen
+    sin coincidir.
+  - Motivo: en la prueba previa el modelo devolvió el equipo de A03 como «la mochila» y no se encontraba. No se cambia la instrucción.
+  - La propuso Claude Code a partir de A03; Claude en la aplicación de escritorio detectó que faltaban los nombres de parcela; la
+    aprobó el alumno.
 
 **Motivo**: datos mínimos (REQ-61): las listas no salen del móvil. Mismo resultado siempre, probado con Vitest. Funciona con lo dado de
 alta sin conexión.
@@ -202,7 +216,9 @@ con los precios de Haiku 5.5 (la estimación anterior, de 0,005 USD, era para un
   | A05 | 1 016 | 203 | 0,00020 | 1,3 |
 
 - Resultado: las 5 salidas cumplen el esquema (R60). El borrador de A03 no coincide con el esperado: el modelo devolvió el equipo
-  como «la mochila» y `emparejar` no lo reconoce. Queda pendiente de la decisión del alumno.
+  como «la mochila» y `emparejar` no lo reconoce. Se resolvió con la regla del artículo inicial de R63 (2027-01-02), sin cambiar la
+  instrucción ni repetir las llamadas. Con las 5 respuestas grabadas, pasadas otra vez por `comprobar` y `emparejar`, los 5 borradores
+  coinciden con lo esperado.
 - Las respuestas están en `evaluacion/informes/2027-01-02-ajuste-respuestas.json`.
 
 **Motivo**: el CI no tiene clave ni gasta, y aun así comprueba el emparejamiento con respuestas reales del modelo.

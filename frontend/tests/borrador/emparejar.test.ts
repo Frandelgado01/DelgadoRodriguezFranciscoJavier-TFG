@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { Esquemas } from "../../src/api/cliente";
 import { emparejar } from "../../src/borrador/emparejar";
 import type { Catalogos, Equipo, Parcela, Producto } from "../../src/paginas/tratamiento/datos";
+import exportacion from "../../../evaluacion/frases.json";
 
 type Mencion = Esquemas["Mencion"];
 
@@ -117,7 +118,7 @@ describe("REQ-63, REQ-64: escenario 1 de la historia 1", () => {
 });
 
 describe("REQ-63: parcela por número de orden o nombre", () => {
-  it.each(["3", "parcela 3", "la 3", "la parcela 3", "Parcela nº 3", "La Hoya", "la hoya"])("«%s» es la parcela 3", (texto) => {
+  it.each(["3", "parcela 3", "la 3", "la parcela 3", "Parcela nº 3", "La Hoya", "la hoya", "Hoya"])("«%s» es la parcela 3", (texto) => {
     const { valores, marcas } = emparejar([m("parcela", texto, { texto })], catalogos());
     expect(valores.parcelas[0]?.parcelaId).toBe("p3");
     expect(marcas["parcelas.0.parcelaId"]).toEqual(DE_LA_FRASE);
@@ -130,7 +131,7 @@ describe("REQ-63: parcela por número de orden o nombre", () => {
     expect(marcas["parcelas.0.parcelaId"]).toEqual(sinEmparejar("Viña"));
   });
 
-  it.each(["12", "la Hoyuela", "Hoya"])("«%s» no coincide con ninguna: vacía y marcada", (texto) => {
+  it.each(["12", "la Hoyuela", "Hoy"])("«%s» no coincide con ninguna: vacía y marcada", (texto) => {
     const { valores, marcas } = emparejar([m("parcela", texto, { texto })], catalogos());
     expect(valores.parcelas[0]?.parcelaId).toBe("");
     expect(marcas["parcelas.0.parcelaId"]).toEqual(sinEmparejar(texto));
@@ -272,7 +273,7 @@ describe("REQ-63, REQ-65: fecha", () => {
 describe("REQ-63: equipo por palabras completas", () => {
   it.each([
     ["atomizador", "e1"],
-    ["el pulverizador", ""],
+    ["el pulverizador", "e3"], // sin el artículo inicial (corrección de T-309, 2027-01-02)
     ["pulverizador", "e3"],
     ["hidraulico", "e3"],
     ["pulveriza", ""],
@@ -472,5 +473,154 @@ describe("REQ-65: una cantidad descartada no desaparece sin avisar (corrección 
   it("un producto sin cantidad ni unidad sigue sin marca en la cantidad", () => {
     const { marcas } = emparejar([decis], catalogos());
     expect(marcas["productos.0.cantidad"]).toBeUndefined();
+  });
+});
+
+describe("R63, corrección de T-309 (2027-01-02): un artículo inicial no impide emparejar", () => {
+  const equipoDe = (texto: string, c = catalogos()) => emparejar([m("equipo", texto, { texto })], c);
+  const parcelaDe = (texto: string, c = catalogos()) => emparejar([m("parcela", texto, { texto })], c);
+  const productoDe = (texto: string) => emparejar([m("producto", texto, { texto })], catalogos());
+
+  it("equipo: «la mochila» y «el atomizador» encuentran el suyo; «Has escrito» conserva el artículo si no hay ninguno", () => {
+    expect(equipoDe("la mochila").valores.equipoId).toBe("e2");
+    expect(equipoDe("la mochila").marcas.equipoId).toEqual(DE_LA_FRASE);
+    expect(equipoDe("el atomizador").valores.equipoId).toBe("e1");
+    expect(equipoDe("el pulverizador").valores.equipoId).toBe("e3");
+    const { valores, marcas } = equipoDe("la moch");
+    expect(valores.equipoId).toBe("");
+    expect(marcas.equipoId).toEqual(sinEmparejar("la moch"));
+  });
+
+  it("producto: «el Decis» y «un Karate Zeon» encuentran el suyo; «Desis» y «la Dec» no", () => {
+    expect(productoDe("el Decis").valores.productos[0]?.productoId).toBe("decis");
+    expect(productoDe("un Karate Zeon").valores.productos[0]?.productoId).toBe("karate");
+    expect(productoDe("Desis").valores.productos[0]?.productoId).toBe("");
+    const { valores, marcas } = productoDe("la Dec");
+    expect(valores.productos[0]?.productoId).toBe("");
+    expect(marcas["productos.0.productoId"]).toEqual(sinEmparejar("la Dec"));
+  });
+
+  it("plaga: se quita el artículo al buscar el nombre igual y por palabras completas; el texto sin emparejar lo conserva", () => {
+    const metcalfa = { codigo: "9.1", nombre: "Metcalfa pruinosa" };
+    const c = catalogos({ plagasListado: [AFIDOS, LANIGERO, MILDIU, metcalfa] });
+    const igual = emparejar([m("plaga", "la metcalfa pruinosa", { texto: "la metcalfa pruinosa" })], c);
+    expect(igual.valores.codigoPlaga).toBe("9.1");
+    const autorizada = emparejar(
+      [decis, parcela3, m("plaga", "los áfidos", { texto: "los áfidos" })],
+      catalogos(),
+    );
+    expect(autorizada.valores.codigoPlaga).toBe(AFIDOS.codigo);
+    const sin = emparejar([m("plaga", "el pulgón negro", { texto: "el pulgón negro" })], catalogos());
+    expect(sin.valores).toMatchObject({ codigoPlaga: "", problema: "el pulgón negro" });
+    expect(sin.marcas.codigoPlaga).toEqual(sinEmparejar("el pulgón negro"));
+  });
+
+  it("parcela por nombre: se quita el artículo de lo dicho y del nombre («el Olivar», «la Hoya», «Hoya»)", () => {
+    const c = catalogos({
+      parcelas: [parcela("p3", 3, "La Hoya", "Cebada"), parcela("p8", 8, "Olivar", "Olivo")],
+    });
+    expect(parcelaDe("el Olivar", c).valores.parcelas[0]?.parcelaId).toBe("p8");
+    expect(parcelaDe("la Hoya", c).valores.parcelas[0]?.parcelaId).toBe("p3");
+    expect(parcelaDe("Hoya", c).valores.parcelas[0]?.parcelaId).toBe("p3");
+    expect(parcelaDe("La Hoya", c).marcas["parcelas.0.parcelaId"]).toEqual(DE_LA_FRASE);
+  });
+
+  it("parcela: con «Hoya» y «La Hoya» activas, «la Hoya» queda vacía y marcada con lo dicho", () => {
+    const c = catalogos({
+      parcelas: [parcela("p3", 3, "La Hoya", "Cebada"), parcela("p4", 4, "Hoya", "Cebada")],
+    });
+    const { valores, marcas } = parcelaDe("la Hoya", c);
+    expect(valores.parcelas[0]?.parcelaId).toBe("");
+    expect(marcas["parcelas.0.parcelaId"]).toEqual(sinEmparejar("la Hoya"));
+  });
+
+  it("parcela: «las dos viñas» y «la viña» siguen sin coincidir si ninguna parcela se llama así", () => {
+    const c = catalogos({
+      parcelas: [parcela("p5", 5, "Viña del Cerro", "Vid"), parcela("p6", 6, "Viña de Abajo", "Vid")],
+    });
+    for (const dicho of ["las dos viñas", "la viña"]) {
+      const { valores, marcas } = parcelaDe(dicho, c);
+      expect(valores.parcelas[0]?.parcelaId, dicho).toBe("");
+      expect(marcas["parcelas.0.parcelaId"], dicho).toEqual(sinEmparejar(dicho));
+    }
+  });
+
+  it("lo dicho que es solo un artículo no coincide con nada, ni con una parcela sin nombre", () => {
+    const c = catalogos({ parcelas: [parcela("p3", 3, "", "Cebada"), parcela("p4", 4, "La", "Cebada")] });
+    expect(parcelaDe("la", c).valores.parcelas[0]?.parcelaId).toBe("");
+    expect(equipoDe("el").valores.equipoId).toBe("");
+    expect(productoDe("un").valores.productos[0]?.productoId).toBe("");
+  });
+});
+
+describe("T-314: frases de ajuste con las respuestas reales grabadas (evaluacion/informes/2027-01-02-ajuste-respuestas.json)", () => {
+  // El cuaderno de prueba de `evaluacion/frases.yaml`, exportado para la PWA. Las menciones son las que devolvió el modelo,
+  // que `comprobar` deja igual. Ninguna frase de referencia.
+  const c: Catalogos = {
+    aplicadores: [],
+    asesores: [],
+    cultivosListado: [],
+    productosListado: new Map(),
+    ...(exportacion.cuaderno as unknown as Pick<
+      Catalogos,
+      "parcelas" | "productos" | "equipos" | "plagasListado" | "usos" | "ultimoCultivo"
+    >),
+  };
+  const resumen = (menciones: Mencion[]) => {
+    const { valores: v } = emparejar(menciones, c);
+    return {
+      fecha: v.fecha,
+      parcelas: v.parcelas.map((l) => l.parcelaId),
+      productos: v.productos.map((l) => [l.productoId, l.cantidad, l.cantidad ? l.unidadMedida : ""]),
+      plaga: v.codigoPlaga || v.problema,
+      equipo: v.equipoId,
+    };
+  };
+
+  it("A01: «esta mañana eché 3 litros de Karate en el Olivar contra el prays»", () => {
+    expect(
+      resumen([
+        m("fecha", "esta mañana", { fecha: "2026-06-03" }),
+        m("producto", "3 litros de Karate", { texto: "Karate", cantidad: 3, unidad: "l" }),
+        m("parcela", "en el Olivar", { texto: "Olivar" }),
+        m("plaga", "contra el prays", { texto: "prays" }),
+      ]),
+    ).toEqual({ fecha: "2026-06-03", parcelas: ["P8"], productos: [["KARATE_ZEON", "3", "L"]], plaga: "6.2.4.23.2", equipo: "" });
+  });
+
+  it("A02: «el viernes pasado tratamos las dos viñas con Actlet»", () => {
+    expect(
+      resumen([
+        m("fecha", "el viernes pasado", { fecha: "2026-05-29" }),
+        m("parcela", "las dos viñas", { texto: "las dos viñas" }),
+        m("producto", "Actlet", { texto: "Actlet" }),
+      ]),
+    ).toEqual({ fecha: "2026-05-29", parcelas: [""], productos: [["ACTLET_F", "", ""]], plaga: "", equipo: "" });
+  });
+
+  it("A03: «puse un litro y medio de Decis Evo en la 3 con la mochila»: el equipo «la mochila» es Mochila", () => {
+    expect(
+      resumen([
+        m("producto", "un litro y medio de Decis Evo", { texto: "Decis Evo", cantidad: 1.5, unidad: "l" }),
+        m("parcela", "en la 3", { texto: "la 3" }),
+        m("equipo", "con la mochila", { texto: "la mochila" }),
+      ]),
+    ).toEqual({ fecha: "", parcelas: ["P3"], productos: [["DECIS_EVO", "1,5", "L"]], plaga: "", equipo: "MOCHILA" });
+  });
+
+  it("A04: «hoy no he hecho nada»: sin menciones, nada rellenado", () => {
+    expect(resumen([])).toEqual({ fecha: "", parcelas: [""], productos: [["", "", ""]], plaga: "", equipo: "" });
+  });
+
+  it("A05: «ayer en la parcela 6 di 150 gramos de Actlet contra el mildiu con el atomizador»", () => {
+    expect(
+      resumen([
+        m("fecha", "ayer", { fecha: "2026-06-02" }),
+        m("parcela", "la parcela 6", { texto: "la parcela 6" }),
+        m("producto", "150 gramos de Actlet", { texto: "Actlet", cantidad: 150, unidad: "otra" }),
+        m("plaga", "contra el mildiu", { texto: "mildiu" }),
+        m("equipo", "con el atomizador", { texto: "atomizador" }),
+      ]),
+    ).toEqual({ fecha: "2026-06-02", parcelas: ["P6"], productos: [["ACTLET_F", "", ""]], plaga: "8.48.5.3", equipo: "ATOMIZADOR" });
   });
 });

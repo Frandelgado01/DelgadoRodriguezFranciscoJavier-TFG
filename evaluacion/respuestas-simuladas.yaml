@@ -9,6 +9,11 @@
 # - F16: una plaga que la frase no dice («el pulgón»).
 # - F17: un equipo que la frase no dice («el atomizador»).
 # - F22: la cantidad multiplicada (2 garrafas de 5 litros = 10 litros).
+# Y algunas con el artículo en el texto, como hizo el modelo en A03 de la prueba previa (T-314; corrección de T-309,
+# 2027-01-02): equipo en F02, F03 y F12 («la mochila», «el pulverizador», «el atomizador»), plaga en F01, F13 y F19
+# («el pulgón», «el mildiu», «la lema») y nombre de parcela en F08 y F18 («la Hoya», «la Viña del Cerro»). No hay
+# ninguna con artículo en el producto: ninguna frase de referencia lo dice y `comprobar` exige que el texto esté en
+# el fragmento; ese caso lo cubren las pruebas de `emparejar.test.ts`.
 simuladas: true
 frases:
   F01:
@@ -16,7 +21,7 @@ frases:
     - {tipo: fecha, fragmento: ayer, fecha: '2026-05-11'}
     - {tipo: producto, fragmento: 2 litros de Decis, texto: Decis, cantidad: 2, unidad: l}
     - {tipo: parcela, fragmento: la parcela 3, texto: '3'}
-    - {tipo: plaga, fragmento: el pulgón, texto: pulgón}
+    - {tipo: plaga, fragmento: el pulgón, texto: el pulgón}
     - {tipo: equipo, fragmento: el atomizador, texto: atomizador}
   F02:
   - menciones:
@@ -24,7 +29,7 @@ frases:
     - {tipo: producto, fragmento: dos litros y medio de Decis Evo, texto: Decis Evo, cantidad: 2.5, unidad: l}
     - {tipo: parcela, fragmento: la parcela 3, texto: '3'}
     - {tipo: plaga, fragmento: los áfidos, texto: áfidos}
-    - {tipo: equipo, fragmento: la mochila, texto: mochila}
+    - {tipo: equipo, fragmento: la mochila, texto: la mochila}
   F03:
   - menciones:
     - {tipo: fecha, fragmento: el lunes, fecha: '2026-05-11'}
@@ -32,7 +37,7 @@ frases:
     - {tipo: parcela, fragmento: La Hoya, texto: La Hoya}
     - {tipo: producto, fragmento: '1,5 litros de Decis', texto: Decis, cantidad: 1.5, unidad: l}
     - {tipo: plaga, fragmento: la lema, texto: lema}
-    - {tipo: equipo, fragmento: el pulverizador, texto: pulverizador}
+    - {tipo: equipo, fragmento: el pulverizador, texto: el pulverizador}
   F04:
   - menciones:
     - {tipo: fecha, fragmento: ayer, fecha: '2026-05-11'}
@@ -81,14 +86,14 @@ frases:
     - {tipo: parcela, fragmento: la parcela 3, texto: '3'}
     - {tipo: producto, fragmento: un litro de Decis, texto: Decis, cantidad: 1, unidad: l}
     - {tipo: producto, fragmento: medio litro de Karate, texto: Karate, cantidad: 0.5, unidad: l}
-    - {tipo: equipo, fragmento: el atomizador, texto: atomizador}
+    - {tipo: equipo, fragmento: el atomizador, texto: el atomizador}
   F13:
   - menciones:
     - {tipo: fecha, fragmento: ayer, fecha: '2026-05-11'}
     - {tipo: parcela, fragmento: las parcelas 5 y 6, texto: '5'}
     - {tipo: parcela, fragmento: las parcelas 5 y 6, texto: '6'}
     - {tipo: producto, fragmento: Actlet, texto: Actlet}
-    - {tipo: plaga, fragmento: el mildiu, texto: mildiu}
+    - {tipo: plaga, fragmento: el mildiu, texto: el mildiu}
   F14:
   - menciones:
     - {tipo: fecha, fragmento: hoy, fecha: '2026-05-12'}
@@ -114,7 +119,7 @@ frases:
   - menciones:
     - {tipo: fecha, fragmento: el martes, fecha: '2026-05-12'}
     - {tipo: producto, fragmento: dos litros y medio de Karate, texto: Karate, cantidad: 2.5, unidad: l}
-    - {tipo: parcela, fragmento: la Viña del Cerro, texto: Viña del Cerro}
+    - {tipo: parcela, fragmento: la Viña del Cerro, texto: la Viña del Cerro}
     - {tipo: plaga, fragmento: la polilla del racimo, texto: polilla del racimo}
   F19:
   - menciones:
@@ -122,7 +127,7 @@ frases:
     - {tipo: producto, fragmento: '2,5 l de Decis', texto: Decis, cantidad: 2.5, unidad: l}
     - {tipo: parcela, fragmento: la 3, texto: '3'}
     - {tipo: equipo, fragmento: el atomizador, texto: atomizador}
-    - {tipo: plaga, fragmento: la lema, texto: lema}
+    - {tipo: plaga, fragmento: la lema, texto: la lema}
   F20:
   - menciones:
     - {tipo: fecha, fragmento: ayer, fecha: '2026-05-11'}

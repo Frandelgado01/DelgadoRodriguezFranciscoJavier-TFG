@@ -434,7 +434,7 @@
           {
             "tipo": "plaga",
             "fragmento": "el pulgón",
-            "texto": "pulgón",
+            "texto": "el pulgón",
             "fecha": null,
             "cantidad": null,
             "unidad": null
@@ -515,7 +515,7 @@
           {
             "tipo": "equipo",
             "fragmento": "la mochila",
-            "texto": "mochila",
+            "texto": "la mochila",
             "fecha": null,
             "cantidad": null,
             "unidad": null
@@ -596,7 +596,7 @@
           {
             "tipo": "equipo",
             "fragmento": "el pulverizador",
-            "texto": "pulverizador",
+            "texto": "el pulverizador",
             "fecha": null,
             "cantidad": null,
             "unidad": null
@@ -1151,7 +1151,7 @@
           {
             "tipo": "equipo",
             "fragmento": "el atomizador",
-            "texto": "atomizador",
+            "texto": "el atomizador",
             "fecha": null,
             "cantidad": null,
             "unidad": null
@@ -1228,7 +1228,7 @@
           {
             "tipo": "plaga",
             "fragmento": "el mildiu",
-            "texto": "mildiu",
+            "texto": "el mildiu",
             "fecha": null,
             "cantidad": null,
             "unidad": null
@@ -1505,7 +1505,7 @@
           {
             "tipo": "parcela",
             "fragmento": "la Viña del Cerro",
-            "texto": "Viña del Cerro",
+            "texto": "la Viña del Cerro",
             "fecha": null,
             "cantidad": null,
             "unidad": null
@@ -1586,7 +1586,7 @@
           {
             "tipo": "plaga",
             "fragmento": "la lema",
-            "texto": "lema",
+            "texto": "la lema",
             "fecha": null,
             "cantidad": null,
             "unidad": null

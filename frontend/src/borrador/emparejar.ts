@@ -45,6 +45,17 @@ export function normalizar(texto: string): string {
     .trim();
 }
 
+const ARTICULOS = new Set(["el", "la", "los", "las", "un", "una", "unos", "unas"]);
+
+/**
+ * Normalizado y sin un solo artículo inicial («la mochila» → «mochila»); lo que es solo un artículo queda vacío
+ * (corrección de T-309, 2027-01-02). Solo para comparar: lo que se muestra conserva el texto dicho.
+ */
+function sinArticulo(texto: string): string {
+  const [primera, ...resto] = normalizar(texto).split(" ");
+  return primera !== undefined && ARTICULOS.has(primera) ? resto.join(" ") : normalizar(texto);
+}
+
 const palabras = (texto: string) => normalizar(texto).split(" ").filter(Boolean);
 
 function mismaPalabra(dicha: string, delNombre: string, conPlural: boolean): boolean {
@@ -53,9 +64,12 @@ function mismaPalabra(dicha: string, delNombre: string, conPlural: boolean): boo
   return [dicha + "s", dicha + "es"].includes(delNombre) || [delNombre + "s", delNombre + "es"].includes(dicha);
 }
 
-/** Todas las palabras dichas son palabras completas del nombre («Decis» → «DECIS EVO»; «Dec», no). */
+/**
+ * Todas las palabras dichas, sin el artículo inicial, son palabras completas del nombre («Decis» y «el Decis» → «DECIS
+ * EVO»; «Dec», no).
+ */
 function enPalabrasCompletas(dicho: string, nombre: string, conPlural = false): boolean {
-  const dichas = palabras(dicho);
+  const dichas = sinArticulo(dicho).split(" ").filter(Boolean);
   const delNombre = palabras(nombre);
   return dichas.length > 0 && dichas.every((p) => delNombre.some((n) => mismaPalabra(p, n, conPlural)));
 }
@@ -77,7 +91,10 @@ function parcelaDe(c: Catalogos, texto: string): string {
   const parcelas = activos(c.parcelas);
   const numero = NUMERO_DE_ORDEN.exec(dicho)?.[1];
   if (numero !== undefined) return unico(parcelas, (p) => p.numeroOrden === Number(numero))?.id ?? "";
-  return unico(parcelas, (p) => normalizar(p.nombre ?? "") === dicho)?.id ?? "";
+  // Nombre igual, sin el artículo inicial ni en lo dicho ni en el nombre: «el Olivar» → «Olivar», «Hoya» → «La Hoya».
+  const nombre = sinArticulo(texto);
+  if (!nombre) return "";
+  return unico(parcelas, (p) => sinArticulo(p.nombre ?? "") === nombre)?.id ?? "";
 }
 
 function productoDe(c: Catalogos, texto: string): string {
@@ -178,7 +195,8 @@ function plaga(
   if (dichos.length === 0) return { codigoPlaga: "", problema: "" };
   const [dicho] = dichos;
   if (dichos.length > 1 || !dicho) return sinPlaga(dichos, marcas);
-  let elegida = unico(c.plagasListado, (p) => normalizar(p.nombre) === normalizar(dicho));
+  const nombre = sinArticulo(dicho);
+  let elegida = nombre ? unico(c.plagasListado, (p) => normalizar(p.nombre) === nombre) : undefined;
   if (!elegida) {
     const productoIds = v.productos.map((l) => l.productoId).filter(Boolean);
     const cultivos = v.parcelas.map((l) => l.codigoCultivo).filter(Boolean);
