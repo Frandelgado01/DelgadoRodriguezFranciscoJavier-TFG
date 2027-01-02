@@ -126,8 +126,10 @@ números: miles, «litro y medio» y «cuarto»).
   cliente falso y el script nunca se ha ejecutado con `--real`. La medida está en `frontend/tests/borrador/medir.ts`.
 - [ ] T-314 **Con permiso del alumno**, prueba previa con las 5 frases de ajuste, una llamada por frase y 0,02 USD como máximo: comprobar que Haiku
   acepta el esquema (R60). Aquí se ajusta la instrucción si hace falta; con T-316 hecha, ya no. (REQ-62; R60)
-- [ ] T-315 **El alumno** revisa las 20 frases y sus borradores esperados, corrige lo que haga falta y las marca con `revisada: true`. Va en su
+- [X] T-315 **El alumno** revisa las 20 frases y sus borradores esperados, corrige lo que haga falta y las marca con `revisada: true`. Va en su
   propio commit. (REQ-69; principio II)
+  *Hecho (2027-01-02)*: el alumno revisó F01 a F22 con sus borradores esperados, con la ayuda de Claude en la aplicación de escritorio, que
+  se las explicó, y todas son correctas sin cambios. El agente solo puso la marca `revisada: true` y volvió a exportar `evaluacion/frases.json`.
 - [ ] T-316 **Con permiso del alumno**, pasada real única: 20 frases por 3 repeticiones (60 llamadas) y menos de 0,10 USD. Criterio fijado antes de
   medir: SC-601 (90 %) y SC-602 (100 %) sobre todas las repeticiones, y se informa también de cada una. Si no se cumple, no se ajusta ni se
   repite: se para y decide el alumno. Las respuestas grabadas sustituyen a las simuladas en el CI. (REQ-69; SC-601, SC-602, SC-604, SC-605)
