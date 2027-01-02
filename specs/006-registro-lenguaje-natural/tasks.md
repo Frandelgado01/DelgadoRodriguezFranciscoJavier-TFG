@@ -126,6 +126,9 @@ números: miles, «litro y medio» y «cuarto»).
   cliente falso y el script nunca se ha ejecutado con `--real`. La medida está en `frontend/tests/borrador/medir.ts`.
 - [ ] T-314 **Con permiso del alumno**, prueba previa con las 5 frases de ajuste, una llamada por frase y 0,02 USD como máximo: comprobar que Haiku
   acepta el esquema (R60). Aquí se ajusta la instrucción si hace falta; con T-316 hecha, ya no. (REQ-62; R60)
+  *Pasada hecha (2027-01-02), pendiente de la decisión del alumno*: las 5 salidas cumplen el esquema y 4 borradores coinciden con lo
+  esperado. En A03 el modelo devuelve el equipo como «la mochila» y `emparejar` no lo reconoce. Ni la instrucción ni las llamadas
+  cambian. Gasto y respuestas en R68.
 - [X] T-315 **El alumno** revisa las 22 frases y sus borradores esperados, corrige lo que haga falta y las marca con `revisada: true`. Va en su
   propio commit. (REQ-69; principio II)
   *Hecho (2027-01-02)*: el alumno revisó F01 a F22 con sus borradores esperados, con la ayuda de Claude en la aplicación de escritorio, que

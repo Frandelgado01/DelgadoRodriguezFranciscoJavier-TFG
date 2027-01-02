@@ -186,6 +186,25 @@ R63, y el agricultor confirma antes de guardar. Las frases de referencia incluye
 llamadas por omisión de `evaluar_frases.py`) de alrededor de 1 000 tokens de entrada y 200 de salida, del orden de 0,015 USD
 con los precios de Haiku 5.5 (la estimación anterior, de 0,005 USD, era para una sola repetición); muy por debajo de SC-605.
 
+**Gasto de la prueba previa (T-314, 2027-01-02)**
+- Condiciones: con permiso del alumno; las 5 frases de ajuste, una llamada por frase y un tope de 0,02 USD; `claude-haiku-5-5` con
+  esfuerzo `low`.
+- Total: 0,0010 USD (0,0010065), 5 020 tokens de entrada y 1 009 de salida, calculado con los tokens de cada llamada y los precios
+  de `consultas/evaluacion.py` (Anthropic, s. f., «Pricing», consultada el 15 de diciembre de 2026).
+- Por llamada:
+
+  | Frase | Entrada | Salida | USD | Segundos |
+  | --- | --- | --- | --- | --- |
+  | A01 | 1 007 | 161 | 0,00018 | 3,3 |
+  | A02 | 1 002 | 500 | 0,00035 | 2,7 |
+  | A03 | 1 005 | 134 | 0,00017 | 1,5 |
+  | A04 | 990 | 11 | 0,00011 | 0,9 |
+  | A05 | 1 016 | 203 | 0,00020 | 1,3 |
+
+- Resultado: las 5 salidas cumplen el esquema (R60). El borrador de A03 no coincide con el esperado: el modelo devolvió el equipo
+  como «la mochila» y `emparejar` no lo reconoce. Queda pendiente de la decisión del alumno.
+- Las respuestas están en `evaluacion/informes/2027-01-02-ajuste-respuestas.json`.
+
 **Motivo**: el CI no tiene clave ni gasta, y aun así comprueba el emparejamiento con respuestas reales del modelo.
 
 ## R69. Dictado
